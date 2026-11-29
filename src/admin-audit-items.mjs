@@ -438,7 +438,9 @@ export const auditItems = {
   'daily-feature-review-2026-11-29-morning': [
     verified('검색 수요 확인 및 도구 1건 선정', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f', '사용자가 직접 조회한 2026-10-28~11-28 일간 비교에서 타이머·스톱워치 묶음은 32일 모두 양의 상대 지수(최소 48.9, 평균 76.6, 최대 100.0)를 보였습니다. 상대 지수는 절대 검색량이 아니며 기기 상품 검색이 섞일 수 있습니다.'),
     open('타이머·스톱워치 전체 브라우저 감사 및 기능 배포', 'npm test는 통과했고 Chromium 감사 이슈는 0건이었으나 Firefox·WebKit 브라우저 다운로드 호스트 미허용으로 전체 감사를 완료하지 못했습니다. 기능은 배포하지 않았으며 다음 실행에서 전체 감사 통과 후 배포합니다.', '미완료', [repo + '/tree/devin/timer-stopwatch']),
-    open('뉴스 예약 실행 기록 확인', '기록용 Pages 배포 뒤 최근 예약 실행을 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('최근 뉴스 예약 실행 확인', repo + '/actions/runs/46188575091', '09:42 KST에 조회한 최근 성공 예약은 05:51 KST에 시작했습니다. 직전 30분에는 성공한 예약이 없었으며 뉴스·Pages 실행도 진행 중이지 않았습니다.'),
+    verified('뉴스 수동 보완 빌드·배포 확인', repo + '/actions/runs/46207692355', '09:42 KST 수동 실행의 빌드·Pages 배포가 성공했습니다. 운영 /news/ HTTP 200과 스냅샷 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('뉴스 빌드 로그의 기사 건수·피드 실패 수 확인', 'Actions 원본 로그 다운로드 호스트를 찾지 못해 로그상의 기사 건수와 피드 실패 수를 확인하지 못했습니다.', '미확인', [repo + '/actions/runs/46207692355/job/141174075054']),
   ],
 };
 
