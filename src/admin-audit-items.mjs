@@ -442,6 +442,13 @@ export const auditItems = {
     verified('뉴스 수동 보완 빌드·배포 확인', repo + '/actions/runs/46207692355', '09:42 KST 수동 실행의 빌드·Pages 배포가 성공했습니다. 운영 /news/ HTTP 200과 스냅샷 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('뉴스 빌드 로그의 기사 건수·피드 실패 수 확인', 'Actions 원본 로그 다운로드 호스트를 찾지 못해 로그상의 기사 건수와 피드 실패 수를 확인하지 못했습니다.', '미확인', [repo + '/actions/runs/46207692355/job/141174075054']),
   ],
+  'daily-feature-review-2026-11-29-evening': [
+    open('기존 후보의 범용성·검색 수요·공식 근거 재검토', '기존 32일 비교 기록에서 평균 상대 지수 76.6으로 다섯 후보 중 가장 높았습니다. 절대 검색량은 아니며 기기 검색이 섞일 수 있습니다. 이번에는 공유 링크가 결과 없음으로 연결되어 기존 수치를 사용했습니다. 범용 용도와 W3C 표준을 근거로 이 후보만 이어서 검수했습니다.', '부분', ['https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f', 'https://www.w3.org/TR/hr-time-3/', 'https://www.w3.org/TR/webaudio/']),
+    open('타이머·스톱워치 구현, 입력·복사·모바일·외부 전송 검사 및 전체 브라우저 감사', '구현의 npm test 121건이 통과했고 Chromium 4개 너비와 Pixel 7 감사에서 문제 0건을 확인했습니다. 390·1440px에서 한글 레이아웃과 랩 표를 확인했습니다. cdn.playwright.dev 및 playwright.download.prss.microsoft.com 네트워크 승인이 도착하지 않아 Firefox·WebKit·iPhone 감사는 미실행입니다.', '부분', ['https://github.com/everyhub/everyhub.github.io/tree/devin/1795947556-timer-stopwatch-review']),
+    open('타이머·스톱워치 기능 배포 및 운영 동작 확인', '기능은 배포하지 않았습니다. 전체 감사 통과 뒤 Pages와 운영 동작을 확인해야 합니다.', '미확인', [repo + '/actions/workflows/pages.yml']),
+    verified('착수 시점의 최근 뉴스 예약 상태 확인', repo + '/actions/runs/46251133030', '19:12 KST에 시작한 예약의 빌드·배포 성공을 확인했습니다. 점검 시작 직전 30분 내 성공한 예약이어서 수동 갱신하지 않았습니다. 운영 스냅샷은 14개 피드·112건입니다.'),
+    open('최종 Pages 이후 뉴스 예약 및 빌드 원본 로그 확인', '최종 Pages 배포 후 최근 예약을 다시 확인해야 합니다. 착수 시 조회한 빌드 원본 로그는 다운로드 호스트의 DNS 조회 실패로 기사 건수·피드 실패 수가 미확인입니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
 };
 
 export const unconfirmed = (requirement, reason, links) => open(requirement, reason, '미확인', links);

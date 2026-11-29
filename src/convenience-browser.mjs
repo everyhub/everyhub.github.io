@@ -67,7 +67,7 @@ function rememberForm(form) {
   });
 }
 
-function copyText(value) {
+export function copyText(value) {
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(value);
   const textarea = document.createElement('textarea');
   textarea.value = value; textarea.style.position = 'fixed'; textarea.style.opacity = '0';

@@ -5,7 +5,7 @@ import { ageAt, characterLimit, convertArea, countText, difference, fitImage } f
 import { lunarToSolar, solarToLunar } from '../src/lunar-calendar.mjs';
 import { utilityPages } from '../src/utility-pages.mjs';
 import { utilityGroups, utilitySections } from '../src/utility-config.mjs';
-import { bmi, carTax, cleanText, colorCode, compareLines, convertUnit, depositInterest, drawNames, encodeText, formatJSON, ladderDraw, loanInterest, percentage, randomPassword, secureIndex, splitBill, workdays, worldTime } from '../src/utility-extra.mjs';
+import { bmi, carTax, cleanText, colorCode, compareLines, convertUnit, depositInterest, drawNames, encodeText, formatClock, formatJSON, ladderDraw, loanInterest, percentage, randomPassword, secureIndex, splitBill, timerDuration, workdays, worldTime } from '../src/utility-extra.mjs';
 import { cropWindow, drawQR, makePDF, pdfPageSelection } from '../src/utility-files.mjs';
 import { PDFDocument } from '../src/utility-vendor/pdf-lib-1.17.1.mjs';
 
@@ -49,11 +49,11 @@ test('면적 환산과 이미지 크기 조절', () => {
 
 test('공개 도구는 광고 없이 렌더링하고 편집기와 Worker를 같은 출처로 제한한다', async () => {
   const pages = utilityPages({ baseURL: 'https://example.com/subpath/', adsenseClient: 'ca-pub-1' });
-  assert.equal(pages.length, 36);
+  assert.equal(pages.length, 37);
   const hubs = new Set(['tools/', ...utilityGroups.map(({ path }) => path)]);
   for (const { path, html } of pages) {
     assert.ok(html.includes(`rel="canonical" href="https://example.com/subpath/${path}"`));
-    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/car-tax/'].includes(path);
+    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/car-tax/', 'tools/timer-stopwatch/'].includes(path);
     assert.ok(html.includes(noConnection ? "connect-src 'none'" : "connect-src 'self'"), path);
     assert.doesNotMatch(html, /googlesyndication|Google AdSense/);
     if (!hubs.has(path)) {
@@ -68,6 +68,27 @@ test('공개 도구는 광고 없이 렌더링하고 편집기와 Worker를 같�
   assert.match(app, /new Worker\(new URL\('worker\.js', assetBase\)\)/);
   assert.doesNotMatch(app, /serviceWorker|localStorage|sessionStorage|indexedDB|fetch\(/);
   assert.match(worker, /new URL\(MODELS\[name\].url, assetBase\)/);
+});
+
+test('타이머 설정은 1초에서 99시간 59분 59초까지 허용한다', () => {
+  const zero = { hours: '0', minutes: '0', seconds: '0' };
+  assert.equal(timerDuration({ ...zero, seconds: '01' }), 1000);
+  assert.equal(timerDuration({ hours: '1', minutes: '2', seconds: '3' }), 3723000);
+  assert.equal(timerDuration({ hours: '99', minutes: '59', seconds: '59' }), 359999000);
+  assert.throws(() => timerDuration(zero), /1초 이상/);
+  for (const [field, value, label] of [
+    ['hours', '', '시'], ['hours', '100', '시'], ['minutes', '60', '분'],
+    ['seconds', '-1', '초'], ['seconds', '1.5', '초'], ['seconds', '1e1', '초'],
+  ]) assert.throws(() => timerDuration({ ...zero, [field]: value }), new RegExp(label + ' 칸'));
+});
+
+test('타이머는 초를 올림하고 스톱워치는 100분의 1초를 버림해 표시한다', () => {
+  assert.equal(formatClock(0), '00:00:00');
+  assert.equal(formatClock(1001), '00:00:02');
+  assert.equal(formatClock(359999000), '99:59:59');
+  assert.equal(formatClock(0, true), '00:00:00.00');
+  assert.equal(formatClock(3599999, true), '00:59:59.99');
+  assert.equal(formatClock(3600010, true), '01:00:00.01');
 });
 
 test('tool groups keep the sidebar compact and link to all utility URLs', () => {

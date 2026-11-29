@@ -2,6 +2,7 @@ import { ageAt, characterLimit, convertArea, countText, difference, fitImage } f
 import * as extra from './utility-extra.mjs';
 import { cropWindow, drawQR, makePDF, passportSize } from './utility-files.mjs';
 import { lunarToSolar, solarToLunar } from './lunar-calendar.mjs';
+import { copyText } from './convenience-browser.mjs';
 
 const form = document.querySelector('[data-utility]');
 const result = form.querySelector('output');
@@ -348,7 +349,188 @@ async function fileTool() {
   }
 }
 
-form.addEventListener('submit', async (event) => {
+function initTimeTool() {
+  const find = (name) => form.querySelector(`[data-${name}]`);
+  const timerDisplay = find('timer-display');
+  const timerToggle = find('timer-toggle');
+  const timerStatus = find('timer-status');
+  const settings = form.querySelector('.time-setting');
+  const initialTitle = document.title;
+  const duration = () => extra.timerDuration({
+    hours: fields.hours.value, minutes: fields.minutes.value, seconds: fields.seconds.value,
+  });
+  let remaining = 0;
+  let deadline;
+  let countdown;
+  let audio;
+
+  function unlockAudio() {
+    try {
+      const Audio = window.AudioContext ?? window.webkitAudioContext;
+      if (!Audio) return;
+      audio ??= new Audio();
+      audio.resume().catch(() => {});
+    } catch {}
+  }
+
+  function playAlarm() {
+    if (audio?.state !== 'running') return;
+    const start = audio.currentTime;
+    const tone = audio.createOscillator();
+    const gain = audio.createGain();
+    tone.frequency.value = 880;
+    gain.gain.setValueAtTime(.15, start);
+    gain.gain.exponentialRampToValueAtTime(.001, start + .35);
+    tone.connect(gain);
+    gain.connect(audio.destination);
+    tone.addEventListener('ended', () => { tone.disconnect(); gain.disconnect(); }, { once: true });
+    tone.start(start);
+    tone.stop(start + .36);
+  }
+
+  function showRemaining(active) {
+    const time = extra.formatClock(remaining);
+    timerDisplay.textContent = time;
+    document.title = active ? `${time} · ${initialTitle}` : initialTitle;
+  }
+
+  function endTimer() {
+    deadline = undefined;
+    settings.disabled = false;
+    timerToggle.textContent = '시작';
+    showRemaining(false);
+  }
+
+  function updateTimer() {
+    clearTimeout(countdown);
+    if (deadline === undefined) return;
+    remaining = Math.max(0, deadline - performance.now());
+    if (remaining === 0) {
+      endTimer();
+      timerStatus.textContent = '타이머가 끝났습니다.';
+      playAlarm();
+    } else {
+      showRemaining(true);
+      countdown = setTimeout(updateTimer, remaining % 1000 || 1000);
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (deadline !== undefined) {
+      updateTimer();
+      if (deadline === undefined) return;
+      clearTimeout(countdown);
+      deadline = undefined;
+      timerToggle.textContent = '재개';
+      timerStatus.textContent = '타이머를 일시정지했습니다.';
+      return;
+    }
+    if (!remaining || !settings.disabled) {
+      try { remaining = duration(); }
+      catch (error) { errorMessage.textContent = error.message; return; }
+    }
+    errorMessage.textContent = '';
+    timerStatus.textContent = '';
+    unlockAudio();
+    settings.disabled = true;
+    timerToggle.textContent = '일시정지';
+    deadline = performance.now() + remaining;
+    updateTimer();
+  });
+  function previewTime() {
+    timerStatus.textContent = '';
+    errorMessage.textContent = '';
+    try { remaining = duration(); } catch { remaining = 0; }
+    showRemaining(false);
+  }
+  settings.addEventListener('input', previewTime);
+  for (const preset of settings.querySelectorAll('[data-timer-preset]')) {
+    preset.addEventListener('click', () => {
+      fields.hours.value = fields.seconds.value = '0';
+      fields.minutes.value = preset.dataset.timerPreset;
+      previewTime();
+    });
+  }
+  find('timer-reset').addEventListener('click', () => {
+    clearTimeout(countdown);
+    fields.hours.value = fields.minutes.value = fields.seconds.value = '0';
+    previewTime();
+    endTimer();
+  });
+
+  const stopwatchDisplay = find('stopwatch-display');
+  const stopwatchToggle = find('stopwatch-toggle');
+  const stopwatchStatus = find('stopwatch-status');
+  const lap = find('stopwatch-lap');
+  const copy = find('stopwatch-copy');
+  const laps = form.querySelector('.time-laps');
+  const records = [];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let elapsed = 0;
+  let startedAt;
+  let stopwatchTick;
+  let previousLap = 0;
+  const elapsedTime = () => elapsed + (startedAt === undefined ? 0 : performance.now() - startedAt);
+  const renderStopwatch = () => { stopwatchDisplay.textContent = extra.formatClock(elapsedTime(), true); };
+  function updateStopwatch() {
+    clearTimeout(stopwatchTick);
+    renderStopwatch();
+    if (startedAt !== undefined && !document.hidden) {
+      stopwatchTick = setTimeout(updateStopwatch, reducedMotion.matches ? 100 : 16);
+    }
+  }
+  stopwatchToggle.addEventListener('click', () => {
+    if (startedAt === undefined) {
+      startedAt = performance.now();
+      stopwatchToggle.textContent = '정지';
+      lap.disabled = false;
+    } else {
+      elapsed = elapsedTime();
+      startedAt = undefined;
+      stopwatchToggle.textContent = '재개';
+      lap.disabled = true;
+    }
+    updateStopwatch();
+  });
+  lap.addEventListener('click', () => {
+    const now = elapsedTime();
+    const row = [records.length + 1, extra.formatClock(now - previousLap, true), extra.formatClock(now, true)];
+    previousLap = now;
+    records.push(row);
+    const tr = laps.tBodies[0].insertRow();
+    row.forEach((value) => { tr.insertCell().textContent = value; });
+    laps.hidden = false;
+    copy.disabled = false;
+    stopwatchStatus.textContent = `${row[0]}번째 랩을 기록했습니다.`;
+  });
+  copy.addEventListener('click', async () => {
+    const lastRecord = records.at(-1);
+    if (!lastRecord) return;
+    const text = ['회차\t구간 시간\t누적 시간', ...records.map((row) => row.join('\t'))].join('\n');
+    try {
+      await copyText(text);
+      if (records.at(-1) === lastRecord) stopwatchStatus.textContent = '랩을 복사했습니다.';
+    } catch {
+      if (records.at(-1) === lastRecord) stopwatchStatus.textContent = '랩을 복사하지 못했습니다.';
+    }
+  });
+  find('stopwatch-reset').addEventListener('click', () => {
+    startedAt = undefined;
+    elapsed = previousLap = records.length = 0;
+    updateStopwatch();
+    stopwatchToggle.textContent = '시작';
+    lap.disabled = copy.disabled = laps.hidden = true;
+    laps.tBodies[0].replaceChildren();
+    stopwatchStatus.textContent = '';
+  });
+  document.addEventListener('visibilitychange', () => {
+    updateTimer();
+    updateStopwatch();
+  });
+}
+
+async function submitUtility(event) {
   event.preventDefault();
   errorMessage.textContent = '';
   try {
@@ -359,9 +541,9 @@ form.addEventListener('submit', async (event) => {
     result.value = '';
     errorMessage.textContent = error.message;
   }
-});
+}
 
-form.addEventListener('reset', () => {
+function resetUtility() {
   errorMessage.textContent = '';
   for (const field of dateFields) field.setCustomValidity('');
   if (download) {
@@ -387,10 +569,16 @@ form.addEventListener('reset', () => {
     else if (tool === 'passport-photo') fields.format.dispatchEvent(new Event('change'));
     else result.value = tool === 'area-converter' ? calculate[tool]() : '';
   });
-});
-form.addEventListener('input', () => { errorMessage.textContent = ''; });
+}
+if (tool !== 'timer-stopwatch') {
+  form.addEventListener('submit', submitUtility);
+  form.addEventListener('reset', resetUtility);
+  form.addEventListener('input', () => { errorMessage.textContent = ''; });
+}
 
-if (tool === 'lunar-calendar') {
+if (tool === 'timer-stopwatch') {
+  initTimeTool();
+} else if (tool === 'lunar-calendar') {
   fields.mode.addEventListener('change', () => {
     for (const group of form.querySelectorAll('[data-calendar]')) {
       group.disabled = group.hidden = group.dataset.calendar !== fields.mode.value;

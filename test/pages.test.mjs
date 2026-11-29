@@ -264,10 +264,11 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
   assert.match(html, /최근 점검: 추가 미완료 \(타이머·스톱워치 감사 미완료\)/);
-  assert.match(html, /<time datetime="2026-11-29T09:15\+09:00">/);
+  assert.match(html, /<time datetime="2026-11-29T19:19\+09:00">/);
   const timer = html.match(/id="proposal-timer-stopwatch"[^]*?<\/article>/)?.[0];
-  assert.match(timer, /미완료 · <time/);
+  assert.match(timer, /미완료 · <time datetime="2026-11-29T09:15\+09:00">/);
   assert.match(timer, /href="https:\/\/github\.com\/everyhub\/everyhub\.github\.io\/tree\/devin\/timer-stopwatch"/);
+  assert.match(timer, /hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f/);
   assert.doesNotMatch(timer, /반영 결과|href="https:\/\/everyhub\.github\.io\/tools\/timer-stopwatch\//);
   const tax = html.match(/id="proposal-year-end-tax-calculator"[^]*?<\/article>/)?.[0];
   assert.match(tax, /보류 · <time/);
@@ -357,6 +358,13 @@ test('11월 29일 자동 점검은 전체 감사 미완료와 기능 미배포�
     'https://github.com/everyhub/everyhub.github.io/tree/devin/timer-stopwatch',
     'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f',
   ]);
+});
+
+test('타이머 재검수는 전체 감사와 운영 확인까지 미확인으로 남는다', () => {
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-11-29-evening');
+  assert.equal(row.status, '미확인');
+  assert.match(row.reason, /전체 브라우저 감사와 배포·운영 반영은 미확인/);
+  assert.ok(row.items.some(({ status, links }) => status === '완료' && links.some((url) => url.endsWith('/46251133030'))));
 });
 
 test('공유 트리는 대기로 표시하고 상위 요청은 완료하지 않는다', () => {
