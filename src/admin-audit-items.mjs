@@ -449,6 +449,11 @@ export const auditItems = {
     verified('착수 시점의 최근 뉴스 예약 상태 확인', repo + '/actions/runs/46251133030', '19:12 KST에 시작한 예약의 빌드·배포 성공을 확인했습니다. 점검 시작 직전 30분 내 성공한 예약이어서 수동 갱신하지 않았습니다. 운영 스냅샷은 14개 피드·112건입니다.'),
     open('최근 뉴스 예약의 빌드 원본 로그 확인', 'Actions 원본 로그 다운로드 호스트의 DNS 조회 실패로 로그상의 기사 건수와 피드 실패 수는 미확인입니다.', '미확인', [repo + '/actions/runs/46251133030/job/141309388503']),
   ],
+  'automatic-feature-deploy-review': [
+    verified('이전 기능 배포와 선정 근거 구분', '/tools/car-tax/', '예금·적금, 대출, 자동차세 페이지가 운영 HTTP 200입니다. 세 기능은 서로 다른 계산 문제를 해결하고 공식 법령·기관 근거가 있습니다. 당시 31일 상대 지수 기록은 남아 있지만 데이터랩 공유 링크 3개 모두 오류 화면으로 이동해 원본은 다시 대조하지 못했습니다. 11월 29일 두 회차는 타이머 기능 대신 점검 기록·뉴스만 배포했습니다. 나머지 예약 회차의 개별 세션 로그는 재확인하지 못했습니다.'),
+    verified('타이머 재선정 여부', 'https://m.datalab.naver.com/keyword/trendSearch.naver', '범용 타이머는 사이트에 없고 W3C 표준으로 구현할 수 있습니다. 기존 지수는 일반 기기 검색을 포함하며 결과 링크와 모바일 조회에서 온라인 도구 수요를 재확인할 수 없어 이번에는 추가하지 않았습니다. 보존 브랜치는 유지합니다.'),
+    open('자동차세 수정과 전체 5개 감사의 운영 확인', '게시 전 Actions 감사와 Pages 배포가 끝난 후 잘못된 입력·복사 비활성화·초기화를 운영 주소에서 확인합니다.', '미확인', [site + '/tools/car-tax/', repo + '/actions/workflows/pages.yml']),
+  ],
 };
 
 export const unconfirmed = (requirement, reason, links) => open(requirement, reason, '미확인', links);

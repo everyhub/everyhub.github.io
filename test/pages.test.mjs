@@ -263,10 +263,11 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 추가 미완료 \(타이머·스톱워치 감사 미완료\)/);
+  assert.match(html, /최근 점검: 추가 없음 \(웹 타이머 수요 재확인 불가\)/);
   assert.match(html, /<time datetime="2026-11-29T09:15\+09:00">/);
   const timer = html.match(/id="proposal-timer-stopwatch"[^]*?<\/article>/)?.[0];
-  assert.match(timer, /미완료 · <time/);
+  assert.match(timer, /보류 · <time/);
+  assert.match(timer, /웹 도구 자체의 수요를 확인할 수 없어 추가하지 않습니다/);
   assert.match(timer, /href="https:\/\/github\.com\/everyhub\/everyhub\.github\.io\/tree\/devin\/timer-stopwatch"/);
   assert.doesNotMatch(timer, /반영 결과|href="https:\/\/everyhub\.github\.io\/tools\/timer-stopwatch\//);
   const tax = html.match(/id="proposal-year-end-tax-calculator"[^]*?<\/article>/)?.[0];

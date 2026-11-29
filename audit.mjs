@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,11 @@ if (!live && !process.env.AUDIT_REUSE_BUILD) {
 }
 if (!profile) {
   let failed = false;
-  for (const name of Object.keys(profiles)) {
+  for (const [name, { engine }] of Object.entries(profiles)) {
+    if (!process.env.CI && engine !== chromium && !existsSync(engine.executablePath())) {
+      console.log(`Browser audit [${name}]: 미설치 — CI에서 검사`);
+      continue;
+    }
     const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], {
       stdio: 'inherit', env: {
         ...process.env, AUDIT_PROFILE: name, AUDIT_REUSE_BUILD: '1',
@@ -981,6 +985,31 @@ async function auditViewport(origin) {
           await form.locator('[type="submit"]').click();
           if (!/2028-06-23/.test(await form.locator('output').textContent())) issue('Wrong leap lunar to solar result');
           cases += 2;
+        }
+        if (route === '/tools/car-tax/') {
+          const displacement = form.locator('[name="displacement"]');
+          const vehicle = form.locator('[name="vehicleType"]');
+          const output = form.locator('output');
+          const copy = form.locator('.convenience-copy');
+          await displacement.fill('1600');
+          await displacement.press('Enter');
+          if (!/1,600cc/.test(await output.textContent()) || await copy.isDisabled()) issue('Valid car tax input did not produce a copyable result');
+          await displacement.fill('0');
+          await displacement.press('Enter');
+          if (await displacement.evaluate(input => input.validity.valid) ||
+              await output.textContent() || !await copy.isDisabled()) issue('Invalid car tax input left an old copyable result');
+          await displacement.fill('1600');
+          await displacement.press('Enter');
+          if (!/1,600cc/.test(await output.textContent()) || await copy.isDisabled()) issue('Corrected car tax input did not restore the result');
+          await vehicle.selectOption('electric');
+          if (!await displacement.isDisabled() || await output.textContent() || !await copy.isDisabled()) issue('Changing the car type left an old copyable result');
+          await form.locator('[type="submit"]').click();
+          if (!/정액/.test(await output.textContent())) issue('Electric car tax was not calculated');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          await page.waitForFunction(() => document.querySelector('[data-utility="car-tax"] output').value.includes('1,998cc'));
+          if (await displacement.isDisabled() || await displacement.inputValue() !== '1998' ||
+              await copy.isDisabled()) issue('Car tax reset did not restore the default example');
+          cases += 6;
         }
         if (route === '/tools/json-formatter/') {
           const text = form.locator('[name="text"]');

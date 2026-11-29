@@ -43,7 +43,7 @@ export PATH="$HOME/.nvm/versions/node/v24.22.2/bin:$PATH"
 npm test
 npm run build
 npm ci
-npx playwright install chromium firefox webkit
+npx playwright install chromium
 npm run audit
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
@@ -60,7 +60,9 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 - [ ] 마우스뿐 아니라 Tab과 Enter로 양식을 사용합니다. 결과에는 값과 단위를 명확히 표시하고, 오류 메시지나 잘못된 입력에 남아 있는 이전 값을 결과로 복사할 수 없는지 확인합니다.
 - [ ] 배포 후 실제 운영 사이트에서 바뀐 동작을 다시 확인합니다. 모든 세부 요구의 운영 검사 결과와 HTTPS 근거 URL이 있어야 관리 타임라인에서 요청을 `완료`로 표시합니다. 확인하지 않은 브라우저·기기·입력이나 미해결 사항은 검증 범위와 별도로 기록합니다.
 
-Linux에서 시스템 라이브러리가 없으면 `npx playwright install-deps chromium firefox webkit`로 준비합니다. 한 환경만 다시 검사하려면 `AUDIT_PROFILE=chromium|firefox|webkit|iphone|pixel` 중 하나를 지정하세요. Chromium 실행 파일은 `AUDIT_CHROMIUM_PATH`, 캡처 폴더는 `AUDIT_SCREENSHOTS`로 지정할 수 있습니다. `AUDIT_REPORT`는 매트릭스 실행에서 프로필별 JSON 파일을 만들며 쿼리 값은 제외합니다. Firefox·WebKit은 자동화가 OS 클립보드 권한을 부여할 수 없어 붙여 넣기·복사 값 검증에 메모리 클립보드를 사용합니다. 모바일 에뮬레이션은 실제 기기나 OS 클립보드 호환성을 보증하지 않습니다. 뉴스 목록까지 보려면 운영 감사 또는 `NEWS_REFRESH=1 npm run audit`를 사용합니다(피드는 브라우저가 아니라 빌드에서 수집합니다).
+로컬 기본 감사에서 Chromium·Pixel은 필수입니다. Firefox·WebKit이 설치되지 않았으면 해당 프로필(Firefox·WebKit·iPhone)을 `미설치 — CI에서 검사`로 명시하고 건너뜁니다. 설치된 브라우저의 실패는 건너뛰지 않습니다. Linux에서 전체 로컬 감사를 준비하려면 `npx playwright install --with-deps chromium firefox webkit`를 실행합니다. Pages Actions는 게시 대상 빌드의 산출물에 5개 프로필을 모두 실행하며 하나라도 실패하면 배포하지 않습니다. **배포 확인**은 해당 커밋의 Actions에서 `Browser audit (5 required profiles)` 단계와 `deploy`가 성공하고 운영 주소도 정상 동작함을 확인하는 것입니다.
+
+한 환경만 다시 검사하려면 `AUDIT_PROFILE=chromium|firefox|webkit|iphone|pixel` 중 하나를 지정하세요(지정한 브라우저는 필수). Chromium 실행 파일은 `AUDIT_CHROMIUM_PATH`, 캡처 폴더는 `AUDIT_SCREENSHOTS`로 지정할 수 있습니다. `AUDIT_REPORT`는 매트릭스 실행에서 프로필별 JSON 파일을 만들며 쿼리 값은 제외합니다. Firefox·WebKit은 자동화가 OS 클립보드 권한을 부여할 수 없어 붙여 넣기·복사 값 검증에 메모리 클립보드를 사용합니다. 모바일 에뮬레이션은 실제 기기나 OS 클립보드 호환성을 보증하지 않습니다. 뉴스 목록까지 보려면 운영 감사 또는 `NEWS_REFRESH=1 npm run audit`를 사용합니다(피드는 브라우저가 아니라 빌드에서 수집합니다).
 
 ## 브라우저 도구의 개인정보와 배포 용량
 

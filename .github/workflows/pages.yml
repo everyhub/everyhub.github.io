@@ -19,7 +19,7 @@ on:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -47,6 +47,17 @@ jobs:
           NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
           ADSENSE_CLIENT_ID: ${{ vars.ADSENSE_CLIENT_ID }}
           ADSENSE_SLOT_ID: ${{ vars.ADSENSE_SLOT_ID }}
+      - name: Install browser audit dependencies
+        if: steps.build.outputs.publish == 'true'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Browser audit (5 required profiles)
+        if: steps.build.outputs.publish == 'true'
+        run: npm run audit
+        env:
+          CI: 'true'
+          AUDIT_REUSE_BUILD: '1'
       - uses: actions/upload-pages-artifact@v3
         if: steps.build.outputs.publish == 'true'
         with:

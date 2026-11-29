@@ -445,6 +445,9 @@ if (tool === 'lunar-calendar') {
     const electric = fields.vehicleType.value === 'electric';
     fields.displacement.disabled = electric;
   };
+  const clearResult = () => { result.value = ''; };
+  form.addEventListener('input', clearResult);
+  form.addEventListener('invalid', clearResult, true);
   fields.vehicleType.addEventListener('change', syncVehicle);
   syncVehicle();
   result.value = calculate[tool]();

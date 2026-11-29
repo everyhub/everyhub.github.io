@@ -7,9 +7,9 @@ const timerReviewBranch = "https://github.com/everyhub/everyhub.github.io/tree/d
 const timerReview = "19:13 KST 예약에서 타이머·스톱워치만 다시 검수했습니다. 구현의 npm test 121건이 통과했고 Chromium·Pixel 감사에서 문제 0건을 확인했습니다. cdn.playwright.dev 및 playwright.download.prss.microsoft.com 네트워크 승인이 도착하지 않아 Firefox·WebKit·iPhone 감사는 미실행입니다. 전체 감사 미완료로 도구를 배포하지 않았습니다.";
 
 export const latestFeatureReview = {
-  reviewedAt: "2026-11-29 19:19",
-  outcome: "추가 미완료 (타이머·스톱워치 감사 미완료)",
-  reason: `오전 점검에 기록된 네이버 데이터랩 2026-10-28~11-28 일간 비교에서 타이머·스톱워치 묶음의 평균 상대 지수는 76.6으로 5개 후보 중 가장 높았습니다. 이번에는 비교 결과 링크가 찾을 수 없는 페이지로 연결되어 지수를 다시 확인하지 못했습니다. 기존 기록과 일상 활용도, W3C 표준을 근거로 이 도구만 이어서 검수했습니다. ${timerReview}`,
+  reviewedAt: "2026-11-29 23:58",
+  outcome: "추가 없음 (웹 타이머 수요 재확인 불가)",
+  reason: "타이머·스톱워치는 기존 새해 카운트다운과 달리 사용자가 시간을 정할 수 있고 공식 웹 표준도 있습니다. 다만 앞선 비교는 기기 검색과 온라인 도구 검색이 섞였고, 데이터랩 결과 링크가 열리지 않아 웹 도구 수요를 따로 확인하지 못했습니다. 보존 브랜치는 유지하고 자동차세의 이전 결과·복사 상태와 배포 검사 절차를 개선했습니다.",
 };
 
 export const adminProposals = [
@@ -29,8 +29,8 @@ export const adminProposals = [
     scope: "날짜·시간 하위 /tools/timer-stopwatch/ 1페이지입니다. 타이머의 빠른 설정, 시작·일시정지·재개·초기화, 종료음·화면 알림·탭 제목 표시와 100분의 1초 단위 스톱워치의 구간·누적 시간 기록 및 랩 복사를 제공합니다.",
     risks: "브라우저에서만 동작하며 입력과 랩을 저장하거나 전송하지 않습니다. 알림음은 사용자가 시작한 뒤 브라우저가 허용할 때만 재생됩니다. 기기 절전 시 알림이 늦어질 수 있어 정확한 알람을 보장하지 않습니다.",
     createdAt: "2026-11-29 09:15",
-    status: "미완료",
-    decision: `일상에 필요한 범용 도구이며 오전에 기록된 32일 검색 수요와 공식 웹 표준 근거가 있어 이 후보만 이어서 검수했습니다. ${timerReview}`
+    status: "보류",
+    decision: `범용 목적과 구현 표준은 확인했습니다. 이번 재검토에서는 웹 도구 자체의 수요를 확인할 수 없어 추가하지 않습니다. ${timerReview}`
   },
   {
     id: "year-end-tax-calculator",
