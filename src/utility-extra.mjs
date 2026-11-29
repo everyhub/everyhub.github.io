@@ -1,6 +1,23 @@
 import { holidayCalendar } from './information.mjs';
 import { dateRange, difference } from './utility.mjs';
 
+export function timerDuration({ hours, minutes, seconds }) {
+  const units = [[hours, 99, '시'], [minutes, 59, '분'], [seconds, 59, '초']];
+  for (const [value, max, label] of units) {
+    if (!/^\d+$/.test(value) || Number(value) > max) throw new Error(`${label} 칸에 0~${max} 사이의 정수를 입력하세요.`);
+  }
+  const duration = (Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds)) * 1000;
+  if (!duration) throw new Error('1초 이상을 설정하세요.');
+  return duration;
+}
+
+export function formatClock(milliseconds, stopwatch = false) {
+  const pad = (value) => String(value).padStart(2, '0');
+  const total = stopwatch ? Math.floor(milliseconds / 1000) : Math.ceil(milliseconds / 1000);
+  const time = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60].map(pad).join(':');
+  return stopwatch ? `${time}.${pad(Math.floor(milliseconds / 10) % 100)}` : time;
+}
+
 const lines = (text) => text.split(/\r\n?|\n/);
 
 export function cleanText(text, { spaces, blank, unique, casing }) {

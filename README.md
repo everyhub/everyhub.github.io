@@ -2,7 +2,7 @@
 
 [운영 사이트](https://everyhub.github.io/) · [저장소](https://github.com/everyhub/everyhub.github.io) · [배포 기록](https://github.com/everyhub/everyhub.github.io/actions/workflows/pages.yml)
 
-공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드만 보여 주며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 233개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
+공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드만 보여 주며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 234개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
 
 ## 새 작업에 착수할 때
 
@@ -86,12 +86,14 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 - `/tools/`의 모든 계산기·도구에는 광고·분석 스크립트를 넣지 않습니다. CSP로 같은 출처 자산만 요청할 수 있으며 폼의 서버 제출을 차단합니다. 누끼 편집기와 Blob Worker도 같은 출처의 모델만 읽으며 사진을 전송하거나 저장하지 않습니다.
 - 만 나이·디데이는 네 자리 연도 1900~2100년만 허용합니다. 세계 시간은 서울에 UTC+9를 적용하는 1989~2100년, 근무일수는 공식 자료가 있는 2026~2027년만 계산합니다.
+- [타이머·스톱워치](https://everyhub.github.io/tools/timer-stopwatch/)는 0~99시간 59분 59초 타이머(1·3·5·10·25분 빠른 설정, 일시정지·재개, 종료음·탭 제목 표시)와 100분의 1초 단위 스톱워치의 구간·누적 랩 기록·복사를 제공합니다. 입력과 랩은 저장·전송하지 않으며, 알림음은 사용자가 시작한 뒤 브라우저가 허용할 때만 재생됩니다. 기기 절전 시 알림이 늦어질 수 있어 정확한 알람을 보장하지 않습니다.
 - ONNX 모델 3개와 Runtime/WASM은 기존 프로젝트 파일을 변경 없이 제공합니다. 가장 큰 파일은 약 44.3MB, 전체 편집기 자산은 약 93.4MB입니다(십진 단위). 모델은 기능을 실행할 때 필요한 것만 받습니다. GitHub Pages에서는 단일 스레드로 동작하며 PWA 설치·오프라인 캐시는 제공하지 않습니다.
 - 이미지 변환은 PNG·JPG·WebP로 저장할 수 있으며, HEIC·HEIF(HEVC) 입력은 같은 출처의 WASM 디코더로 읽습니다. 원본과 라이선스는 `src/utility-vendor/SOURCES.md`를 참고하세요. 새 모델의 출처와 재배포 라이선스를 확인하고 Git 파일당 100MB, Pages 사이트 1GB 한도를 지키세요.
 - 음양력 변환은 한국천문연구원 달력자료에 있는 음력 2026~2028년만 지원합니다. 글자 수 도구의 자소서 목표값은 예시이며, Bluesky의 게시글 규격은 글자 수와 UTF-8 바이트를 따로 검사합니다. 증명사진 크기는 제출처에 맞게 직접 입력합니다.
 
 ## 데이터 갱신
 
+- **2026-12-01 09:13 KST 자동 기능 점검 — 타이머·스톱워치 추가:** [Google Trends 한국 2026-10-31~11-30 비교](https://trends.google.com/trends/explore?date=2026-10-31%202026-11-30&geo=KR&q=%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,%EB%BD%80%EB%AA%A8%EB%8F%84%EB%A1%9C%20%ED%83%80%EC%9D%B4%EB%A8%B8)에서 ‘타이머’ 평균 84, ‘스톱워치’ 14로 기존 ‘글자 수 세기’ 18과 함께 매일 양의 관심도를 보였습니다. ‘온라인 타이머’(0.3)처럼 웹 도구를 직접 가리키는 검색어는 낮고 ‘타이머’에는 기기 검색이 섞일 수 있어 상대 지수로만 해석합니다. 보존 브랜치 구현을 최신 `main`에 옮겨 `npm test` 124건과 `CI=true npm run audit` 5개 프로필을 통과한 뒤 [타이머·스톱워치](https://everyhub.github.io/tools/timer-stopwatch/)를 배포했습니다. [모두의카드 청소년 확대](https://www.korea.kr/news/policyNewsView.do?newsId=148976499)는 세부 환급 기준과 수요를 확인하지 못해 보류했습니다.
 - **2026-11-30 19:13 KST 자동 기능 점검 — 추가 없음.** [한국 11월 1~29일 웹 도구 검색어 비교](https://trends.google.com/trends/explore?date=2026-11-01%202026-11-29&geo=KR&q=%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%9B%B9%20%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0)와 [이전 네이버 데이터랩 비교](https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f)의 집계를 확인하지 못했습니다. 난임치료휴가 급여 계산은 대상이 너무 좁아 기존 제외 결정을 유지했습니다. [고용노동부고시 제2026-78호 원문](https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261100886)을 대조해 [기존 출산전후휴가급여 계산기](https://everyhub.github.io/tools/maternity-leave-pay/)에 적용 기간(2026-11-27~12-31)과 단태아·미숙아·다태아 급여 상한 안내를 갱신합니다. 2027년 상한은 별도 확정 고시를 확인한 뒤 반영합니다.
   - 검수 이력: 단위 테스트 120건과 로컬 Chromium·Pixel 감사를 통과했습니다. [첫 Pages 실행](https://github.com/everyhub/everyhub.github.io/actions/runs/46400151193)과 [19:31 KST 뉴스 예약](https://github.com/everyhub/everyhub.github.io/actions/runs/46400828903)은 필수 브라우저 감사 실패로 배포를 건너뛰었습니다. 뉴스 빌드 원본 로그의 기사 건수와 피드 실패 수는 미확인입니다.
 
@@ -161,7 +163,6 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 ## 다음에 확인할 일
 
-- Playwright 다운로드 호스트 허용 후 [타이머·스톱워치 보존 브랜치](https://github.com/everyhub/everyhub.github.io/tree/devin/1795947556-timer-stopwatch-review)의 구현을 최신 `main`에서 검수하고 `npm test`와 전체 `npm run audit`를 실행합니다. 모두 통과한 뒤에만 기능을 배포하고 운영 동작과 관리 기록을 확인합니다.
 - 2027년 구직급여 상한, 출산전후휴가 급여 상한, 국민연금 하반기 기준소득월액 상·하한, 건강보험 상·하한, 산재보험 업종별 요율 및 근로소득 간이세액표의 확정 원문을 확인합니다. 그전에는 2027년 전체 실수령액을 제공하지 않습니다.
 - 정부 지원금·정책 사업별 신청 일정 및 연도 단위의 미확인 세무 일정은 개별 공식 공고와 적용 대상을 확인한 뒤 생활 정보에 추가합니다. 주거 도구는 다른 시도의 중개보수 조례, 감면·일시적 2주택 등 취득세 특례, SGI 공시 요율표의 공식 근거와 적용 조건을 검증한 뒤 확장합니다.
 - 뉴스 피드 정상 동작·이용 정책과 검색 색인을 주기적으로 재확인합니다. 공개 API 목록의 인기순은 공식 사실 확인이나 사이트의 추천을 뜻하지 않습니다.

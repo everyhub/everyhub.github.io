@@ -22,6 +22,45 @@ const pdf = (multiple = '') => input('file', 'PDF 파일', `type="file" accept="
 const pdfCaveat = '<p class="note">암호화된 파일은 지원하지 않습니다. 새 PDF에는 원본의 책갈피, 전자서명, 일부 양식이 보존되지 않을 수 있습니다.</p>';
 
 export const extraUtilityForms = {
+  'timer-stopwatch': form(
+    `<section class="time-tool" aria-labelledby="timer-heading">
+      <h2 id="timer-heading">타이머</h2>
+      <fieldset class="time-setting">
+        <legend>시간 설정</legend>
+        <div class="time-inputs">${num('hours', '시', 0, 0, 1, 99)}${num('minutes', '분', 0, 0, 1, 59)}${num('seconds', '초', 0, 0, 1, 59)}</div>
+        <div class="time-actions" role="group" aria-label="빠른 시간 설정">${[1, 3, 5, 10, 25].map((minutes) =>
+          `<button type="button" data-timer-preset="${minutes}">${minutes}분</button>`).join('')}</div>
+      </fieldset>
+      <p class="error utility-error" role="alert"></p>
+      <p class="time-reading"><span>남은 시간</span> <span data-timer-display>00:00:00</span></p>
+      <div class="time-actions" role="group" aria-labelledby="timer-heading">
+        <button type="submit" data-timer-toggle>시작</button>
+        <button type="button" data-timer-reset>초기화</button>
+      </div>
+      <p class="time-notice" role="status" data-timer-status></p>
+    </section>
+    <section class="time-tool" aria-labelledby="stopwatch-heading">
+      <h2 id="stopwatch-heading">스톱워치</h2>
+      <p class="time-reading"><span>경과 시간</span> <span data-stopwatch-display>00:00:00.00</span></p>
+      <div class="time-actions" role="group" aria-labelledby="stopwatch-heading">
+        <button type="button" data-stopwatch-toggle>시작</button>
+        <button type="button" data-stopwatch-lap disabled>랩 기록</button>
+        <button type="button" data-stopwatch-reset>초기화</button>
+        <button type="button" data-stopwatch-copy disabled>랩 복사</button>
+      </div>
+      <p class="time-notice" role="status" data-stopwatch-status></p>
+      <table class="time-laps" hidden>
+        <caption>랩 기록</caption>
+        <thead><tr><th scope="col">회차</th><th scope="col">구간 시간</th><th scope="col">누적 시간</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>`,
+    '타이머가 끝나면 항상 알림음이 나나요?',
+    '브라우저 자동재생 정책에 따라 시작 버튼을 누른 뒤에만 알림음을 재생할 수 있습니다. 브라우저나 기기 설정에 따라 소리가 나지 않을 수 있으며, 기기가 절전 상태이면 종료 안내와 소리가 늦어질 수 있습니다. 정확한 시각을 보장하는 알람 대신 사용하지 마세요.',
+    [
+      source('W3C · High Resolution Time', 'https://www.w3.org/TR/hr-time-3/'),
+      source('W3C · Web Audio API', 'https://www.w3.org/TR/webaudio/'),
+    ]),
   'text-cleanup': form(
     text() + grid(check('spaces', '앞뒤·연속 공백 정리'), check('blank', '빈 줄 제거'), check('unique', '중복 줄 제거'),
       select('casing', '대소문자', [['none', '유지'], ['upper', '대문자'], ['lower', '소문자']])) + button('텍스트 정리'),

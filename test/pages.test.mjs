@@ -264,17 +264,19 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 추가 없음 \(최근 검색 수요 미확인\)/);
+  assert.match(html, /최근 점검: 타이머·스톱워치 추가/);
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
-  assert.match(latest, /href="https:\/\/trends\.google\.com\/trends\/explore\?/);
-  assert.match(latest, /href="https:\/\/www\.moel\.go\.kr\/info\/lawinfo\/instruction\/view\.do\?bbs_seq=20261100886"/);
-  assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/maternity-leave-pay\/">출산전후휴가급여 계산기/);
+  assert.match(latest, /href="https:\/\/trends\.google\.com\/trends\/explore\?date=2026-10-31/);
+  assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/timer-stopwatch\/">타이머·스톱워치/);
   assert.match(html, /<time datetime="2026-11-29T09:15\+09:00">/);
   const timer = html.match(/id="proposal-timer-stopwatch"[^]*?<\/article>/)?.[0];
-  assert.match(timer, /보류 · <time/);
-  assert.match(timer, /웹 도구 자체의 수요를 확인할 수 없어 추가하지 않습니다/);
+  assert.match(timer, /완료 · <time/);
+  assert.match(timer, /5개 브라우저 프로필 감사를 통과한 뒤 배포했습니다/);
   assert.match(timer, /href="https:\/\/github\.com\/everyhub\/everyhub\.github\.io\/tree\/devin\/timer-stopwatch"/);
-  assert.doesNotMatch(timer, /반영 결과|href="https:\/\/everyhub\.github\.io\/tools\/timer-stopwatch\//);
+  assert.match(timer, /hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f/);
+  assert.match(timer, /href="https:\/\/everyhub\.github\.io\/tools\/timer-stopwatch\/"/);
+  const modoo = html.match(/id="proposal-modoo-card-youth-refund"[^]*?<\/article>/)?.[0];
+  assert.match(modoo, /보류 · <time/);
   const tax = html.match(/id="proposal-year-end-tax-calculator"[^]*?<\/article>/)?.[0];
   assert.match(tax, /보류 · <time/);
   const leave = html.match(/id="proposal-fertility-treatment-paid-leave"[^]*?<\/article>/)?.[0];
@@ -379,6 +381,13 @@ test('11월 29일 자동 점검은 전체 감사 미완료와 기능 미배포�
     'https://github.com/everyhub/everyhub.github.io/tree/devin/timer-stopwatch',
     'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f',
   ]);
+});
+
+test('타이머 재검수는 전체 감사와 운영 확인까지 미확인으로 남는다', () => {
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-11-29-evening');
+  assert.equal(row.status, '미확인');
+  assert.match(row.reason, /전체 브라우저 감사와 배포·운영 반영은 미확인/);
+  assert.ok(row.items.some(({ status, links }) => status === '완료' && links.some((url) => url.endsWith('/46251133030'))));
 });
 
 test('공유 트리는 대기로 표시하고 상위 요청은 완료하지 않는다', () => {

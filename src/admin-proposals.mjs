@@ -18,20 +18,39 @@ const eveningToolDemand = {
   url: "https://trends.google.com/trends/explore?date=2026-11-01%202026-11-29&geo=KR&q=%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%9B%B9%20%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0"
 };
 
+const decemberDemand = {
+  label: "Google Trends · 한국 2026-10-31~11-30 타이머·스톱워치와 글자 수 세기 비교",
+  url: "https://trends.google.com/trends/explore?date=2026-10-31%202026-11-30&geo=KR&q=%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,%EB%BD%80%EB%AA%A8%EB%8F%84%EB%A1%9C%20%ED%83%80%EC%9D%B4%EB%A8%B8"
+};
+const modooCardPolicy = { label: "대한민국 정책브리핑 · 모두의카드 12월부터 13세~18세 청소년도 이용 가능", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976499" };
+const timerTool = { label: "타이머·스톱워치", url: "https://everyhub.github.io/tools/timer-stopwatch/" };
+
 export const latestFeatureReview = {
-  reviewedAt: "2026-11-30 19:13",
-  outcome: "추가 없음 (최근 검색 수요 미확인)",
-  reason: "한국 11월 1~29일의 ‘온라인 타이머’, ‘웹 스톱워치’, ‘PDF 페이지 번호 넣기’를 기존 ‘글자 수 세기’와 비교했으나 Google Trends가 HTTP 429를 반환했고, 이전 네이버 데이터랩 공유 링크는 오류 페이지로 이동해 두 곳 모두 집계를 확인하지 못했습니다. 11월 30일 16:30~18:00 KST 한국 급상승 검색 10건에는 네 검색어와 일치하는 항목이 없었습니다. 난임치료휴가 급여 계산은 적용 대상이 너무 좁아 기존 제외 결정을 유지했습니다. 기존 출산전후휴가급여 계산기에 최신 2026년 고시의 적용 기간과 급여 상한을 안내합니다. 근로·생활 계산기의 입력이 유효하지 않을 때 직전 결과 복사를 막습니다.",
+  reviewedAt: "2026-12-01 09:13",
+  outcome: "타이머·스톱워치 추가",
+  reason: "Google Trends 한국 2026-10-31~11-30 일간 비교에서 ‘타이머’ 평균 84, ‘스톱워치’ 평균 14로 기존 ‘글자 수 세기’ 평균 18과 같은 비교에서 매일 양의 관심도를 보였습니다. ‘온라인 타이머’(평균 0.3)·‘뽀모도로 타이머’(0.5)처럼 웹 도구를 직접 가리키는 검색어는 낮고 ‘타이머’에는 기기 상품 검색이 섞일 수 있어, 상대 지수이며 절대 검색량이 아님을 함께 기록합니다. 이전 네이버 데이터랩 32일 비교(평균 76.6, 5개 후보 중 1위)와 W3C 표준을 근거로 보존 브랜치의 구현을 최신 main에서 다시 검수했고, npm test 124건과 5개 브라우저 프로필 감사가 모두 통과해 1건을 추가했습니다. 모두의카드 청소년 확대는 지역별 정액 기준 등 세부 환급 기준과 최근 수요를 확인하지 못해 보류했습니다.",
   sources: [
-    eveningToolDemand,
+    decemberDemand,
     latestDemand,
-    { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
-    { label: "고용노동부 · 출산전후휴가 급여 등 상한액 고시 제2026-78호", url: "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261100886" },
-    { label: "출산전후휴가급여 계산기", url: "https://everyhub.github.io/tools/maternity-leave-pay/" }
+    { label: "W3C · High Resolution Time", url: "https://www.w3.org/TR/hr-time-3/" },
+    modooCardPolicy,
+    timerTool
   ],
 };
 
 export const adminProposals = [
+  {
+    id: "modoo-card-youth-refund",
+    title: "모두의카드 대중교통비 환급 계산",
+    what: "12월부터 만 13~18세 청소년도 이용할 수 있게 된 모두의카드의 월 대중교통비 환급액을 계산하는 후보입니다.",
+    why: { text: "대중교통 이용자가 넓게 쓰는 제도이지만 이번 점검에서 최근 국내 검색 수요를 조회하지 못했습니다.", sources: [] },
+    officialSources: [modooCardPolicy],
+    scope: "공식 환급 기준에 따른 월 환급 예상액 안내 후보입니다.",
+    risks: "보도자료에는 정률형 20%, 수도권 일반형 정액 6만 2000원 ‘적용 예정’만 있고 지역·연령별 정액 기준과 최소 이용 조건은 확인하지 못했습니다. 미확인 기준을 추정하지 않습니다.",
+    createdAt: "2026-12-01 09:13",
+    status: "보류",
+    decision: "공식 세부 환급 기준과 최근 검색 수요를 확인하기 전에는 추가하지 않습니다."
+  },
   {
     id: "card-points-local-voucher",
     title: "카드포인트 지역사랑상품권 전환 안내",
@@ -119,8 +138,8 @@ export const adminProposals = [
     title: "타이머·스톱워치",
     what: "집중 시간이나 조리 시간을 재는 타이머와 구간·누적 시간을 기록하는 스톱워치를 한 페이지에서 제공합니다.",
     why: {
-      text: "기존 사이트에는 범용 타이머·스톱워치가 없었습니다. 네이버 데이터랩의 2026-10-28~11-28 일간 조회(32일, 전체 기기·성별·연령)에서 다섯 묶음 모두 매일 양의 상대 지수를 보였습니다. 최소/평균/최대는 타이머 스톱워치(타이머, 스톱워치, 온라인 타이머, 인터넷 타이머) 48.9/76.6/100.0, 연말정산 계산기(연말정산 계산기, 연말정산 환급금 계산기, 연말정산 미리보기) 22.5/49.6/73.8, DSR 계산기(DSR 계산기, 스트레스 DSR 계산기) 16.6/30.0/54.8, 양도소득세 계산기(양도소득세 계산기, 양도세 계산기) 17.4/23.9/30.6, 기초대사량 계산기(기초대사량 계산기, 칼로리 계산기) 7.8/11.9/15.6입니다. 상대 지수는 절대 검색량이 아니며, ‘타이머’에는 기기 상품 검색도 섞일 수 있습니다.",
-      sources: [latestDemand, { label: "오전 미배포 구현 보존 브랜치", url: timerBranch },
+      text: "기존 사이트에는 범용 타이머·스톱워치가 없었습니다. 네이버 데이터랩의 2026-10-28~11-28 일간 조회(32일, 전체 기기·성별·연령)에서 다섯 묶음 모두 매일 양의 상대 지수를 보였습니다. 최소/평균/최대는 타이머 스톱워치(타이머, 스톱워치, 온라인 타이머, 인터넷 타이머) 48.9/76.6/100.0, 연말정산 계산기(연말정산 계산기, 연말정산 환급금 계산기, 연말정산 미리보기) 22.5/49.6/73.8, DSR 계산기(DSR 계산기, 스트레스 DSR 계산기) 16.6/30.0/54.8, 양도소득세 계산기(양도소득세 계산기, 양도세 계산기) 17.4/23.9/30.6, 기초대사량 계산기(기초대사량 계산기, 칼로리 계산기) 7.8/11.9/15.6입니다. 상대 지수는 절대 검색량이 아니며, ‘타이머’에는 기기 상품 검색도 섞일 수 있습니다. 2026-12-01 재확인에서 Google Trends 한국 2026-10-31~11-30 일간 비교의 평균 관심도는 타이머 84, 글자 수 세기 18, 스톱워치 14, 뽀모도로 타이머 0.5, 온라인 타이머 0.3이었습니다.",
+      sources: [decemberDemand, latestDemand, { label: "오전 미배포 구현 보존 브랜치", url: timerBranch },
         { label: "19:13 KST 재검수 구현 보존 브랜치", url: timerReviewBranch }]
     },
     officialSources: [
@@ -130,8 +149,9 @@ export const adminProposals = [
     scope: "날짜·시간 하위 /tools/timer-stopwatch/ 1페이지입니다. 타이머의 빠른 설정, 시작·일시정지·재개·초기화, 종료음·화면 알림·탭 제목 표시와 100분의 1초 단위 스톱워치의 구간·누적 시간 기록 및 랩 복사를 제공합니다.",
     risks: "브라우저에서만 동작하며 입력과 랩을 저장하거나 전송하지 않습니다. 알림음은 사용자가 시작한 뒤 브라우저가 허용할 때만 재생됩니다. 기기 절전 시 알림이 늦어질 수 있어 정확한 알람을 보장하지 않습니다.",
     createdAt: "2026-11-29 09:15",
-    status: "보류",
-    decision: `범용 목적과 구현 표준은 확인했습니다. 이번 재검토에서는 웹 도구 자체의 수요를 확인할 수 없어 추가하지 않습니다. ${timerReview}`
+    status: "완료",
+    decision: "범용 용도, 최근 31일 Google Trends와 32일 네이버 데이터랩의 연속 관심도, W3C 표준 근거를 갖춰 선정했습니다. 웹 도구 전용 검색어의 관심도는 낮아 상대 지수의 한계를 함께 기록합니다. 2026-12-01에 최신 main에서 npm test 124건과 5개 브라우저 프로필 감사를 통과한 뒤 배포했습니다.",
+    result: timerTool
   },
   {
     id: "year-end-tax-calculator",

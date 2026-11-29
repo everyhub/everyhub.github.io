@@ -102,6 +102,13 @@ const requests = [
     links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261100886", "https://github.com/everyhub/everyhub.github.io/actions/runs/46400151193", "https://github.com/everyhub/everyhub.github.io/actions/runs/46400828903", "https://everyhub.github.io/tools/maternity-leave-pay/"],
   },
   { time: "2026-11-30 20:09", id: "pages-audit-reliability", request: "잦은 배포 실패 원인 확인 및 불필요한 실패 알림 줄이기", status: "부분", reflection: "Firefox에서 잘못된 금액을 제출한 뒤 기본 검증 팝업이 초기화 클릭을 받지 못하는 문제를 재현해 양식 안에 안내를 표시하도록 수정했습니다. 소원 트리는 화면 준비와 움직임을 더 짧은 간격으로 확인하고 시간 초과 시 해당 확인만 한 번 재시도합니다. 뉴스는 이미 배포된 버전에만 별도 Chromium 검사를 적용합니다.", reason: "실제 오류는 여전히 배포를 막습니다. 이후 예약 실행의 반복 안정성까지는 확인하지 못했습니다.", links: ["https://github.com/everyhub/everyhub.github.io/actions/runs/46404539709", "https://github.com/everyhub/everyhub.github.io/actions/workflows/news.yml", "https://everyhub.github.io/tools/maternity-leave-pay/"] },
+  {
+    time: "2026-12-01 09:13", id: "daily-feature-review-2026-12-01-morning",
+    request: "자동 기능 점검(09:13 예약)", status: "진행중",
+    reflection: "Google Trends 한국 31일 비교(타이머 평균 84·스톱워치 14, 기준 글자 수 세기 18)와 기존 네이버 데이터랩 비교, W3C 표준을 근거로 보존 브랜치의 타이머·스톱워치 1건을 최신 main에서 다시 검수해 추가했습니다. npm test 124건과 5개 브라우저 프로필 감사(Chromium·Firefox·WebKit·iPhone·Pixel)에서 문제 0건을 확인했습니다. 모두의카드 청소년 환급 계산은 세부 기준과 수요 미확인으로 보류했습니다.",
+    reason: "Pages 배포와 운영 반영, 최종 뉴스 예약 상태를 확인하는 중입니다.",
+    links: ["https://trends.google.com/trends/explore?date=2026-10-31%202026-11-30&geo=KR&q=%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,%EB%BD%80%EB%AA%A8%EB%8F%84%EB%A1%9C%20%ED%83%80%EC%9D%B4%EB%A8%B8", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f", "https://www.w3.org/TR/hr-time-3/", "https://www.korea.kr/news/policyNewsView.do?newsId=148976499", "https://everyhub.github.io/tools/timer-stopwatch/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

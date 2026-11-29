@@ -176,6 +176,18 @@ button:hover, .button:hover { background: #04523e; }
 .utility-download[hidden] { display: none; }
 .utility-result { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 700; }
 .utility-result:not(:empty) { margin-top: .8rem; }
+.time-tool + .time-tool { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.time-setting { min-width: 0; }
+.time-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.time-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.time-actions button { margin: 0; padding-inline: .6rem; white-space: nowrap; }
+.time-actions button:disabled { opacity: .52; cursor: default; }
+.time-reading { margin: .75rem 0; }
+.time-reading span { display: block; }
+.time-reading span + span { font-size: clamp(1.75rem, 7vw, 3rem); font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.time-notice:empty { margin: 0; }
+.time-laps { width: 100%; font-variant-numeric: tabular-nums; }
+.time-laps td { white-space: nowrap; }
 [data-utility="csv-json-converter"] .utility-result { max-height: 24rem; overflow: auto; }
 [data-utility="csv-json-converter"] [name="protect"] { margin-top: .8rem; }
 .utility-preview:not([hidden]) { display: block; max-width: 100%; height: auto; margin: .75rem 0; border: 1px solid var(--line); }
