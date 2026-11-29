@@ -435,6 +435,11 @@ export const auditItems = {
     verified('자동차세 계산기 배포·브라우저 감사·운영 동작 확인', repo + '/actions/runs/45946438033', 'npm test 117건 통과, 브라우저 감사 Chromium(484 레이아웃·0건)·Pixel(121 레이아웃·0건) 통과 후 Pages #45946438033 배포 성공을 확인했습니다. 운영 /tools/car-tax/ HTTP 200, CSP connect-src none, 390px 가로 넘침 없음, 외부 요청 0건, 홈 바로가기·생활 계산 허브·XML 사이트맵·추천 탭 반영을 확인했습니다. Firefox·WebKit은 네트워크 제한 환경 미설치로 미실행입니다.'),
     verified('뉴스 예약 실행 확인 및 수동 보완 갱신', repo + '/actions/runs/45946650076', '최근 예약 실행 #45932922831(2026-11-27 12:13 KST, 성공) 이후 직전 30분 내 예약이 없어 news.yml 수동 보완 실행 #45946650076을 실행해 빌드 성공·내용 변동 없음으로 배포 생략을 확인했습니다(수동 실행은 예약 성공으로 세지 않음). 운영 /news/ 4개 섹션 112건 HTTP 200을 확인했습니다.'),
   ],
+  'daily-feature-review-2026-11-29-morning': [
+    verified('검색 수요 확인 및 도구 1건 선정', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f', '사용자가 직접 조회한 2026-10-28~11-28 일간 비교에서 타이머·스톱워치 묶음은 32일 모두 양의 상대 지수(최소 48.9, 평균 76.6, 최대 100.0)를 보였습니다. 상대 지수는 절대 검색량이 아니며 기기 상품 검색이 섞일 수 있습니다.'),
+    open('타이머·스톱워치 전체 브라우저 감사 및 기능 배포', 'npm test는 통과했고 Chromium 감사 이슈는 0건이었으나 Firefox·WebKit 브라우저 다운로드 호스트 미허용으로 전체 감사를 완료하지 못했습니다. 기능은 배포하지 않았으며 다음 실행에서 전체 감사 통과 후 배포합니다.', '미완료', [repo + '/tree/devin/timer-stopwatch']),
+    open('뉴스 예약 실행 기록 확인', '기록용 Pages 배포 뒤 최근 예약 실행을 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
 };
 
 export const unconfirmed = (requirement, reason, links) => open(requirement, reason, '미확인', links);

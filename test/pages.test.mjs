@@ -263,7 +263,14 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 1건 추가 \(자동차세 계산기\)/);
+  assert.match(html, /최근 점검: 추가 미완료 \(타이머·스톱워치 감사 미완료\)/);
+  assert.match(html, /<time datetime="2026-11-29T09:15\+09:00">/);
+  const timer = html.match(/id="proposal-timer-stopwatch"[^]*?<\/article>/)?.[0];
+  assert.match(timer, /미완료 · <time/);
+  assert.match(timer, /href="https:\/\/github\.com\/everyhub\/everyhub\.github\.io\/tree\/devin\/timer-stopwatch"/);
+  assert.doesNotMatch(timer, /반영 결과|href="https:\/\/everyhub\.github\.io\/tools\/timer-stopwatch\//);
+  const tax = html.match(/id="proposal-year-end-tax-calculator"[^]*?<\/article>/)?.[0];
+  assert.match(tax, /보류 · <time/);
 });
 
 test('주거 사례 제목과 도입문은 금액과 원 단위를 함께 줄바꿈한다', () => {
@@ -340,6 +347,16 @@ test('관리 요청과 Markdown 감사 내보내기는 같은 순서·상태·�
       assert.match(html, new RegExp(`data-audit-status="${item.status}"`));
     }
   }
+});
+
+test('11월 29일 자동 점검은 전체 감사 미완료와 기능 미배포를 기록한다', () => {
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-11-29-morning');
+  assert.equal(row.status, '미확인');
+  assert.match(row.reason, /전체 감사 미완료로 기능을 배포하지 않았습니다/);
+  assert.deepEqual(row.links, [
+    'https://github.com/everyhub/everyhub.github.io/tree/devin/timer-stopwatch',
+    'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f',
+  ]);
 });
 
 test('공유 트리는 대기로 표시하고 상위 요청은 완료하지 않는다', () => {
