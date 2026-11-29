@@ -3,12 +3,13 @@ const latestDemand = {
   url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f"
 };
 const timerBranch = "https://github.com/everyhub/everyhub.github.io/tree/devin/timer-stopwatch";
-const timerReview = "npm test를 통과했고 Chromium 프로필 감사에서 이슈 0건을 확인했습니다. 감사용 Firefox·WebKit 브라우저 다운로드 호스트가 허용되지 않아 전체 npm run audit를 완료하지 못해 배포하지 않았습니다. 구현은 devin/timer-stopwatch 브랜치에 보존했으며, 다음 실행에서 전체 감사 통과 후 배포합니다.";
+const timerReviewBranch = "https://github.com/everyhub/everyhub.github.io/tree/devin/1795947556-timer-stopwatch-review";
+const timerReview = "19:13 KST 예약에서 타이머·스톱워치만 다시 검수했습니다. 구현의 npm test 121건이 통과했고 Chromium·Pixel 감사에서 문제 0건을 확인했습니다. cdn.playwright.dev 및 playwright.download.prss.microsoft.com 네트워크 승인이 도착하지 않아 Firefox·WebKit·iPhone 감사는 미실행입니다. 전체 감사 미완료로 도구를 배포하지 않았습니다.";
 
 export const latestFeatureReview = {
-  reviewedAt: "2026-11-29 09:15",
+  reviewedAt: "2026-11-29 19:19",
   outcome: "추가 미완료 (타이머·스톱워치 감사 미완료)",
-  reason: `네이버 데이터랩 2026-10-28~11-28 일간 비교에서 타이머·스톱워치 묶음이 5개 후보 중 가장 높은 평균 상대 지수 76.6을 보여 W3C 표준을 바탕으로 선정·구현했습니다. ${timerReview} 보존 브랜치: ${timerBranch}. 연말정산 계산기는 국세청의 2026년 귀속 안내 원문 전체 대조 전까지, DSR 계산기는 스트레스 DSR 단계·지역별 가산금리 세부 원문을 직접 대조하지 못해 각각 보류했습니다.`,
+  reason: `오전 점검에 기록된 네이버 데이터랩 2026-10-28~11-28 일간 비교에서 타이머·스톱워치 묶음의 평균 상대 지수는 76.6으로 5개 후보 중 가장 높았습니다. 이번에는 비교 결과 링크가 찾을 수 없는 페이지로 연결되어 지수를 다시 확인하지 못했습니다. 기존 기록과 일상 활용도, W3C 표준을 근거로 이 도구만 이어서 검수했습니다. ${timerReview}`,
 };
 
 export const adminProposals = [
@@ -18,7 +19,8 @@ export const adminProposals = [
     what: "집중 시간이나 조리 시간을 재는 타이머와 구간·누적 시간을 기록하는 스톱워치를 한 페이지에서 제공합니다.",
     why: {
       text: "기존 사이트에는 범용 타이머·스톱워치가 없었습니다. 네이버 데이터랩의 2026-10-28~11-28 일간 조회(32일, 전체 기기·성별·연령)에서 다섯 묶음 모두 매일 양의 상대 지수를 보였습니다. 최소/평균/최대는 타이머 스톱워치(타이머, 스톱워치, 온라인 타이머, 인터넷 타이머) 48.9/76.6/100.0, 연말정산 계산기(연말정산 계산기, 연말정산 환급금 계산기, 연말정산 미리보기) 22.5/49.6/73.8, DSR 계산기(DSR 계산기, 스트레스 DSR 계산기) 16.6/30.0/54.8, 양도소득세 계산기(양도소득세 계산기, 양도세 계산기) 17.4/23.9/30.6, 기초대사량 계산기(기초대사량 계산기, 칼로리 계산기) 7.8/11.9/15.6입니다. 상대 지수는 절대 검색량이 아니며, ‘타이머’에는 기기 상품 검색도 섞일 수 있습니다.",
-      sources: [latestDemand, { label: "미배포 구현 보존 브랜치", url: timerBranch }]
+      sources: [latestDemand, { label: "오전 미배포 구현 보존 브랜치", url: timerBranch },
+        { label: "19:13 KST 재검수 구현 보존 브랜치", url: timerReviewBranch }]
     },
     officialSources: [
       { label: "W3C · High Resolution Time", url: "https://www.w3.org/TR/hr-time-3/" },
@@ -28,7 +30,7 @@ export const adminProposals = [
     risks: "브라우저에서만 동작하며 입력과 랩을 저장하거나 전송하지 않습니다. 알림음은 사용자가 시작한 뒤 브라우저가 허용할 때만 재생됩니다. 기기 절전 시 알림이 늦어질 수 있어 정확한 알람을 보장하지 않습니다.",
     createdAt: "2026-11-29 09:15",
     status: "미완료",
-    decision: `일상에 필요한 범용 도구이며 32일 검색 수요와 공식 웹 표준 근거가 있어 이번 점검에서 유일하게 선정·구현했습니다. ${timerReview}`
+    decision: `일상에 필요한 범용 도구이며 오전에 기록된 32일 검색 수요와 공식 웹 표준 근거가 있어 이 후보만 이어서 검수했습니다. ${timerReview}`
   },
   {
     id: "year-end-tax-calculator",
