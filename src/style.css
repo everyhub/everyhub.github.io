@@ -35,7 +35,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .brand { font-size: .875rem; }
   .brand img { width: 24px; height: 24px; }
 }
-@media (max-width: 23rem) { .brand-latin { display: none; } }
+@media (max-width: 25rem) { .brand-latin { display: none; } }
 .play-head-link, .home-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem .65rem; border: 1px solid var(--line); border-radius: .45rem; font-weight: 750; text-decoration: none; }
 .play-head-link { margin-inline-start: auto; color: #613153; background: #fff3fa; border-color: #e7cddd; }
 .play-head-link:hover, .play-head-link[aria-current="page"] { background: #f5daea; }
