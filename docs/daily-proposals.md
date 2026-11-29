@@ -18,6 +18,7 @@
 4. 세 조건을 **모두** 충족한 후보 중 가장 유용한 것만 **최대 1건** 구현합니다. 적합한 후보가 없으면 **추가 없음**과 이유를 기록하고, 버그 수정·공식 수치 갱신·UX 개선에 시간을 씁니다. 근거가 새로 생기면 보류 후보를 다시 검토할 수 있지만, 기존에 명시적으로 거절된 건은 다시 추가하지 않습니다.
 
 조사 허용 목록에는 `search.naver.com`, `ssl.pstatic.net`, `www.google.com`, `helpline.kdca.go.kr`이 등록돼 있습니다. 허용 여부와 실제 자료 조회 성공은 별개입니다.
+브라우저 감사에 필요한 Playwright 브라우저를 다운로드하려면 `cdn.playwright.dev`와 `playwright.download.prss.microsoft.com`도 환경 허용 목록에 등록해야 합니다.
 
 ## 3. 구현·감사·배포
 

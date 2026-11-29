@@ -531,6 +531,9 @@ async function auditViewport(origin) {
             if (await matches.first().getAttribute('href') !== './play/prompt-fortune-cookie/') issue('Fortune cookie shortcut missing for ' + query);
             cases++;
           }
+          await search.fill('랩타임');
+          if (await matches.first().getAttribute('href') !== './tools/timer-stopwatch/') issue('Timer and stopwatch shortcut missing for 랩타임');
+          cases++;
           await search.fill('없는결과확인');
           const suggestions = page.locator('[data-dashboard-empty]');
           if (!await suggestions.isVisible()) issue('No shortcut suggestions for an unmatched query');
@@ -778,6 +781,100 @@ async function auditViewport(origin) {
             await page.emulateMedia({ reducedMotion: null });
           }
           cases += 6;
+          continue;
+        }
+        if (route === '/tools/timer-stopwatch/') {
+          await page.waitForLoadState('networkidle');
+          const homeScreenIcon = await page.locator('link[rel="apple-touch-icon"]').evaluate(link => link.href);
+          let interactionRequests = 0;
+          const recordInteraction = (request) => {
+            const browserIcon = request.method() === 'GET' && request.resourceType() === 'other' && request.url() === homeScreenIcon;
+            if (!browserIcon) interactionRequests++;
+          };
+          const title = await page.title();
+          const timer = form.locator('[data-timer-display]');
+          const toggle = form.locator('[data-timer-toggle]');
+          const status = form.locator('[data-timer-status]');
+          const reset = form.locator('[data-timer-reset]');
+          const hours = form.getByLabel('시', { exact: true });
+          const minutes = form.getByLabel('분', { exact: true });
+          const seconds = form.getByLabel('초', { exact: true });
+          const stopwatch = form.locator('[data-stopwatch-display]');
+          const stopwatchToggle = form.locator('[data-stopwatch-toggle]');
+          const lap = form.locator('[data-stopwatch-lap]');
+          const copy = form.locator('[data-stopwatch-copy]');
+          const rows = form.locator('.time-laps tbody tr');
+          const copyStatus = form.locator('[data-stopwatch-status]');
+          const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+          const before = await saved();
+          await page.emulateMedia({ reducedMotion: 'reduce' });
+          context.on('request', recordInteraction);
+          try {
+            await toggle.press('Enter');
+            if (await form.locator('.utility-error').textContent() !== '1초 이상을 설정하세요.' ||
+                await timer.textContent() !== '00:00:00' || !await lap.isDisabled() ||
+                !await copy.isDisabled() || await rows.count()) issue('Empty timer or lap state is invalid');
+            await seconds.fill('1.5');
+            await toggle.click();
+            if (await form.locator('.utility-error').textContent() !== '초 칸에 0~59 사이의 정수를 입력하세요.') issue('Timer accepted a fraction');
+            await hours.fill('100');
+            await toggle.click();
+            if (await form.locator('.utility-error').textContent() !== '시 칸에 0~99 사이의 정수를 입력하세요.') issue('Timer accepted an hour over the limit');
+            await hours.fill('99');
+            await minutes.fill('59');
+            await seconds.fill('59');
+            await toggle.click();
+            if (await timer.textContent() !== '99:59:59' || !(await page.title()).startsWith('99:59:59') ||
+                !await seconds.isDisabled()) issue('Timer rejected the upper limit or did not start');
+            await reset.click();
+            if (await timer.textContent() !== '00:00:00' || await seconds.inputValue() !== '0' ||
+                await page.title() !== title) issue('Timer reset did not clear the settings, display or title');
+            for (const value of [1, 3, 5, 10, 25]) {
+              await form.locator(`[data-timer-preset="${value}"]`).click();
+              if (await timer.textContent() !== `00:${String(value).padStart(2, '0')}:00`) issue('Incorrect timer preset: ' + value);
+            }
+            await minutes.fill('0');
+            await seconds.fill('1');
+            await seconds.press('Enter');
+            await status.filter({ hasText: '타이머가 끝났습니다.' }).waitFor({ timeout: 5000 });
+            if (await timer.textContent() !== '00:00:00' || await page.title() !== title ||
+                await seconds.isDisabled()) issue('Timer completion did not restore the title or controls');
+            await form.locator('[data-timer-preset="1"]').click();
+            await toggle.click();
+            await toggle.click();
+            const paused = await timer.textContent();
+            if (await toggle.textContent() !== '재개' || !await status.isVisible()) issue('Timer did not pause');
+            await toggle.click();
+            if (await toggle.textContent() !== '일시정지' || await timer.textContent() !== paused) issue('Timer did not resume from its paused time');
+            await reset.click();
+            await stopwatchToggle.press('Enter');
+            await stopwatch.filter({ hasNotText: '00:00:00.00' }).waitFor();
+            await lap.press('Enter');
+            await stopwatchToggle.click();
+            const stopped = await stopwatch.textContent();
+            if (!await lap.isDisabled() || await stopwatchToggle.textContent() !== '재개') issue('Stopwatch did not stop');
+            await stopwatchToggle.click();
+            await stopwatch.filter({ hasNotText: stopped }).waitFor();
+            await lap.click();
+            await stopwatchToggle.click();
+            const records = await rows.evaluateAll((rows) => rows.map((row) => Array.from(row.cells, (cell) => cell.textContent)));
+            if (records.length !== 2 || records[0][1] !== records[0][2] ||
+                records[1][1] >= records[1][2] || records[1][2] <= records[0][2]) issue('Lap split times and totals are inconsistent');
+            await copy.click();
+            await copyStatus.filter({ hasText: '랩을 복사했습니다.' }).waitFor();
+            const copied = await page.evaluate(() => navigator.clipboard.readText());
+            if (copied !== ['회차\t구간 시간\t누적 시간', ...records.map((row) => row.join('\t'))].join('\n')) issue('Copy did not preserve the lap records');
+            if (await overflow() > 1) issue('Time tool overflows horizontally after recording laps');
+            await form.locator('[data-stopwatch-reset]').click();
+            if (await stopwatch.textContent() !== '00:00:00.00' || await rows.count() ||
+                !await lap.isDisabled() || !await copy.isDisabled()) issue('Stopwatch reset left time or lap records');
+            if (await saved() !== before) issue('Time tool persisted its inputs or records');
+            if (interactionRequests) issue('Timer or stopwatch interaction made a network request');
+            cases += 13;
+          } finally {
+            context.off('request', recordInteraction);
+            await page.emulateMedia({ reducedMotion: null });
+          }
           continue;
         }
         if (route === '/tools/csv-json-converter/') {
