@@ -13,15 +13,21 @@ const toolDemand = {
 const cardPointsPolicy = { label: "대한민국 정책브리핑 · 카드포인트의 지역사랑상품권 전환 업무협약", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791451" };
 const benefitsPolicy = { label: "대한민국 정책브리핑 · 혜택알리미 자동 신청 시범 운영", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791453" };
 const medicalPolicy = { label: "대한민국 정책브리핑 · 희귀·중증난치질환 및 중증당뇨병 의료비 제도 변경", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791437" };
+const eveningToolDemand = {
+  label: "Google Trends · 국내 11월 웹 도구 검색어 비교",
+  url: "https://trends.google.com/trends/explore?date=2026-11-01%202026-11-29&geo=KR&q=%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%9B%B9%20%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0"
+};
 
 export const latestFeatureReview = {
-  reviewedAt: afternoonReview,
+  reviewedAt: "2026-11-30 19:13",
   outcome: "추가 없음 (최근 검색 수요 미확인)",
-  reason: "한국 최근 1개월의 ‘온라인 타이머’, ‘웹 스톱워치’, ‘PDF 페이지 번호’ 비교는 HTTP 429, 네이버 데이터랩은 접근 오류로 집계·내보내기를 확인하지 못했습니다. 11월 30일 12:10~13:00 KST 한국 급상승 검색 10건에는 세 검색어와 일치하는 항목이 없었지만, 이를 검색 수요가 없다는 근거로 보지 않습니다. 카드포인트 전환은 도입 목표 단계, 혜택알리미는 공식 서비스와 중복, 특정 질환의 의료비 계산은 적용 대상이 너무 좁아 제외했습니다. 기존 PDF 페이지 추출에서 역순 범위 입력 시 올바른 예시가 나오는 것을 운영에서 확인했습니다.",
+  reason: "한국 11월 1~29일의 ‘온라인 타이머’, ‘웹 스톱워치’, ‘PDF 페이지 번호 넣기’를 기존 ‘글자 수 세기’와 비교했으나 Google Trends가 HTTP 429를 반환했고, 이전 네이버 데이터랩 공유 링크는 오류 페이지로 이동해 두 곳 모두 집계를 확인하지 못했습니다. 11월 30일 16:30~18:00 KST 한국 급상승 검색 10건에는 네 검색어와 일치하는 항목이 없었습니다. 난임치료휴가 급여 계산은 적용 대상이 너무 좁아 기존 제외 결정을 유지했습니다. 기존 출산전후휴가급여 계산기에 최신 2026년 고시의 적용 기간과 급여 상한을 안내합니다. 근로·생활 계산기의 입력이 유효하지 않을 때 직전 결과 복사를 막습니다.",
   sources: [
-    toolDemand,
+    eveningToolDemand,
+    latestDemand,
     { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
-    { label: "PDF 페이지 추출 · 운영 확인", url: "https://everyhub.github.io/tools/pdf-split/" }
+    { label: "고용노동부 · 출산전후휴가 급여 등 상한액 고시 제2026-78호", url: "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261100886" },
+    { label: "출산전후휴가급여 계산기", url: "https://everyhub.github.io/tools/maternity-leave-pay/" }
   ],
 };
 

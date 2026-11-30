@@ -1033,6 +1033,19 @@ async function auditViewport(origin) {
           if (await recent.getAttribute('href') !== route) issue('Recently used tool did not appear first');
           cases += 4;
         }
+        if (route === '/tools/maternity-leave-pay/') {
+          const wage = form.locator('#field-monthlyWage');
+          const copy = page.locator('.convenience-copy');
+          await wage.fill('0');
+          await wage.press('Enter');
+          if (!await copy.isDisabled()) issue('An invalid wage left a copyable maternity benefit result');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          await page.waitForFunction(() => !document.querySelector('.convenience-copy').disabled);
+          if (await wage.inputValue() !== '3000000') issue('Reset did not restore the default wage');
+          await copy.click();
+          if (!/6,600,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not restore the valid maternity benefit result');
+          cases += 3;
+        }
         if (route === '/tools/salary-calculator/') {
           const children = form.locator('#children');
           const summary = page.locator('.net');

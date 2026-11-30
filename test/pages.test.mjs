@@ -267,7 +267,8 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   assert.match(html, /최근 점검: 추가 없음 \(최근 검색 수요 미확인\)/);
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
   assert.match(latest, /href="https:\/\/trends\.google\.com\/trends\/explore\?/);
-  assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/pdf-split\/">PDF 페이지 추출 · 운영 확인/);
+  assert.match(latest, /href="https:\/\/www\.moel\.go\.kr\/info\/lawinfo\/instruction\/view\.do\?bbs_seq=20261100886"/);
+  assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/maternity-leave-pay\/">출산전후휴가급여 계산기/);
   assert.match(html, /<time datetime="2026-11-29T09:15\+09:00">/);
   const timer = html.match(/id="proposal-timer-stopwatch"[^]*?<\/article>/)?.[0];
   assert.match(timer, /보류 · <time/);
@@ -279,6 +280,14 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   const leave = html.match(/id="proposal-fertility-treatment-paid-leave"[^]*?<\/article>/)?.[0];
   assert.match(leave, /제외 · <time/);
   assert.match(leave, /너무 좁음/);
+});
+
+test('출산전후휴가급여 계산기는 최신 2026년 상한 고시와 유효기간을 표시한다', () => {
+  const { html } = extraPages(config).find(({ path }) => path === 'tools/maternity-leave-pay/');
+  assert.match(html, /2026년 11월 27일부터 12월 31일까지 적용/);
+  assert.match(html, /bbs_seq=20261100886/);
+  assert.match(html, /단태아는 6,600,000\s?원, 미숙아는 7,333,330\s?원, 다태아는 8,800,000\s?원/);
+  assert.doesNotMatch(html, /2027년 상한액 개정안은 행정예고 단계/);
 });
 
 test('PDF 페이지 추출은 입력란에 연결된 범위 예를 표시한다', () => {

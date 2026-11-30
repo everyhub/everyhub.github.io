@@ -191,12 +191,14 @@ export const tools = {
   'maternity-leave-pay': {
     category: 'leave', name: '출산전후휴가급여 계산기',
     description: '출산 전후 법정 휴가일수와 2026년 고용보험 지원액을 계산하세요. 단태아, 미숙아와 다태아, 기업 구분을 반영합니다.',
-    scope: '2026년 주 40시간·월 209시간 근로자가 고용보험 수급 요건을 충족하고 휴가 전부를 사용한다고 가정합니다. 2027년 상한액 개정안은 행정예고 단계여서 적용하지 않았습니다. 단시간 근로, 계약 만료, 유산·사산, 예술인·노무제공자는 계산하지 않습니다.',
+    scope: '2026년 주 40시간·월 209시간 근로자가 고용보험 수급 요건을 충족하고 휴가 전부를 사용한다고 가정합니다. 최신 고시는 2026년 11월 27일부터 12월 31일까지 적용되며 출산전후휴가 급여 상한액을 유지합니다. 2027년 급여는 고용24에서 확인하세요. 단시간 근로, 계약 만료, 유산·사산, 예술인·노무제공자는 계산하지 않습니다.',
     fields: [number('monthlyWage', '휴가 개시일 월 통상임금 (원)', 3_000_000, 1), select('type', '출산 유형', 'single', Object.entries(r.maternity.types).map(([key, { label }]) => [key, label])), select('company', '기업 지원 구분', 'preferred', [['preferred', '우선지원대상기업'], ['large', '대규모기업']])],
     outputs: [output('leaveDays', '총 휴가기간', days), output('postBirth', '출산 후 최소 확보 기간', days), output('supported', '고용보험 지원 일수', days), output('benefit', '고용보험 예상 지급액'), output('employer', '사업주 예상 부담액'), output('expected', '합산 예상 지급액')],
-    calculate: calc.maternityPay, sources: [s.maternity, s.maternityLatest, s.maternityDays, s.maternityGuide, s.minimum26, s.maternityProposal],
+    calculate: calc.maternityPay, sources: [s.maternityLatest, s.maternity, s.maternityDays, s.maternityGuide, s.minimum26],
     faq: [
       ['출산전후휴가는 며칠인가요?', '단태아 90일, 법정 요건을 충족한 미숙아 100일, 다태아 120일입니다. 출산 후에는 최소 45일(다태아 60일)을 확보해야 합니다.'],
+      ['2026년 출산전후휴가 급여 상한은 얼마인가요?',
+        `고용보험 지원 기간이 전체 휴가 기간과 같을 때 단태아는 ${won(r.maternity.types.single.cap)}, 미숙아는 ${won(r.maternity.types.premature.cap)}, 다태아는 ${won(r.maternity.types.multiple.cap)}입니다. 지원 기간이 더 짧으면 지원 일수에 따라 계산합니다.`],
       ['출산휴가 급여는 회사와 고용보험 중 누가 지급하나요?', '최초 60일(다태아 75일)은 법정 유급입니다. 우선지원대상기업의 고용보험 지급분은 회사 부담액에서 차감하고, 대규모기업의 고용보험은 그 이후 기간을 지원합니다.'],
     ],
   },
