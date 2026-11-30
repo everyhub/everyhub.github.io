@@ -7,12 +7,57 @@ const timerReviewBranch = "https://github.com/everyhub/everyhub.github.io/tree/d
 const timerReview = "19:13 KST 예약에서 타이머·스톱워치만 다시 검수했습니다. 구현의 npm test 121건이 통과했고 Chromium·Pixel 감사에서 문제 0건을 확인했습니다. cdn.playwright.dev 및 playwright.download.prss.microsoft.com 네트워크 승인이 도착하지 않아 Firefox·WebKit·iPhone 감사는 미실행입니다. 전체 감사 미완료로 도구를 배포하지 않았습니다.";
 
 export const latestFeatureReview = {
-  reviewedAt: "2026-11-29 23:58",
-  outcome: "추가 없음 (웹 타이머 수요 재확인 불가)",
-  reason: "타이머·스톱워치는 기존 새해 카운트다운과 달리 사용자가 시간을 정할 수 있고 공식 웹 표준도 있습니다. 다만 앞선 비교는 기기 검색과 온라인 도구 검색이 섞였고, 데이터랩 결과 링크가 열리지 않아 웹 도구 수요를 따로 확인하지 못했습니다. 보존 브랜치는 유지하고 자동차세의 이전 결과·복사 상태와 배포 검사 절차를 개선했습니다.",
+  reviewedAt: "2026-11-30 09:43",
+  outcome: "추가 없음 (최근 검색 수요 미확인)",
+  reason: "한국 Google Trends 급상승 검색과 국내 도구 목록, 11월 공식 정책 변경을 검토했습니다. 웹 타이머와 PDF 페이지 번호 넣기의 최근 검색 수요를 확인하지 못했고, 탄소중립포인트는 공식 조회 서비스가 있으며 난임치료휴가 급여는 적용 대상이 좁습니다. 기존 PDF 페이지 추출의 입력 예시만 개선했습니다.",
 };
 
 export const adminProposals = [
+  {
+    id: "pdf-page-numbers",
+    title: "PDF 페이지 번호 넣기",
+    what: "PDF 페이지에 인쇄용 쪽 번호를 넣는 도구 후보입니다.",
+    why: {
+      text: "기존 PDF 합치기·페이지 추출은 쪽 번호를 넣지 않습니다. Adobe의 웹 도구에서 실제 사용 사례를 확인했지만, 도구가 제공된다는 사실은 검색 수요 근거가 아닙니다. 한국 Google Trends 급상승 RSS의 11월 30일 09:43 KST 조회 표본에 온라인 타이머, PDF 페이지 번호 넣기, 글자 수 세기 비교 검색어가 없었고, 최근 1개월 한국 타이머 추이 조회는 HTTP 429로 집계값을 얻지 못했습니다. 급상승 목록에 없다는 사실만으로 수요가 없다고 판단하지 않습니다.",
+      sources: [
+        { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+        { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" }
+      ]
+    },
+    officialSources: [{ label: "PDF Association · PDF 표준", url: "https://pdfa.org/pdf-standards/" }],
+    scope: "브라우저에서 PDF 쪽 번호를 넣는 도구 후보입니다.",
+    risks: "전자서명과 일부 문서 기능의 보존 여부는 구현 전 별도로 검증해야 합니다.",
+    createdAt: "2026-11-30 09:43",
+    status: "보류",
+    decision: "최근 한국 검색 수요를 확인할 수 없어 추가하지 않습니다."
+  },
+  {
+    id: "fertility-treatment-paid-leave",
+    title: "난임치료휴가 급여 계산",
+    what: "11월 27일부터 확대된 난임치료휴가 급여의 적용 여부를 확인하는 계산기 후보입니다.",
+    why: { text: "지원 기간 변경은 공식 발표됐지만, 해당 치료를 받는 근로자 중 지원 조건을 충족하는 경우에만 필요합니다.", sources: [] },
+    officialSources: [{ label: "대한민국 정책브리핑 · 11월 달라지는 생활정책", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148974701" }],
+    scope: "우선지원대상기업 근로자의 난임치료휴가 급여 지원 안내입니다.",
+    risks: "대상이 좁고 민감한 건강정보를 도구에 입력할 필요가 없습니다.",
+    createdAt: "2026-11-30 09:43",
+    status: "제외",
+    decision: "너무 좁음: 특정 치료를 이용하는 일부 근로자에게만 해당해 신규 기능으로 만들지 않습니다."
+  },
+  {
+    id: "carbon-neutral-points",
+    title: "탄소중립포인트 적립액 확인",
+    what: "무탄소 택시와 다회용 택배상자를 포함한 녹색생활 실천의 적립액 확인 도구 후보입니다.",
+    why: { text: "11월에 실천 항목이 늘었지만 탄소중립포인트 공식 서비스에서 참여 방법과 적립 실적을 안내합니다. 별도 계산기의 검색 수요는 확인하지 못했습니다.", sources: [] },
+    officialSources: [
+      { label: "대한민국 정책브리핑 · 11월 달라지는 생활정책", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148974701" },
+      { label: "탄소중립포인트 녹색생활실천", url: "https://www.cpoint.or.kr/netzero/main.do" }
+    ],
+    scope: "실천 항목별 포인트와 한도를 안내하는 도구 후보입니다.",
+    risks: "참여 기업과 개인별 인정 실적에 따라 실제 지급액이 달라집니다.",
+    createdAt: "2026-11-30 09:43",
+    status: "보류",
+    decision: "공식 서비스와 기능이 겹치고 별도의 최근 검색 수요가 확인되지 않아 추가하지 않습니다."
+  },
   {
     id: "timer-stopwatch",
     title: "타이머·스톱워치",

@@ -12,6 +12,7 @@ import { brand, toolPath, tools } from '../src/tool-specs.mjs';
 import { informationSections, wishTreeSection } from '../src/information.mjs';
 import { newsSections } from '../src/news-config.mjs';
 import { utilityGroups, utilitySections } from '../src/utility-config.mjs';
+import { utilityPages } from '../src/utility-pages.mjs';
 import { examplePages, medianPages, navigationGroups } from '../src/navigation.mjs';
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
@@ -263,7 +264,7 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 추가 없음 \(웹 타이머 수요 재확인 불가\)/);
+  assert.match(html, /최근 점검: 추가 없음 \(최근 검색 수요 미확인\)/);
   assert.match(html, /<time datetime="2026-11-29T09:15\+09:00">/);
   const timer = html.match(/id="proposal-timer-stopwatch"[^]*?<\/article>/)?.[0];
   assert.match(timer, /보류 · <time/);
@@ -272,8 +273,16 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   assert.doesNotMatch(timer, /반영 결과|href="https:\/\/everyhub\.github\.io\/tools\/timer-stopwatch\//);
   const tax = html.match(/id="proposal-year-end-tax-calculator"[^]*?<\/article>/)?.[0];
   assert.match(tax, /보류 · <time/);
+  const leave = html.match(/id="proposal-fertility-treatment-paid-leave"[^]*?<\/article>/)?.[0];
+  assert.match(leave, /제외 · <time/);
+  assert.match(leave, /너무 좁음/);
 });
 
+test('PDF 페이지 추출은 입력란에 연결된 범위 예를 표시한다', () => {
+  const { html } = utilityPages(config).find(({ path }) => path === 'tools/pdf-split/');
+  assert.match(html, /<input name="pages"[^>]*placeholder="1, 3-5" aria-describedby="pdf-page-range-help"/);
+  assert.match(html, /id="pdf-page-range-help"[^>]*>[^<]*1, 3-5를 입력하면 1, 3, 4, 5쪽을 추출합니다/);
+});
 test('주거 사례 제목과 도입문은 금액과 원 단위를 함께 줄바꿈한다', () => {
   const pages = extraPages(config);
   const brokerage = pages.find(({ path }) => path === 'housing/jeonse-brokerage-3eok/').html;

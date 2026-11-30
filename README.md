@@ -92,6 +92,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 ## 데이터 갱신
 
+- **2026-11-30 자동 기능 점검 — 추가 없음:** [한국 Google Trends 급상승 검색](https://trends.google.com/trending/rss?geo=KR), [네이버 데이터랩](https://datalab.naver.com/keyword/trendSearch.naver), [Adobe PDF 페이지 번호 도구](https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html), [11월 공식 정책 변경](https://www.korea.kr/news/policyNewsView.do?newsId=148974701)을 검토했습니다. 온라인 타이머·PDF 쪽 번호 넣기의 최근 국내 검색 수요 집계는 확인하지 못했습니다. 탄소중립포인트는 공식 서비스가 있고, 난임치료휴가 급여 계산은 적용 대상이 너무 좁습니다. 신규 도구 대신 [PDF 페이지 추출](https://everyhub.github.io/tools/pdf-split/) 입력란에 쉼표·하이픈과 추출 결과의 예시를 표시합니다. 처리 방식과 데이터 전송 정책은 바뀌지 않습니다.
+
 - **국내 뉴스 출처 검토:** [과기정통부 공식 RSS](https://www.msit.go.kr/user/rss/rss.do?bbsSeqNo=94)는 원문에 공공누리 제1유형을 표시한 글의 제목과 링크만 싣습니다. [정책브리핑](https://www.korea.kr/etc/noticeView.do?newsId=132038885)은 2026년 7월 1일 RSS를 종료했습니다. [연합뉴스 RSS](https://www.yna.co.kr/rss/index)는 사업 목적 사용에 사전 서면 허가가 필요하고, [전자신문 이용약관](https://info.etnews.com/sub_3_4.html)은 상업적 활용을 제한합니다. 블로터·IT조선·Google News KR의 경우 응답하는 피드는 확인했으나 상업 사이트에서 제3자 기사 소개를 재게시할 권한을 확인하지 못했습니다. ZDNet Korea·디지털데일리·아이뉴스24도 사용 가능한 공식 피드와 재게시 조건을 모두 확인하지 못해 보류합니다.
 - **네이버 뉴스:** [뉴스 검색 API](https://developers.naver.com/docs/serviceapi/search/news/news.md)는 앱 등록 후 Client ID와 Client Secret이 필요한 키워드 검색입니다. 뉴스 홈 편집 목록을 제공한다는 근거는 없습니다. [API 이용약관](https://developers.naver.com/products/terms/)상 명시 범위 밖 캐시·가공·배포는 제한되므로 키만으로 정적 스냅샷에 저장하지 않습니다. 적용하려면 허용된 저장·표시 방식 확인과 서버 측 인증이 필요합니다.
 
