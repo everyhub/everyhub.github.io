@@ -101,6 +101,7 @@ const requests = [
     reason: "단위 테스트 120건과 로컬 Chromium·Pixel 감사는 통과했습니다. 첫 Pages 실행과 19:31 KST 뉴스 예약은 필수 브라우저 감사 실패로 배포가 생략됐습니다. 운영 반영과 뉴스 원본 빌드 로그 수치는 미확인입니다.",
     links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261100886", "https://github.com/everyhub/everyhub.github.io/actions/runs/46400151193", "https://github.com/everyhub/everyhub.github.io/actions/runs/46400828903", "https://everyhub.github.io/tools/maternity-leave-pay/"],
   },
+  { time: "2026-11-30 20:09", id: "pages-audit-reliability", request: "잦은 배포 실패 원인 확인 및 불필요한 실패 알림 줄이기", status: "부분", reflection: "Firefox에서 잘못된 금액을 제출한 뒤 기본 검증 팝업이 초기화 클릭을 받지 못하는 문제를 재현해 양식 안에 안내를 표시하도록 수정했습니다. 소원 트리는 화면 준비와 움직임을 더 짧은 간격으로 확인하고 시간 초과 시 해당 확인만 한 번 재시도합니다. 뉴스는 이미 배포된 버전에만 별도 Chromium 검사를 적용합니다.", reason: "실제 오류는 여전히 배포를 막습니다. 이후 예약 실행의 반복 안정성까지는 확인하지 못했습니다.", links: ["https://github.com/everyhub/everyhub.github.io/actions/runs/46404539709", "https://github.com/everyhub/everyhub.github.io/actions/workflows/news.yml", "https://everyhub.github.io/tools/maternity-leave-pay/"] },
 ];
 
 export function hasCompletionEvidence(item) {

@@ -30,11 +30,17 @@ let news = {};
 const revision = process.env.GITHUB_SHA;
 if (process.env.NEWS_REFRESH === '1') {
   const previous = await readNewsSnapshot(baseURL);
+  const newsOnly = process.env.NEWS_ONLY === '1';
+  if (newsOnly && (!revision || revision !== previous.revision)) {
+    await signalBuild(false);
+    console.log('News-only deploy skipped: this site revision has not passed full Pages deployment yet.');
+    process.exit(0);
+  }
   const result = await refreshNews(previous.feeds);
   news = result.feeds;
   for (const { id, error, cached } of result.failures) console.warn(`News feed ${id}: ${error}; retaining ${cached.length} cached items`);
   const items = Object.values(news).reduce((count, feed) => count + feed.length, 0);
-  const unchanged = process.env.NEWS_SKIP_UNCHANGED === '1' && !result.changed && revision === previous.revision;
+  const unchanged = newsOnly && !result.changed;
   const summary = `News: ${items} items, ${result.failures.length} feed failures, changed=${result.changed}`;
   console.log(summary);
   if (process.env.GITHUB_ACTIONS === 'true') {

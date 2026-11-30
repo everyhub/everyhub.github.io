@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       news_only:
-        description: Refresh news and deploy only if the content or revision changed
+        description: Refresh news only for the already-deployed site revision
         type: boolean
         default: false
   workflow_call:
@@ -37,26 +37,38 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
       - run: npm test
+        if: inputs.news_only != true
       - id: build
         run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
           NEWS_REFRESH: '1'
-          NEWS_SKIP_UNCHANGED: ${{ inputs.news_only == true && '1' || '0' }}
+          NEWS_ONLY: ${{ inputs.news_only == true && '1' || '0' }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
           ADSENSE_CLIENT_ID: ${{ vars.ADSENSE_CLIENT_ID }}
           ADSENSE_SLOT_ID: ${{ vars.ADSENSE_SLOT_ID }}
       - name: Install browser audit dependencies
-        if: steps.build.outputs.publish == 'true'
+        if: steps.build.outputs.publish == 'true' && inputs.news_only != true
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox webkit
       - name: Browser audit (5 required profiles)
-        if: steps.build.outputs.publish == 'true'
+        if: steps.build.outputs.publish == 'true' && inputs.news_only != true
         run: npm run audit
         env:
           CI: 'true'
+          AUDIT_REUSE_BUILD: '1'
+      - name: Install Chromium for news audit
+        if: steps.build.outputs.publish == 'true' && inputs.news_only == true
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: News browser audit (Chromium)
+        if: steps.build.outputs.publish == 'true' && inputs.news_only == true
+        run: npm run audit
+        env:
+          AUDIT_NEWS_ONLY: '1'
           AUDIT_REUSE_BUILD: '1'
       - uses: actions/upload-pages-artifact@v3
         if: steps.build.outputs.publish == 'true'

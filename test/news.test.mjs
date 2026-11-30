@@ -64,6 +64,26 @@ test('피드 요청 시간이 초과되면 한 번 다시 시도한다', async (
   assert.deepEqual(result.feeds.test, [item]);
 });
 
+test('일시적인 HTTP 오류·연결 오류는 한 번 재시도하고 계속 실패한 피드는 캐시를 유지한다', async () => {
+  for (const outage of [
+    () => new Response(null, { status: 503 }),
+    () => { throw new TypeError('fetch failed'); },
+  ]) {
+    let calls = 0;
+    const previous = { test: [item] };
+    const recovered = await refreshNews(previous, { feeds: [feed], fetcher: () =>
+      calls++ ? new Response(rss) : outage() });
+    assert.equal(calls, 2);
+    assert.deepEqual(recovered.failures, []);
+    calls = 0;
+    const fallback = await refreshNews(previous, { feeds: [feed], fetcher: () => { calls++; return outage(); } });
+    assert.equal(calls, 2);
+    assert.equal(fallback.changed, false);
+    assert.deepEqual(fallback.feeds, previous);
+    assert.equal(fallback.failures.length, 1);
+  }
+});
+
 test('Hacker News 공식 API 인기순과 글 링크를 사용하고 본문을 제외한다', async () => {
   const hn = { id: 'hn', url: 'https://hacker-news.firebaseio.com/v0/topstories.json', format: 'hn' };
   const bodies = {

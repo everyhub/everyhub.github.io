@@ -65,6 +65,7 @@ function toolPage(config, id, tool) {
       <h1>${tool.name}</h1><p class="intro">${escape(tool.description)}</p>
       <section class="panel" aria-labelledby="tool-calculate"><h2 id="tool-calculate">조건 입력</h2>
         <form id="tool-form" data-tool="${id}"><div class="form-grid">${tool.fields.map(formField).join('')}</div>
+          <p id="tool-error" class="note" role="alert" hidden></p>
           <p><button type="submit">계산하기</button></p>
           <noscript><p>입력에 따른 계산은 자바스크립트가 필요합니다. 현재 기본 예시를 표시합니다.</p></noscript>
         </form>

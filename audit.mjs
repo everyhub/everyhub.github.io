@@ -4,10 +4,10 @@ import { createReadStream, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, devices, firefox, webkit } from 'playwright';
+import { chromium, devices, errors, firefox, webkit } from 'playwright';
 import { adminTimeline, sortAdminTimeline } from './src/admin-log.mjs';
 import activeWork from './src/admin-now.json' with { type: 'json' };
-import { newsFeeds } from './src/news-config.mjs';
+import { newsFeeds, newsSections } from './src/news-config.mjs';
 import { ladderPath, playItems } from './src/play-config.mjs';
 import { fortuneCategories } from './src/prompt-fortune.mjs';
 import { PDFDocument } from './src/utility-vendor/pdf-lib-1.17.1.mjs';
@@ -23,11 +23,12 @@ const profiles = {
   iphone: { engine: webkit, device: devices['iPhone 15'] },
   pixel: { engine: chromium, device: devices['Pixel 7'] },
 };
-const profile = process.env.AUDIT_PROFILE;
+const newsOnly = process.env.AUDIT_NEWS_ONLY === '1';
+const profile = newsOnly ? 'chromium' : process.env.AUDIT_PROFILE;
 if (profile && !Object.hasOwn(profiles, profile)) throw new Error('Unknown AUDIT_PROFILE: ' + profile);
 if (!live && !process.env.AUDIT_REUSE_BUILD) {
   execFileSync(process.execPath, [fileURLToPath(new URL('./build.mjs', import.meta.url))], {
-    stdio: 'inherit', env: { ...process.env, GITHUB_OUTPUT: '', NEWS_SKIP_UNCHANGED: '0', ADSENSE_CLIENT_ID: '', ADSENSE_SLOT_ID: '' },
+    stdio: 'inherit', env: { ...process.env, GITHUB_OUTPUT: '', NEWS_ONLY: '0', ADSENSE_CLIENT_ID: '', ADSENSE_SLOT_ID: '' },
   });
 }
 if (!profile) {
@@ -49,13 +50,14 @@ if (!profile) {
   process.exit(Number(failed));
 }
 const { engine, device } = profiles[profile];
-const widths = device ? [device.viewport.width] : [390, 768, 1024, 1440];
+const widths = newsOnly ? [390, 1440] : device ? [device.viewport.width] : [390, 768, 1024, 1440];
 const publicRoutes = live ? await liveInventory(live) : [];
 const inventory = live ? [...publicRoutes, '/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/background-removal/']
   : (await readdir(dist, { recursive: true })).filter((path) => /(^|\/)index\.html$/.test(path))
     .map((path) => '/' + path.replace(/index\.html$/, ''));
-const routes = inventory.filter((path) => !/^\/(salary|hourly|severance|median-income)\/\d+\//.test(path)).sort();
-const detailTemplates = ['/salary/2000/', '/salary/4000/', '/salary/20000/', '/hourly/10000/', '/hourly/10320/', '/hourly/12000/', '/hourly/30000/',
+const routes = newsOnly ? ['/news/', ...newsSections.map(({ path }) => '/' + path)] :
+  inventory.filter((path) => !/^\/(salary|hourly|severance|median-income)\/\d+\//.test(path)).sort();
+const detailTemplates = newsOnly ? [] : ['/salary/2000/', '/salary/4000/', '/salary/20000/', '/hourly/10000/', '/hourly/10320/', '/hourly/12000/', '/hourly/30000/',
   '/severance/2400/', '/severance/4000/', '/severance/15000/', '/median-income/2026/1/', '/median-income/2026/4/', '/median-income/2026/7/',
   '/median-income/2027/1/', '/median-income/2027/7/'];
 const screenshotDir = process.env.AUDIT_SCREENSHOTS;
@@ -88,6 +90,20 @@ let route;
 let width;
 const issue = (message) => issues.push({ route, width, message });
 const caseFailures = (failures) => failures.forEach(issue);
+
+async function waitForCase(page, label, predicate, argument) {
+  try {
+    await page.waitForFunction(predicate, argument, { polling: 125, timeout: 3_000 });
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error;
+    console.log(`${profile} ${width}px ${route}: retrying ${label} after timeout`);
+    try {
+      await page.waitForFunction(predicate, argument, { polling: 125, timeout: 3_000 });
+    } catch (retryError) {
+      throw new Error(`${label}: ${retryError.message}`, { cause: retryError });
+    }
+  }
+}
 
 async function liveInventory(site) {
   const response = await fetch(new URL('/sitemap.xml', site));
@@ -130,7 +146,8 @@ async function checkLinks(page, origin) {
     issues.push({ route: path, width: 'HTML', message: 'Includes removed contact, report, privacy or about content' });
   }
   const checked = new Set();
-  for (const [path, { links }] of pages) for (const href of links) {
+  const linkPages = newsOnly ? [...pages].filter(([path]) => routes.includes(path)) : pages;
+  for (const [path, { links }] of linkPages) for (const href of links) {
     let url;
     try { url = new URL(href, origin + path); } catch {
       issues.push({ route: path, width: 'HTML', message: 'Invalid link: ' + href });
@@ -664,17 +681,22 @@ async function auditViewport(origin) {
           if (await cards.count() < 3 || !await cards.first().getByText('왜 필요하나요?', { exact: true }).isVisible()) issue('Missing proposal detail');
           cases += 2;
         }
-        if (route === '/news/korea/' || route === '/news/world/') {
+        if (newsSections.some(({ path }) => '/' + path === route)) {
           const articles = page.locator('[data-news-source]');
-          if (await articles.count()) {
-            if (route === '/news/korea/' && await articles.first().getAttribute('data-news-source') !== 'geeknews') issue('GeekNews is not first');
-            for (const source of route === '/news/korea/' ? ['geeknews', 'daangn'] : ['meta']) {
+          const sources = [...new Set(await articles.evaluateAll(nodes => nodes.map(({ dataset }) => dataset.newsSource)))];
+          const featured = newsFeeds.find(({ id, featured }) => featured && sources.includes(id));
+          if (featured && sources[0] !== featured.id) issue('Featured news source is not first: ' + featured.id);
+          const filters = page.locator('[data-news-filter]');
+          if (await filters.count() !== (sources.length > 1 ? sources.length + 1 : 0)) issue('Incorrect number of news source filters');
+          if (sources.length > 1) {
+            for (const source of sources) {
               const filter = page.locator(`[data-news-filter="${source}"]`);
               await filter.click({ timeout: 5000 });
               if (new URL(page.url()).hash !== '#source-' + source) issue('Missing shareable source tab URL: ' + source);
               await page.reload();
               const filtered = await page.locator('[data-news-source]:visible').evaluateAll((nodes) => nodes.map(({ dataset }) => dataset.newsSource));
-              if (!filtered.length || !filtered.every((id) => id === source)) issue('Incorrect source filter: ' + source);
+              if (await filter.getAttribute('aria-pressed') !== 'true' ||
+                  !filtered.length || !filtered.every((id) => id === source)) issue('Incorrect source filter: ' + source);
               await page.locator('[data-news-filter=""]').click();
               cases++;
             }
@@ -724,21 +746,15 @@ async function auditViewport(origin) {
           const motion = page.getByRole('button', { name: '움직임 멈추기' });
           const start = requests.length;
           const frame = () => canvas.evaluate(node => node.toDataURL());
-          const waitForMovement = async (previous, phase) => {
-            try {
-              await page.waitForFunction(previousFrame => document.querySelector('.wish-canvas').toDataURL() !== previousFrame,
-                previous, { polling: 100, timeout: 8000 });
-            } catch (error) {
-              throw new Error(`Wish tree animation did not advance ${phase}: ${error.message}`, { cause: error });
-            }
-          };
+          const frameChanged = previous => document.querySelector('.wish-canvas').toDataURL() !== previous;
+          await page.bringToFront();
           await context.setOffline(true);
           try {
             if (await count.textContent() !== '0' || !await page.getByText(/예시 소원 40개/).isVisible() ||
                 await form.getByRole('button', { name: /초기화/ }).count() !== 1) issue('Wish tree starts without its personal counter, sample disclosure, or single reset');
             await motion.waitFor({ state: 'visible' });
             const initial = await frame();
-            await waitForMovement(initial, 'on load');
+            await waitForCase(page, 'wish tree startup motion', frameChanged, initial);
             await input.press('Enter');
             await form.getByText('소원을 입력해 주세요.', { exact: true }).waitFor();
             await input.fill('가'.repeat(31));
@@ -750,15 +766,15 @@ async function auditViewport(origin) {
             if (await count.textContent() !== '1' || await wishes.first().textContent() !== text ||
                 await wishes.locator('b').count() || await input.inputValue()) issue('Wish submission did not trim, escape, or update the accessible list');
             const moving = await frame();
-            await waitForMovement(moving, 'after wish submission');
+            await waitForCase(page, 'wish tree motion after adding a wish', frameChanged, moving);
             await motion.click();
             const still = await frame();
             await page.waitForTimeout(150);
             if (await frame() !== still) issue('Wish tree kept moving after pause');
             await page.getByRole('button', { name: '움직임 켜기' }).click();
-            await waitForMovement(still, 'after resuming');
+            await waitForCase(page, 'wish tree resumed motion', frameChanged, still);
             await page.emulateMedia({ reducedMotion: 'reduce' });
-            await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches, null, { polling: 100 });
+            await waitForCase(page, 'wish tree reduced motion preference', () => matchMedia('(prefers-reduced-motion: reduce)').matches);
             await page.locator('[data-wish-motion]').waitFor({ state: 'hidden' });
             const reduced = await frame();
             await page.waitForTimeout(150);
@@ -781,13 +797,13 @@ async function auditViewport(origin) {
           try {
             await page.reload();
             await input.waitFor();
-            await canvas.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            await waitForCase(page, 'wish tree resized canvas', () => {
+              const node = document.querySelector('.wish-canvas');
+              return node.getContext('2d').getImageData(Math.floor(node.width / 2), Math.floor(node.height * .91), 1, 1).data[3] === 255;
+            });
             const initial = await frame();
             await page.waitForTimeout(150);
             if (await page.locator('[data-wish-motion]').isVisible() || await frame() !== initial) issue('Wish tree did not start still with reduced motion');
-            const trunkAlpha = await canvas.evaluate(node => node.getContext('2d')
-              .getImageData(Math.floor(node.width / 2), Math.floor(node.height * .91), 1, 1).data[3]);
-            if (trunkAlpha !== 255) issue('Wish tree backdrop was not painted at its measured size');
           } finally {
             await page.emulateMedia({ reducedMotion: null });
           }
@@ -1053,17 +1069,14 @@ async function auditViewport(origin) {
           await wage.fill('0');
           await wage.press('Enter');
           if (!await copy.isDisabled()) issue('An invalid wage left a copyable maternity benefit result');
-          await wage.press('Escape');
-          await wage.blur();
+          const validation = form.getByRole('alert');
+          if (!await validation.isVisible() || !await validation.textContent()) issue('An invalid wage did not show inline validation');
           await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
-          await page.waitForFunction(() => document.querySelector('[data-result="benefit"]').textContent.includes('6,600,000'),
-            null, { polling: 100, timeout: 7000 }).catch(() => issue('Reset did not recalculate the default maternity benefit'));
-          if (await wage.inputValue() !== '3000000') issue('Reset did not restore the default wage');
-          if (await copy.isDisabled()) issue('Reset did not re-enable copying the maternity benefit');
-          else {
-            await copy.click();
-            if (!/6,600,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not restore the valid maternity benefit result');
-          }
+          if (await wage.inputValue() !== '3000000' || await validation.isVisible()) issue('Reset did not restore the default wage or clear the validation message');
+          await waitForCase(page, 'maternity benefit recalculation after reset', () =>
+            document.querySelector('[data-result="benefit"]').textContent.includes('6,600,000') && !document.querySelector('.convenience-copy').disabled);
+          await copy.click();
+          if (!/6,600,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not restore the valid maternity benefit result');
           cases += 4;
         }
         if (route === '/tools/salary-calculator/') {
@@ -1136,7 +1149,7 @@ try {
   if (process.env.AUDIT_REPORT) await writeFile(process.env.AUDIT_REPORT, JSON.stringify({ requests, issues }, null, 2) + '\n');
 }
 
-console.log(`Browser audit [${profile}]: ${layouts} layouts at ${widths.join('/')}px; ${routes.length} pages × ${widths.length} functional viewports, ${forms} form runs, ${cases} cases, ${requests.length} HTTP requests, ${issues.length} issues.`);
+console.log(`Browser audit [${profile}${newsOnly ? ':news' : ''}]: ${layouts} layouts at ${widths.join('/')}px; ${routes.length} pages × ${widths.length} functional viewports, ${forms} form runs, ${cases} cases, ${requests.length} HTTP requests, ${issues.length} issues.`);
 for (const entry of issues) {
   const detail = `${profile} ${entry.width}px ${entry.route}: ${entry.message}`;
   console.error(detail);

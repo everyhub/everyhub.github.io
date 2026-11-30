@@ -48,7 +48,7 @@ export function newsPages(config, news = {}) {
       main: `<h1>IT·AI 소식</h1><p class="intro">${newsIntro}</p>
       <section class="panel"><h2>분야별 소식</h2>${newsSections.map(({ path, name, description }) =>
         `<h3><a href="${root}${path}">${name}</a></h3><p>${description}</p>`).join('')}</section>
-      <section class="panel"><h2>수집 방식</h2><p>발행처 공식 RSS·Atom 또는 공식 API만 사용합니다. 30분 간격으로 갱신하는 것을 목표로 하며, 뉴스나 배포할 사이트 버전이 바뀌지 않으면 예약 빌드는 배포를 건너뜁니다.</p></section>`,
+      <section class="panel"><h2>수집 방식</h2><p>발행처 공식 RSS·Atom 또는 공식 API만 사용합니다. 30분 간격으로 갱신하는 것을 목표로 합니다. 새 글이 없거나 새 사이트 버전의 전체 검수가 끝나지 않으면 기존 목록을 유지합니다.</p></section>`,
     }) },
     ...newsSections.map((section) => ({ path: section.path, html: topicPage(config, section, news) })),
   ];

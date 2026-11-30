@@ -25,7 +25,7 @@
 - 브라우저 전용 도구가 조작 중 외부 요청을 하지 않는지 확인합니다. 방문자 집계나 추적은 추가하지 않습니다.
 - 사용자 요청 없이 문의·오류 제보·개인정보 처리방침·사이트 소개 같은 페이지나 링크·버튼을 추가하지 않습니다. 자동 실행 중에도 이 제한을 적용합니다.
 - `npm test`, `npm run audit`와 [README 배포 전 검수 체크리스트](../README.md#배포-전-검수-체크리스트)를 적용합니다. 정상·경계·오류 입력, 내부 링크·앵커, 콘솔, 복사·초기화와 레이아웃을 점검합니다. 검사 실패를 해결할 수 없으면 배포·완료 처리하지 않습니다.
-- 로컬 감사에서 Chromium·Pixel은 필수입니다. 미설치 Firefox·WebKit·iPhone은 `CI에서 검사`로 기록하고 푸시할 수 있지만, 다른 감사 실패는 허용하지 않습니다. 게시 대상은 Pages Actions의 `Browser audit (5 required profiles)`에서 5개 프로필을 모두 통과해야 배포됩니다. 배포 확인은 해당 커밋의 이 단계와 `deploy` 성공 및 운영 주소 동작을 확인하는 것입니다. 확인 전에는 기능을 완료 처리하지 않습니다.
+- 상태 표시만 바꾸는 경우를 포함해 `main`에 푸시하기 전 `npm test`와 `CI=true npm run audit`로 5개 프로필을 모두 검사합니다. 브라우저를 설치할 수 없으면 전체 검사 가능한 환경으로 넘기고 임시 검증 브랜치를 푸시하거나 `main`에 푸시하지 않습니다. 게시 대상은 Pages Actions의 `Browser audit (5 required profiles)`에서도 모두 통과해야 합니다. 해당 단계·`deploy` 성공과 운영 주소 동작 확인 전에는 완료 처리하지 않습니다.
 - 확인한 파일만 커밋·푸시합니다. 공개 메뉴·사이트맵·robots.txt에는 관리자 주소를 추가하지 않고 관리 탭의 `noindex,nofollow`를 유지합니다.
 
 ## 4. 결과 기록
@@ -38,3 +38,4 @@
 - 매 실행의 마지막 Pages 배포가 끝난 뒤, 추천 변경이 없었더라도 `gh run list -R everyhub/everyhub.github.io --workflow news.yml --event schedule --limit 5`로 최근 예약을 확인합니다. 직전 30분에 성공한 예약이 없고 뉴스·Pages 실행도 진행 중이지 않으면 `gh workflow run news.yml -R everyhub/everyhub.github.io --ref main`으로 보완 실행합니다. 실행 중인 뉴스·Pages 작업이 있으면 종료를 확인한 뒤 다시 판단합니다.
 - `gh run list -R everyhub/everyhub.github.io --workflow news.yml --event workflow_dispatch --limit 5 --json databaseId,createdAt,status,conclusion,url`에서 방금 요청한 실행 ID를 찾아 `gh run watch <실행 ID> -R everyhub/everyhub.github.io --exit-status`로 종료를 확인합니다. 빌드 로그의 뉴스 건수·피드 실패 수와 배포 성공 여부를 기록합니다. 내용이 바뀌지 않아 배포가 생략됐다면 로그로 확인하고, 배포했다면 운영 뉴스 페이지를 확인합니다. 실패나 조회 불가도 기록하며, 수동 실행은 예약 성공으로 세지 않습니다.
 - 이 절차는 하루 세 번 점검하는 보완 수단이며, 30분 갱신을 보장하지 않습니다.
+- 뉴스 작업은 운영에 이미 게시된 커밋의 뉴스 데이터만 새로 검수합니다. 데이터가 바뀌면 `News browser audit (Chromium)`에서 뉴스 5개 페이지를 검사합니다. 뉴스나 사이트 버전 조건이 맞지 않으면 배포를 건너뜁니다. 피드 연결이 일시적으로 끊기면 재시도하고, 계속 실패하면 이전 목록을 유지합니다.

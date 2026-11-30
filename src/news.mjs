@@ -48,7 +48,19 @@ export function parseFeed(xml, { dateOnly = false, limit = 8 } = {}) {
 }
 
 async function request(url, fetcher) {
-  return fetcher(url, { signal: AbortSignal.timeout(10_000), headers: { 'User-Agent': 'Everyhub-Public-Feed-Reader/1.0' } });
+  const attempt = () => fetcher(url, { signal: AbortSignal.timeout(10_000), headers: { 'User-Agent': 'Everyhub-Public-Feed-Reader/1.0' } });
+  let response;
+  try {
+    response = await attempt();
+  } catch (error) {
+    if (!(error instanceof TypeError) && error.name !== 'TimeoutError') throw error;
+    return attempt();
+  }
+  if (response.status === 429 || response.status >= 500) {
+    await response.body?.cancel();
+    return attempt();
+  }
+  return response;
 }
 
 async function msitPressReleases(body, fetcher) {
@@ -67,13 +79,7 @@ async function msitPressReleases(body, fetcher) {
 }
 
 async function fetchFeed(feed, fetcher) {
-  let response;
-  try {
-    response = await request(feed.url, fetcher);
-  } catch (error) {
-    if (error.name !== 'TimeoutError') throw error;
-    response = await request(feed.url, fetcher);
-  }
+  const response = await request(feed.url, fetcher);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   if (feed.format !== 'hn') {
     const body = await response.text();
