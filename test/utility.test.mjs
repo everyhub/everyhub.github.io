@@ -280,6 +280,10 @@ test('local PDF assets merge, reorder extracted pages and place PNGs on A4', asy
   const doc = await PDFDocument.load(await replaced.blob.arrayBuffer());
   assert.deepEqual(doc.getPages().map((page) => page.getWidth()), [300, 100, 200]);
   assert.throws(() => pdfPageSelection('4, 2', 3));
+  await assert.rejects(makePDF('pdf-split', [merged.blob], '3-1'), /작은 번호부터.*1-3/);
+  assert.throws(() => pdfPageSelection('4-2', 3), /1~3 사이/);
+  assert.throws(() => pdfPageSelection('2-0', 3), /1~3 사이/);
+  assert.deepEqual(pdfPageSelection('3-3', 3), [2]);
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jH0cAAAAASUVORK5CYII=', 'base64');
   assert.equal((await makePDF('images-to-pdf', [new Blob([png])])).pages, 1);
 });

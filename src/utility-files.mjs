@@ -9,7 +9,8 @@ export function pdfPageSelection(input, total) {
     if (!range) throw new Error('페이지 번호를 쉼표와 하이픈으로 구분해 주세요. 예: 1, 3-5');
     const first = Number(range[1]);
     const last = Number(range[2] ?? range[1]);
-    if (first < 1 || last < first || last > total) throw new Error(`1~${total} 사이의 유효한 페이지와 범위를 입력해 주세요.`);
+    if (first < 1 || first > total || last < 1 || last > total) throw new Error(`1~${total} 사이의 유효한 페이지와 범위를 입력해 주세요.`);
+    if (last < first) throw new Error(`범위는 작은 번호부터 입력해 주세요. 예: ${last}-${first}`);
     for (let n = first; n <= last; n++) pages.add(n - 1);
   }
   return [...pages];

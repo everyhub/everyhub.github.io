@@ -5,14 +5,58 @@ const latestDemand = {
 const timerBranch = "https://github.com/everyhub/everyhub.github.io/tree/devin/timer-stopwatch";
 const timerReviewBranch = "https://github.com/everyhub/everyhub.github.io/tree/devin/1795947556-timer-stopwatch-review";
 const timerReview = "19:13 KST 예약에서 타이머·스톱워치만 다시 검수했습니다. 구현의 npm test 121건이 통과했고 Chromium·Pixel 감사에서 문제 0건을 확인했습니다. cdn.playwright.dev 및 playwright.download.prss.microsoft.com 네트워크 승인이 도착하지 않아 Firefox·WebKit·iPhone 감사는 미실행입니다. 전체 감사 미완료로 도구를 배포하지 않았습니다.";
+const afternoonReview = "2026-11-30 14:14";
+const toolDemand = {
+  label: "Google Trends · 한국 최근 1개월 웹 도구 검색어 비교",
+  url: "https://trends.google.com/trends/explore?date=today%201-m&geo=KR&q=%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%9B%B9%20%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8"
+};
+const cardPointsPolicy = { label: "대한민국 정책브리핑 · 카드포인트의 지역사랑상품권 전환 업무협약", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791451" };
+const benefitsPolicy = { label: "대한민국 정책브리핑 · 혜택알리미 자동 신청 시범 운영", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791453" };
+const medicalPolicy = { label: "대한민국 정책브리핑 · 희귀·중증난치질환 및 중증당뇨병 의료비 제도 변경", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791437" };
 
 export const latestFeatureReview = {
-  reviewedAt: "2026-11-30 09:43",
+  reviewedAt: afternoonReview,
   outcome: "추가 없음 (최근 검색 수요 미확인)",
-  reason: "한국 Google Trends 급상승 검색과 국내 도구 목록, 11월 공식 정책 변경을 검토했습니다. 웹 타이머와 PDF 페이지 번호 넣기의 최근 검색 수요를 확인하지 못했고, 탄소중립포인트는 공식 조회 서비스가 있으며 난임치료휴가 급여는 적용 대상이 좁습니다. 기존 PDF 페이지 추출의 입력 예시만 개선했습니다.",
+  reason: "한국 최근 1개월의 ‘온라인 타이머’, ‘웹 스톱워치’, ‘PDF 페이지 번호’ 비교는 HTTP 429, 네이버 데이터랩은 접근 오류로 집계·내보내기를 확인하지 못했습니다. 11월 30일 12:10~13:00 KST 한국 급상승 검색 10건에는 세 검색어와 일치하는 항목이 없었지만, 이를 검색 수요가 없다는 근거로 보지 않습니다. 카드포인트 전환은 도입 목표 단계, 혜택알리미는 공식 서비스와 중복, 특정 질환의 의료비 계산은 적용 대상이 너무 좁아 제외했습니다. 기존 PDF 페이지 추출에는 역순 범위의 수정 예시만 준비했습니다.",
 };
 
 export const adminProposals = [
+  {
+    id: "card-points-local-voucher",
+    title: "카드포인트 지역사랑상품권 전환 안내",
+    what: "카드포인트를 지역사랑상품권으로 바꾸는 방법과 조건을 정리하는 후보입니다.",
+    why: { text: "일반 카드 이용자에게 유용할 수 있지만 최근 국내 검색 수요는 확인하지 못했습니다.", sources: [] },
+    officialSources: [cardPointsPolicy],
+    scope: "개인정보를 입력받거나 처리하지 않는 전환 절차 안내입니다.",
+    risks: "2027년 5월은 개통 목표입니다. 제공 범위와 전환 조건을 추정하지 않습니다.",
+    createdAt: afternoonReview,
+    status: "보류",
+    decision: "실제 개통과 공식 이용 조건, 최근 검색 수요를 확인하기 전에는 추가하지 않습니다."
+  },
+  {
+    id: "benefits-notifier-auto-application",
+    title: "혜택알리미 자동 신청 대상 찾기",
+    what: "신규 자동 신청 시범 사업의 대상 혜택을 찾는 후보입니다.",
+    why: { text: "공식 발표에 따르면 12월 1일부터 정부24에서 시범 운영할 예정입니다. 별도 도구의 최근 검색 수요는 확인하지 못했습니다.", sources: [] },
+    officialSources: [benefitsPolicy],
+    scope: "시범 사업의 5개 분야, 19개 지방정부 혜택 안내 후보입니다.",
+    risks: "지역·자격별 차이가 있어 개별 신청·수급 가능 여부를 추정하지 않습니다.",
+    createdAt: afternoonReview,
+    status: "제외",
+    decision: "공식 서비스와 기능이 겹칩니다."
+  },
+  {
+    id: "specific-disease-medical-cost-change",
+    title: "특정 질환 의료비 경감 계산",
+    what: "특정 질환의 의료비 제도 변경에 따른 본인부담 차이 계산 후보입니다.",
+    why: { text: "공식 정책 변경은 확인했지만 새 계산기를 추가할 일반 이용자 수요는 확인하지 못했습니다.", sources: [] },
+    officialSources: [medicalPolicy],
+    scope: "희귀·중증난치질환 및 중증당뇨병의 해당 지원 대상에 한정됩니다.",
+    risks: "개별 적용 여부를 추정하거나 건강정보를 입력받지 않습니다.",
+    createdAt: afternoonReview,
+    status: "제외",
+    decision: "너무 좁음: 특정 질환 환자만 대상이며 기존 희귀질환 지원 안내 후보와도 일부 겹칩니다."
+  },
   {
     id: "pdf-page-numbers",
     title: "PDF 페이지 번호 넣기",
@@ -21,7 +65,8 @@ export const adminProposals = [
       text: "기존 PDF 합치기·페이지 추출은 쪽 번호를 넣지 않습니다. Adobe 웹 도구에서 사용 사례를 확인했지만, 도구가 제공된다는 사실은 검색 수요 근거가 아닙니다. 한국 Google Trends 급상승 RSS의 11월 30일 07:40~08:40 KST 항목 10건에서 ‘온라인 타이머’, ‘PDF 페이지 번호 넣기’, ‘글자 수 세기’와 정확히 일치하는 항목은 없었습니다. 같은 세 검색어를 한국 지역 2026-10-30~11-29 기간으로 비교했으나 HTTP 429로 집계값을 얻지 못했습니다. 급상승 목록에 없다는 사실만으로 수요가 없다고 판단하지 않습니다.",
       sources: [
         { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
-        { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" }
+        { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
+        toolDemand
       ]
     },
     officialSources: [{ label: "PDF Association · PDF 표준", url: "https://pdfa.org/pdf-standards/" }],
