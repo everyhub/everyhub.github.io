@@ -34,8 +34,13 @@ if (process.env.NEWS_REFRESH === '1') {
   news = result.feeds;
   for (const { id, error, cached } of result.failures) console.warn(`News feed ${id}: ${error}; retaining ${cached.length} cached items`);
   const items = Object.values(news).reduce((count, feed) => count + feed.length, 0);
-  console.log(`News: ${items} items, ${result.failures.length} feed failures, changed=${result.changed}`);
-  if (process.env.NEWS_SKIP_UNCHANGED === '1' && !result.changed && revision === previous.revision) {
+  const unchanged = process.env.NEWS_SKIP_UNCHANGED === '1' && !result.changed && revision === previous.revision;
+  const summary = `News: ${items} items, ${result.failures.length} feed failures, changed=${result.changed}`;
+  console.log(summary);
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    console.log(`::notice::${summary}${unchanged ? ' | Same content and revision, deployment skipped.' : ''}`);
+  }
+  if (unchanged) {
     await signalBuild(false);
     console.log('News unchanged; skipping Pages artifact and deployment.');
     process.exit(0);

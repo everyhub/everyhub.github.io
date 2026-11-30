@@ -748,8 +748,10 @@ async function auditViewport(origin) {
             await page.waitForTimeout(150);
             if (await frame() !== still) issue('Wish tree kept moving after pause');
             await page.getByRole('button', { name: '움직임 켜기' }).click();
+            await page.waitForFunction(previous => document.querySelector('.wish-canvas').toDataURL() !== previous, still);
             await page.emulateMedia({ reducedMotion: 'reduce' });
-            await motion.waitFor({ state: 'hidden' });
+            await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+            await page.locator('[data-wish-motion]').waitFor({ state: 'hidden' });
             const reduced = await frame();
             await page.waitForTimeout(150);
             if (await frame() !== reduced) issue('Wish tree ignored reduced-motion preference');
@@ -1117,5 +1119,12 @@ try {
 }
 
 console.log(`Browser audit [${profile}]: ${layouts} layouts at ${widths.join('/')}px; ${routes.length} pages × ${widths.length} functional viewports, ${forms} form runs, ${cases} cases, ${requests.length} HTTP requests, ${issues.length} issues.`);
-for (const entry of issues) console.error(`${entry.width}px ${entry.route}: ${entry.message}`);
+for (const entry of issues) {
+  const detail = `${profile} ${entry.width}px ${entry.route}: ${entry.message}`;
+  console.error(detail);
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    const annotation = detail.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+    console.log(`::error::${annotation}`);
+  }
+}
 process.exitCode = Number(issues.length > 0);

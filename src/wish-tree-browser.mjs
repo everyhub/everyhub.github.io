@@ -277,6 +277,10 @@ function draw() {
 }
 
 function tick(time) {
+  if (reduced.matches) {
+    adjustAnimation();
+    return;
+  }
   if (lastTime === null || time - lastTime >= 31) {
     elapsed += lastTime === null ? 0 : Math.min(time - lastTime, 60);
     lastTime = time;

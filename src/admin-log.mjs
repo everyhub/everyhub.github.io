@@ -96,10 +96,10 @@ const requests = [
   { time: "2026-11-30 14:13", id: "daily-feature-review-2026-11-30-afternoon", request: "자동 기능 점검(14:13 예약)", status: "부분", reflection: "추가 없음. 최근 한국 검색 수요 비교의 원본 집계를 확인하지 못했습니다. 카드포인트 전환은 도입 목표 단계, 정부24 혜택알리미는 공식 기능 중복, 특정 질환의 의료비 계산은 적용 대상이 너무 좁습니다. 기존 PDF 페이지 추출의 역순 범위 수정 예시는 5개 브라우저 프로필 감사·Pages 배포 후 운영에서 확인했습니다. 최근 성공 뉴스 예약은 10:16 KST로 직전 30분 밖이었습니다. 14:32 KST 수동 보완의 빌드·배포와 운영 스냅샷 변경(14개 피드·112건)을 확인했습니다.", reason: "Actions 원본 로그 호스트 DNS 조회 실패로 빌드 로그의 기사 건수와 피드 실패 수는 미확인입니다. 수동 보완은 예약 성공으로 세지 않습니다.", links: ["https://trends.google.com/trending/rss?geo=KR", "https://datalab.naver.com/keyword/trendSearch.naver", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791451", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791453", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791437", "https://everyhub.github.io/tools/pdf-split/", "https://github.com/everyhub/everyhub.github.io/actions/runs/46359123392", "https://github.com/everyhub/everyhub.github.io/actions/runs/46333853534", "https://github.com/everyhub/everyhub.github.io/actions/runs/46360222086"] },
   {
     time: "2026-11-30 19:13", id: "daily-feature-review-2026-11-30-evening",
-    request: "자동 기능 점검(19:13 예약)", status: "진행중",
+    request: "자동 기능 점검(19:13 예약)", status: "미확인",
     reflection: "추가 없음. 최근 한국 웹 도구 검색 수요를 확인하지 못했고 난임치료휴가 급여 계산은 대상이 너무 좁습니다. 기존 출산전후휴가급여 계산기에 최신 고시의 적용 기간과 상한을 안내하고, 유효하지 않은 입력 상태에서는 직전 결과를 복사할 수 없도록 수정했습니다.",
-    reason: "Pages 배포·운영 확인과 뉴스 예약 확인 대기입니다.",
-    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261100886", "https://everyhub.github.io/tools/maternity-leave-pay/"],
+    reason: "단위 테스트 120건과 로컬 Chromium·Pixel 감사는 통과했습니다. 첫 Pages 실행과 19:31 KST 뉴스 예약은 필수 브라우저 감사 실패로 배포가 생략됐습니다. 운영 반영과 뉴스 원본 빌드 로그 수치는 미확인입니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261100886", "https://github.com/everyhub/everyhub.github.io/actions/runs/46400151193", "https://github.com/everyhub/everyhub.github.io/actions/runs/46400828903", "https://everyhub.github.io/tools/maternity-leave-pay/"],
   },
 ];
 
