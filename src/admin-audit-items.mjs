@@ -451,9 +451,11 @@ export const auditItems = {
   ],
   'daily-feature-review-2026-11-30-morning': [
     verified('신규 기능 추가 여부와 제외 사유 기록', 'https://www.korea.kr/news/policyNewsView.do?newsId=148974701', '11월 생활정책 원문에서 난임치료휴가 급여 지원 대상이 제한됨을 확인해 너무 좁음으로 제외했습니다. 웹 타이머와 PDF 쪽 번호는 최근 한국 검색 수요 집계를 확인하지 못해 보류했습니다.'),
-    open('PDF 페이지 추출 안내의 배포와 운영 검증', 'Pages 감사와 배포 후 운영 화면에서 예시와 정상·경계·오류 입력을 확인합니다.', '미확인', [site + '/tools/pdf-split/', repo + '/actions/workflows/pages.yml']),
+    verified('PDF 페이지 추출 안내의 검수·배포', repo + '/actions/runs/46331084368', 'npm test 119건, 로컬 Chromium·Pixel 문제 0건, Pages의 5개 프로필 브라우저 감사와 deploy 성공을 확인했습니다.'),
+    verified('PDF 페이지 추출 안내의 운영 동작', '/tools/pdf-split/', '운영 390·1440px에서 쉼표·하이픈 안내의 줄바꿈, 입력란과 안내 연결, 1·3·4·5쪽이 담긴 다운로드, 마지막 쪽과 범위 초과 오류, 초기화를 확인했습니다. 콘솔 오류와 외부 요청은 0건이었습니다.'),
     verified('최근 뉴스 예약의 빌드·배포 확인', repo + '/actions/runs/46297544039', '03:51 KST 시작한 schedule 실행의 refresh / build와 refresh / deploy 성공을 확인했습니다. 운영 스냅샷은 14개 피드·112건입니다.'),
-    open('뉴스 수동 보완 갱신 및 원본 빌드 로그', '이번 변경의 Pages 작업이 끝난 뒤 최근 30분 예약 성공 여부를 다시 확인합니다. 예약 실행의 결과 다운로드 호스트에 연결할 수 없어 로그상의 기사 건수와 피드 실패 수는 미확인입니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('뉴스 수동 보완 갱신과 운영 반영', repo + '/actions/runs/46331885798', 'Pages 배포 후 최근 30분의 성공 예약이 0건이고 실행 중인 뉴스·Pages 작업이 없었습니다. 09:56 KST 수동 실행의 빌드·배포 성공, 운영 /news/ HTTP 200, 배포 전후에 기사 스냅샷이 달라졌고 배포 후 14개 피드·112건임을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('뉴스 원본 빌드 로그의 기사 건수·피드 실패 수', 'results-receiver.actions.githubusercontent.com에 연결할 수 없어 예약·보완 실행 원본 로그의 수치는 확인하지 못했습니다. 운영 스냅샷 건수는 빌드 로그 또는 실패 수를 대신하지 않습니다.', '미확인', [repo + '/actions/runs/46297544039/job/141454819696', repo + '/actions/runs/46331885798/job/141563380868']),
   ],
   'automatic-feature-deploy-review': [
     verified('이전 기능 배포와 선정 근거 구분', '/tools/car-tax/', '예금·적금, 대출, 자동차세 페이지가 운영 HTTP 200입니다. 세 기능은 서로 다른 계산 문제를 해결하고 공식 법령·기관 근거가 있습니다. 당시 31일 상대 지수 기록은 남아 있지만 데이터랩 공유 링크 3개 모두 오류 화면으로 이동해 원본은 다시 대조하지 못했습니다. 11월 29일 두 회차는 타이머 기능 대신 점검 기록·뉴스만 배포했습니다. 나머지 예약 회차의 개별 세션 로그는 재확인하지 못했습니다.'),

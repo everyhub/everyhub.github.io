@@ -18,7 +18,7 @@ export const adminProposals = [
     title: "PDF 페이지 번호 넣기",
     what: "PDF 페이지에 인쇄용 쪽 번호를 넣는 도구 후보입니다.",
     why: {
-      text: "기존 PDF 합치기·페이지 추출은 쪽 번호를 넣지 않습니다. Adobe의 웹 도구에서 실제 사용 사례를 확인했지만, 도구가 제공된다는 사실은 검색 수요 근거가 아닙니다. 한국 Google Trends 급상승 RSS의 11월 30일 09:43 KST 조회 표본에 온라인 타이머, PDF 페이지 번호 넣기, 글자 수 세기 비교 검색어가 없었고, 최근 1개월 한국 타이머 추이 조회는 HTTP 429로 집계값을 얻지 못했습니다. 급상승 목록에 없다는 사실만으로 수요가 없다고 판단하지 않습니다.",
+      text: "기존 PDF 합치기·페이지 추출은 쪽 번호를 넣지 않습니다. Adobe 웹 도구에서 사용 사례를 확인했지만, 도구가 제공된다는 사실은 검색 수요 근거가 아닙니다. 한국 Google Trends 급상승 RSS의 11월 30일 07:40~08:40 KST 항목 10건에서 ‘온라인 타이머’, ‘PDF 페이지 번호 넣기’, ‘글자 수 세기’와 정확히 일치하는 항목은 없었습니다. 같은 세 검색어를 한국 지역 2026-10-30~11-29 기간으로 비교했으나 HTTP 429로 집계값을 얻지 못했습니다. 급상승 목록에 없다는 사실만으로 수요가 없다고 판단하지 않습니다.",
       sources: [
         { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
         { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" }
