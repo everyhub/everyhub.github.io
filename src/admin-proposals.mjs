@@ -17,7 +17,12 @@ const medicalPolicy = { label: "대한민국 정책브리핑 · 희귀·중증�
 export const latestFeatureReview = {
   reviewedAt: afternoonReview,
   outcome: "추가 없음 (최근 검색 수요 미확인)",
-  reason: "한국 최근 1개월의 ‘온라인 타이머’, ‘웹 스톱워치’, ‘PDF 페이지 번호’ 비교는 HTTP 429, 네이버 데이터랩은 접근 오류로 집계·내보내기를 확인하지 못했습니다. 11월 30일 12:10~13:00 KST 한국 급상승 검색 10건에는 세 검색어와 일치하는 항목이 없었지만, 이를 검색 수요가 없다는 근거로 보지 않습니다. 카드포인트 전환은 도입 목표 단계, 혜택알리미는 공식 서비스와 중복, 특정 질환의 의료비 계산은 적용 대상이 너무 좁아 제외했습니다. 기존 PDF 페이지 추출에는 역순 범위의 수정 예시만 준비했습니다.",
+  reason: "한국 최근 1개월의 ‘온라인 타이머’, ‘웹 스톱워치’, ‘PDF 페이지 번호’ 비교는 HTTP 429, 네이버 데이터랩은 접근 오류로 집계·내보내기를 확인하지 못했습니다. 11월 30일 12:10~13:00 KST 한국 급상승 검색 10건에는 세 검색어와 일치하는 항목이 없었지만, 이를 검색 수요가 없다는 근거로 보지 않습니다. 카드포인트 전환은 도입 목표 단계, 혜택알리미는 공식 서비스와 중복, 특정 질환의 의료비 계산은 적용 대상이 너무 좁아 제외했습니다. 기존 PDF 페이지 추출에서 역순 범위 입력 시 올바른 예시가 나오는 것을 운영에서 확인했습니다.",
+  sources: [
+    toolDemand,
+    { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    { label: "PDF 페이지 추출 · 운영 확인", url: "https://everyhub.github.io/tools/pdf-split/" }
+  ],
 };
 
 export const adminProposals = [

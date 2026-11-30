@@ -113,7 +113,8 @@ export function adminProposalsPage(config, proposals = adminProposals, review = 
       <p class="intro">여러 사람에게 필요한 기능인지, 최근 검색 수요가 있는지, 공식 자료로 구현할 수 있는지 확인합니다. 세 조건을 모두 충족해야 별도 승인 없이 한 번에 최대 1건을 추가합니다.</p>
       <p class="note">등록된 점검 시각은 매일 09:13·14:13·19:13 KST입니다. 적합한 후보가 없으면 버그 수정, 공식 수치 갱신, 사용성 개선을 우선합니다.</p>
       <section class="panel" id="latest-feature-review"><h2>최근 점검: ${escape(review.outcome)}</h2>
-        <p><time datetime="${escape(review.reviewedAt.replace(' ', 'T') + '+09:00')}">${escape(review.reviewedAt)} KST</time> · ${escape(review.reason)}</p></section>
+        <p><time datetime="${escape(review.reviewedAt.replace(' ', 'T') + '+09:00')}">${escape(review.reviewedAt)} KST</time> · ${escape(review.reason)}</p>
+        ${proposalSources(review.sources ?? [])}</section>
       ${cards || '<p class="panel">등록된 제안이 없습니다. 조사 결과가 등록되면 이곳에 표시됩니다.</p>'}`,
   });
 }

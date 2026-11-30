@@ -265,6 +265,9 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
   assert.match(html, /최근 점검: 추가 없음 \(최근 검색 수요 미확인\)/);
+  const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
+  assert.match(latest, /href="https:\/\/trends\.google\.com\/trends\/explore\?/);
+  assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/pdf-split\/">PDF 페이지 추출 · 운영 확인/);
   assert.match(html, /<time datetime="2026-11-29T09:15\+09:00">/);
   const timer = html.match(/id="proposal-timer-stopwatch"[^]*?<\/article>/)?.[0];
   assert.match(timer, /보류 · <time/);
