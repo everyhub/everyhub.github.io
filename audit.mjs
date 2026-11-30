@@ -724,13 +724,21 @@ async function auditViewport(origin) {
           const motion = page.getByRole('button', { name: '움직임 멈추기' });
           const start = requests.length;
           const frame = () => canvas.evaluate(node => node.toDataURL());
+          const waitForMovement = async (previous, phase) => {
+            try {
+              await page.waitForFunction(previousFrame => document.querySelector('.wish-canvas').toDataURL() !== previousFrame,
+                previous, { polling: 100, timeout: 8000 });
+            } catch (error) {
+              throw new Error(`Wish tree animation did not advance ${phase}: ${error.message}`, { cause: error });
+            }
+          };
           await context.setOffline(true);
           try {
             if (await count.textContent() !== '0' || !await page.getByText(/예시 소원 40개/).isVisible() ||
                 await form.getByRole('button', { name: /초기화/ }).count() !== 1) issue('Wish tree starts without its personal counter, sample disclosure, or single reset');
             await motion.waitFor({ state: 'visible' });
             const initial = await frame();
-            await page.waitForFunction(previous => document.querySelector('.wish-canvas').toDataURL() !== previous, initial);
+            await waitForMovement(initial, 'on load');
             await input.press('Enter');
             await form.getByText('소원을 입력해 주세요.', { exact: true }).waitFor();
             await input.fill('가'.repeat(31));
@@ -742,15 +750,15 @@ async function auditViewport(origin) {
             if (await count.textContent() !== '1' || await wishes.first().textContent() !== text ||
                 await wishes.locator('b').count() || await input.inputValue()) issue('Wish submission did not trim, escape, or update the accessible list');
             const moving = await frame();
-            await page.waitForFunction(previous => document.querySelector('.wish-canvas').toDataURL() !== previous, moving);
+            await waitForMovement(moving, 'after wish submission');
             await motion.click();
             const still = await frame();
             await page.waitForTimeout(150);
             if (await frame() !== still) issue('Wish tree kept moving after pause');
             await page.getByRole('button', { name: '움직임 켜기' }).click();
-            await page.waitForFunction(previous => document.querySelector('.wish-canvas').toDataURL() !== previous, still);
+            await waitForMovement(still, 'after resuming');
             await page.emulateMedia({ reducedMotion: 'reduce' });
-            await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+            await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches, null, { polling: 100 });
             await page.locator('[data-wish-motion]').waitFor({ state: 'hidden' });
             const reduced = await frame();
             await page.waitForTimeout(150);
@@ -1038,15 +1046,25 @@ async function auditViewport(origin) {
         if (route === '/tools/maternity-leave-pay/') {
           const wage = form.locator('#field-monthlyWage');
           const copy = page.locator('.convenience-copy');
+          const benefit = page.locator('[data-result="benefit"]');
+          await wage.fill('2156880');
+          await wage.press('Enter');
+          if (!/6,470,640\s*원/.test(await benefit.textContent()) || await copy.isDisabled()) issue('Valid wage did not produce a copyable maternity benefit');
           await wage.fill('0');
           await wage.press('Enter');
           if (!await copy.isDisabled()) issue('An invalid wage left a copyable maternity benefit result');
+          await wage.press('Escape');
+          await wage.blur();
           await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
-          await page.waitForFunction(() => !document.querySelector('.convenience-copy').disabled);
+          await page.waitForFunction(() => document.querySelector('[data-result="benefit"]').textContent.includes('6,600,000'),
+            null, { polling: 100, timeout: 7000 }).catch(() => issue('Reset did not recalculate the default maternity benefit'));
           if (await wage.inputValue() !== '3000000') issue('Reset did not restore the default wage');
-          await copy.click();
-          if (!/6,600,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not restore the valid maternity benefit result');
-          cases += 3;
+          if (await copy.isDisabled()) issue('Reset did not re-enable copying the maternity benefit');
+          else {
+            await copy.click();
+            if (!/6,600,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not restore the valid maternity benefit result');
+          }
+          cases += 4;
         }
         if (route === '/tools/salary-calculator/') {
           const children = form.locator('#children');

@@ -85,7 +85,7 @@ function addCopyButton() {
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'convenience-copy'; button.textContent = '결과 복사';
   const resultText = () => {
-    if (result.hidden || calculatorForm?.matches(':invalid')) return '';
+    if (result.hidden || (calculatorForm && [...calculatorForm.elements].some(field => field.willValidate && !field.validity.valid))) return '';
     const text = result.value ?? result.innerText;
     return result.hasAttribute('data-copy-exact') ? text : text.trim();
   };
