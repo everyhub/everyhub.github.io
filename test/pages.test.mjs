@@ -393,6 +393,18 @@ test('11월 29일 자동 점검은 전체 감사 미완료와 기능 미배포�
   ]);
 });
 
+test('11월 29일 오후 후속 검증은 추가 없음과 확인한 뉴스 로그를 표시한다', () => {
+  const proposals = adminProposalsPage(config);
+  const qr = proposals.match(/id="proposal-qr-reader"[^]*?<\/article>/)?.[0];
+  const shift = proposals.match(/id="proposal-shift-roster"[^]*?<\/article>/)?.[0];
+  assert.match(qr, /보류 · <time[^]*?HTTP 429[^]*?추가 없음/);
+  assert.match(shift, /제외 · <time[^]*?너무 좁음/);
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-11-29-afternoon');
+  assert.equal(row.status, '완료');
+  assert.ok(row.items.every(hasCompletionEvidence));
+  assert.match(renderRequirementsAudit([row]), /기사 112건·피드 실패 0건/);
+});
+
 test('타이머 재검수는 전체 감사와 운영 확인까지 미확인으로 남는다', () => {
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-11-29-evening');
   assert.equal(row.status, '미확인');

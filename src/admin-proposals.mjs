@@ -50,6 +50,40 @@ export const latestFeatureReview = {
 
 export const adminProposals = [
   {
+    id: "qr-reader",
+    title: "QR 코드 읽기",
+    what: "저장한 이미지의 QR 코드에서 주소나 문구를 읽는 후보입니다.",
+    why: {
+      text: "기존 QR 코드 만들기와 달리 다른 곳에서 받은 이미지를 읽는 용도입니다. 11월 29일 국내 급상승 검색어와 온라인 도구 목록을 확인했지만 최근 반복 수요의 근거는 아니었습니다. 12월 1일에 10월 29일~11월 28일 국내 후보어 비교를 다시 조회했으나 Google Trends는 HTTP 429를 반환했습니다.",
+      sources: [
+        { label: "Google Trends · 국내 후보어 비교 (2026-10-29~11-28)", url: "https://trends.google.com/trends/explore?date=2026-10-29%202026-11-28&geo=KR&q=QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,%EB%8B%A8%EC%9C%84%20%EB%B3%80%ED%99%98" },
+        { label: "Google · 대한민국 인기 검색어 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+        { label: "AnyHelp · 온라인 도구 목록", url: "https://anyhelp.me/ko/" },
+      ]
+    },
+    officialSources: [{ label: "ISO/IEC 18004 · QR 코드 표준", url: "https://www.iso.org/standard/83389.html" }],
+    scope: "이미지의 QR 코드를 기기 안에서 읽고 주소를 자동으로 열지 않고 먼저 표시하는 도구 후보입니다.",
+    risks: "표준 원문에 따른 지원 범위와 브라우저 호환성을 확인해야 합니다.",
+    createdAt: "2026-11-29 14:14",
+    status: "보류",
+    decision: "추가 없음: 재조회에서도 최근 국내 검색 수요를 확인하지 못해 보류합니다."
+  },
+  {
+    id: "shift-roster",
+    title: "교대 근무표 작성기",
+    what: "반복 교대 패턴을 달력에 표시하는 후보입니다.",
+    why: {
+      text: "반복 교대 근무에는 도움이 되지만 일반 달력이나 근무일수 계산과 달리 이용 대상이 제한됩니다.",
+      sources: [{ label: "Utilmango · 시간 및 급여 계산기 목록", url: "https://utilmango.com/ko/" }],
+    },
+    officialSources: [{ label: "산업안전보건공단 · 교대작업 보건관리 자료 확인처", url: "https://oshri.kosha.or.kr/kosha/data/healthPromotionData.do?articleNo=241403&attachNo=118063&mode=download" }],
+    scope: "반복 교대 근무 일정을 쓰는 사람에게만 해당합니다.",
+    risks: "개별 사업장의 휴무·교대 운영 규칙이나 법정 근로시간을 확인하는 도구는 아닙니다.",
+    createdAt: "2026-11-29 14:14",
+    status: "제외",
+    decision: "너무 좁음: 일반 사용자가 자주 찾는 범용 기능에 해당하지 않습니다."
+  },
+  {
     id: "electricity-bill",
     title: "전기요금 계산기",
     what: "주택용 전력(저압·고압)의 월 사용량(kWh)과 계절(기타·하계·동계)에 따라 누진 3단계·슈퍼유저 요금, 기후환경요금, 연료비조정요금, 부가가치세(10%), 전력산업기반기금(2.7%)과 예상 청구액을 브라우저에서 계산합니다.",

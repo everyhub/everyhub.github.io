@@ -120,6 +120,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 ## 배포 및 장애 대응
 
+- **2026-11-29 14:13 KST 자동 점검 후속 확인(12월 1일) — 추가 없음:** [QR 코드 읽기 국내 검색 수요 비교](https://trends.google.com/trends/explore?date=2026-10-29%202026-11-28&geo=KR&q=QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,%EB%8B%A8%EC%9C%84%20%EB%B3%80%ED%99%98)는 재조회에서도 HTTP 429로 확인하지 못했습니다. [단위 변환](https://everyhub.github.io/tools/unit-converter/)은 중복이고 교대 근무표는 대상이 너무 좁습니다. 최신 추천 탭에는 점검 근거 링크가 이미 있어 중복 수정하지 않았습니다. 당시 마지막 [성공 예약](https://github.com/everyhub/everyhub.github.io/actions/runs/46213618247)은 10:58 KST 시작으로 직전 30분 밖이었습니다. 14:15 KST [수동 보완 빌드 로그](https://github.com/everyhub/everyhub.github.io/actions/runs/46228329882/job/141238286208)에서 기사 112건·피드 실패 0건·내용 변경을 확인했으며 [Pages 배포](https://github.com/everyhub/everyhub.github.io/actions/runs/46228329882)도 성공했습니다. 수동 실행은 예약 성공이 아닙니다.
+
 - **사진 위치정보 확인·삭제:** JPG의 EXIF GPS 좌표를 기기에서 읽고, 회전 방향을 적용한 새 JPG를 저장합니다. 사진을 업로드하거나 원본 파일을 변경하지 않습니다. 브라우저 감사는 페이지를 연 뒤 오프라인 상태에서 합성 사진의 확인·저장을 실행하며 네트워크 요청이 0건인지 검사합니다.
 - **전입신고·확정일자 체크리스트:** 주거 허브와 전월세 신고 대상 계산기에서 이사 절차, 신고 기한, 계약서 준비, 정부24·인터넷등기소·국토교통부 접수처를 안내합니다.
 

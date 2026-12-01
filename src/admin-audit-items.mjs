@@ -442,6 +442,12 @@ export const auditItems = {
     verified('뉴스 수동 보완 빌드·배포 확인', repo + '/actions/runs/46207692355', '09:42 KST 수동 실행의 빌드·Pages 배포가 성공했습니다. 운영 /news/ HTTP 200과 스냅샷 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('뉴스 빌드 로그의 기사 건수·피드 실패 수 확인', 'Actions 원본 로그 다운로드 호스트를 찾지 못해 로그상의 기사 건수와 피드 실패 수를 확인하지 못했습니다.', '미확인', [repo + '/actions/runs/46207692355/job/141174075054']),
   ],
+  'daily-feature-review-2026-11-29-afternoon': [
+    verified('11월 29일 오후 후보 재검토 및 추가 없음 결정', 'https://trends.google.com/trends/explore?date=2026-10-29%202026-11-28&geo=KR&q=QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,%EB%8B%A8%EC%9C%84%20%EB%B3%80%ED%99%98', '12월 1일에 QR 코드 읽기의 최근 국내 검색 수요를 다시 조회했으나 Google Trends가 HTTP 429를 반환했습니다. 단위 변환은 기존 도구와 겹치고, 교대 근무표는 너무 좁아 제외했습니다. 2027년 구직급여 상한 입법예고는 확정 수치로 적용하지 않았습니다.'),
+    verified('추천 탭의 기존 근거 링크 표시 및 관리 검색 제외', '/ops-7f3a9c2d/recommendations/#latest-feature-review', '최신 운영 추천 탭의 최근 점검에서 근거 링크와 noindex,nofollow를 직접 확인했습니다. 이미 운영 중인 표시 기능은 중복 수정하지 않았습니다.'),
+    verified('당시 최근 30분 뉴스 예약 확인', repo + '/actions/runs/46213618247', '11월 29일 14:15 KST 조회 당시 최신 성공 예약은 10:58 KST 시작으로 직전 30분 밖이었습니다.'),
+    verified('수동 뉴스 빌드 원본 로그 및 Pages 배포 결과 확인', repo + '/actions/runs/46228329882/job/141238286208', '11월 29일 14:15 KST 보완 실행의 빌드·Pages 배포가 성공했습니다. 원본 로그를 12월 1일에 다시 열어 뉴스 112건·피드 실패 0건·내용 변경을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+  ],
   'daily-feature-review-2026-11-29-evening': [
     open('기존 후보의 범용성·검색 수요·공식 근거 재검토', '기존 32일 비교 기록에서 평균 상대 지수 76.6으로 다섯 후보 중 가장 높았습니다. 절대 검색량은 아니며 기기 검색이 섞일 수 있습니다. 이번에는 공유 링크가 결과 없음으로 연결되어 기존 수치를 사용했습니다. 범용 용도와 W3C 표준을 근거로 이 후보만 이어서 검수했습니다.', '부분', ['https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f', 'https://www.w3.org/TR/hr-time-3/', 'https://www.w3.org/TR/webaudio/']),
     open('타이머·스톱워치 구현, 입력·복사·모바일·외부 전송 검사 및 전체 브라우저 감사', '구현의 npm test 121건이 통과했고 Chromium 4개 너비와 Pixel 7 감사에서 문제 0건을 확인했습니다. 390·1440px에서 한글 레이아웃과 랩 표를 확인했습니다. cdn.playwright.dev 및 playwright.download.prss.microsoft.com 네트워크 승인이 도착하지 않아 Firefox·WebKit·iPhone 감사는 미실행입니다.', '부분', ['https://github.com/everyhub/everyhub.github.io/tree/devin/1795947556-timer-stopwatch-review']),
