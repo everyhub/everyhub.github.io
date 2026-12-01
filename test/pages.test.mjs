@@ -275,6 +275,8 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   const dsrAudit = renderRequirementsAudit(adminTimeline.filter(({ id }) => id === 'daily-feature-review-2026-12-01-retry'));
   assert.match(dsrAudit, /46682165351/);
   assert.match(dsrAudit, /46684127166/);
+  assert.match(dsrAudit, /46684786360/);
+  assert.match(latest, /후속 00:54 KST 예약 빌드·배포 성공/);
   assert.match(latest, /hashKey=N_ea0b6315eebcd79dda52ac697acbfc25/);
   assert.match(latest, /HTTP 429/);
   assert.match(latest, /href="https:\/\/www\.fsc\.go\.kr\/no010101\/84617"/);

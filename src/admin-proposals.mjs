@@ -56,6 +56,7 @@ export const latestFeatureReview = {
     dsrMobileDemand, dsrPolicyNotice, dsrOperatingTable,
     { label: "스트레스 DSR · 필수 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46682165351" },
     { label: "뉴스 · 00:51 KST 수동 보완 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46684127166" },
+    { label: "뉴스 · 후속 00:54 KST 예약 빌드·배포 성공 (기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46684786360" },
     retryDatalab, dsrTrends, ...dsrSources, housingPlan, researchPolicy,
     { label: "뉴스 · 11월 28일 예약 빌드 로그(기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729" },
     decEveningDemand,
