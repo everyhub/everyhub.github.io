@@ -282,6 +282,10 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   assert.match(html, /id="proposal-jeonse-fraud-minimum-guarantee"[^]*?너무 좁음: 지원 요건을 충족하는 전세사기 피해 상황에 한정됩니다/);
   assert.match(latest, /기본공급약관 별표 1.*601\.3원\/kWh/);
   assert.match(latest, /Adobe·iLovePDF·PDF24/);
+  assert.match(latest, /actions\/runs\/46676367277">고압 슈퍼유저 단가 601\.3원\/kWh · Pages 배포 및 운영 확인/);
+  const rateReview = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-01-evening');
+  assert.equal(rateReview.status, '부분');
+  assert.ok(hasCompletionEvidence(rateReview.items.find(({ requirement }) => requirement === '고압 슈퍼유저 단가 정정 배포·운영 확인')));
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/electricity-bill\/">전기요금 계산기/);
   assert.match(latest, /actions\/runs\/46538530869">뉴스 · 최근 성공 예약/);
   assert.match(latest, /actions\/runs\/46629771518">뉴스 · 수동 보완 성공/);

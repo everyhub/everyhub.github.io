@@ -61,6 +61,7 @@ export const latestFeatureReview = {
     decAfternoonDemand,
     decLawsBriefing,
     electricityTool,
+    { label: "고압 슈퍼유저 단가 601.3원/kWh · Pages 배포 및 운영 확인", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46676367277" },
     { label: "한국전력공사 · 기본공급약관 별표 1 (월간 전기요금표)", url: "https://www.kepco.co.kr/c2r/FileDownload.do?fileNo=8N%2BKizBlI6ypFuwKp%2FtNgg%3D%3D&fileSeq=DIMtNyzfJ3kKEXQCksqfEQ%3D%3D" },
     { label: "Adobe · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
     { label: "iLovePDF · PDF 페이지 번호 넣기", url: "https://www.ilovepdf.com/ko/add_pdf_page_number" },
