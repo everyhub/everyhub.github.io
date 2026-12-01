@@ -276,6 +276,8 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   assert.match(latest, /5개 브라우저 감사 통과/);
   assert.match(latest, /피드 실패 0건/);
   assert.match(html, /id="proposal-jeonse-fraud-minimum-guarantee"[^]*?너무 좁음: 지원 요건을 충족하는 전세사기 피해 상황에 한정됩니다/);
+  assert.match(latest, /기본공급약관 별표 1.*601\.3원\/kWh/);
+  assert.match(latest, /Adobe·iLovePDF·PDF24/);
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/electricity-bill\/">전기요금 계산기/);
   assert.match(latest, /actions\/runs\/46538530869">뉴스 · 최근 성공 예약/);
   assert.match(latest, /actions\/runs\/46629771518">뉴스 · 수동 보완 성공/);

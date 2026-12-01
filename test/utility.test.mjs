@@ -356,6 +356,15 @@ test('주택용 전기요금은 누진 구간, 계절, 슈퍼유저, 부가가�
   assert.equal(otherSuper.superUserUsage, 0);
   assert.ok(winterSuper.total > otherSuper.total);
 
+  const highWinterSuper = electricityBill({ voltage: 'high', season: 'winter', usage: 1_100 });
+  assert.equal(highWinterSuper.superUserUsage, 100);
+  assert.equal(highWinterSuper.energyCharge, 261_310);
+  assert.equal(highWinterSuper.total, 318_670);
+  assert.equal(winterSuper.otherVoltageTotal, highWinterSuper.total);
+  const highSummerSuper = electricityBill({ voltage: 'high', season: 'summer', usage: 1_100 });
+  assert.equal(highSummerSuper.energyCharge, 250_995);
+  assert.equal(highSummerSuper.total, 307_050);
+
   for (const bad of [
     { voltage: 'mid', season: 'other', usage: 250 },
     { voltage: 'low', season: 'spring', usage: 250 },

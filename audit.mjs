@@ -1182,10 +1182,15 @@ async function auditViewport(origin) {
           await usage.fill('250');
           await form.locator('[type="submit"]').click();
           if (!/38,830원/.test(await output.textContent())) issue('High-voltage electricity bill did not calculate expected result');
+          await season.selectOption('winter');
+          await usage.fill('1100');
+          await form.locator('[type="submit"]').click();
+          if (!/예상 청구금액: 318,670원/.test(await output.textContent()) ||
+              !(await output.textContent()).includes('슈퍼유저 요금 적용: 1,000kWh 초과분 100kWh')) issue('High-voltage winter electricity bill did not apply the current super-user rate');
           await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
           await page.waitForFunction(() => document.querySelector('[data-utility="electricity-bill"] output').value.includes('300kWh'));
           if (await usage.inputValue() !== '300' || await copy.isDisabled()) issue('Electricity bill reset did not restore the default example');
-          cases += 8;
+          cases += 9;
         }
         if (route === '/tools/json-formatter/') {
           const text = form.locator('[name="text"]');

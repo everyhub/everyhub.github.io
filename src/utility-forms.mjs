@@ -215,6 +215,7 @@ export const extraUtilityForms = {
     '단독주택·다세대·다가구와 종합계약 아파트의 세대 사용량은 주택용(저압)을, 변전설비를 갖춘 단일계약 아파트는 주택용(고압)을 적용합니다. 정확한 계약 종별은 전기요금 청구서나 한전ON에서 확인하세요.',
     [
       source('한국전력공사 · 주택용 전력(저압·고압) 전기요금표', 'https://online.kepco.co.kr/PRM004D00'),
+      source('한국전력공사 · 기본공급약관 별표 1 (월간 전기요금표)', 'https://www.kepco.co.kr/c2r/FileDownload.do?fileNo=8N%2BKizBlI6ypFuwKp%2FtNgg%3D%3D&fileSeq=DIMtNyzfJ3kKEXQCksqfEQ%3D%3D'),
       source('한국전력공사 · 2026년 4분기 연료비조정단가 산정내역 (+5.0원/kWh)', 'https://www.kepco.co.kr/home/media/newsroom/notice/boardView.do?boardMngNo=14&boardNo=2759'),
       source('국가법령정보센터 · 부가가치세법 제30조 (세율 10%)', 'https://www.law.go.kr/법령/부가가치세법/제30조'),
       source('국가법령정보센터 · 전기사업법 시행령 제36조 (전력산업기반기금 2.7%)', 'https://www.law.go.kr/법령/전기사업법시행령/제36조'),

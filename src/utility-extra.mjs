@@ -435,7 +435,7 @@ export function colorCode(input) {
 
 const electricityRates = {
   low: { base: [910, 1_600, 7_300], energy: [120.0, 214.6, 307.3], superUser: 736.2 },
-  high: { base: [730, 1_260, 6_060], energy: [105.0, 174.0, 242.3], superUser: 593.3 },
+  high: { base: [730, 1_260, 6_060], energy: [105.0, 174.0, 242.3], superUser: 601.3 },
 };
 
 function computeElectricity(voltage, season, usage) {

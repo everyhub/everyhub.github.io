@@ -46,6 +46,7 @@ export const latestFeatureReview = {
   reviewedAt: retryReviewTime,
   outcome: "추가 없음",
   reason: "재검증에서 네이버 데이터랩은 접근 오류, Google Trends 검색어 비교는 HTTP 429로 최근 수요를 확인하지 못했습니다. 금융위원회 DSR 원문은 조회했으나 현재 적용 범위를 전수 대조하지 못했고, 공공주택 공급 계획은 개별 공고와 구분합니다. 국가 연구개발 과제 전용 안내는 너무 좁음으로 제외합니다. 이번에 확인한 네 뉴스 실행은 각각 기사 112건·피드 실패 0건입니다." +
+    " 11월 한국 비교에서도 기초대사량·학점·PDF 페이지 번호 넣기의 최근 검색 수요는 미확인입니다. 한국 급상승 검색 10건에 일치 항목은 없었고 Adobe·iLovePDF·PDF24의 페이지 번호 도구는 이용 사례일 뿐 검색 수요 근거는 아닙니다. 기초대사량은 공식 산식 대조가 남아 보류했고, 12월 산업별 시행법령은 너무 좁음으로 제외를 유지했습니다. 기존 전기요금 계산기는 누진 구간 상한과 다음 단계 시작점을 구분해 안내하고, 한전 기본공급약관 별표 1에 맞춰 하계·동계 고압 1,000kWh 초과분 단가를 601.3원/kWh로 정정했습니다. 한전ON 직접 조회는 시간 초과였고, 사이버지점 표의 593.3원/kWh 대신 약관을 적용했습니다." +
     " 11월 28일 점검도 추가 없음입니다. 당시 미완료였던 자동차세 복사 차단을 다시 점검해 5개 브라우저 감사 통과와 운영 동작을 확인했습니다. 별도로 확인한 11월 28일 06:55 KST 예약 원본 로그도 기사 112건·피드 실패 0건입니다.",
   sources: [
     retryDatalab, dsrTrends, ...dsrSources, housingPlan, researchPolicy,
@@ -55,9 +56,13 @@ export const latestFeatureReview = {
     decAfternoonDemand,
     decLawsBriefing,
     electricityTool,
+    { label: "한국전력공사 · 기본공급약관 별표 1 (월간 전기요금표)", url: "https://www.kepco.co.kr/c2r/FileDownload.do?fileNo=8N%2BKizBlI6ypFuwKp%2FtNgg%3D%3D&fileSeq=DIMtNyzfJ3kKEXQCksqfEQ%3D%3D" },
+    { label: "Adobe · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
+    { label: "iLovePDF · PDF 페이지 번호 넣기", url: "https://www.ilovepdf.com/ko/add_pdf_page_number" },
+    { label: "PDF24 · PDF 페이지 번호 넣기", url: "https://tools.pdf24.org/ko/add-page-numbers" },
     { label: "전기요금 안내 · 5개 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46628165091" },
-    { label: "뉴스 · 최근 성공 예약(08:39 KST, 직전 30분 밖)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869" },
-    { label: "뉴스 · 수동 보완 성공(19:45 KST, 기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518" },
+    { label: "뉴스 · 최근 성공 예약(08:39 KST, 직전 30분 밖) 원본 로그", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869" },
+    { label: "뉴스 · 수동 보완 성공(19:45 KST, 기사 112건·피드 실패 0건) 원본 로그", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518" },
     { label: "11월 28일 후속 · 자동차세 검수 근거", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46631612431" },
     { label: "11월 28일 뉴스 예약 원본 로그 확인", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46073373786" },
     { label: "뉴스 · 수동 갱신 성공(23:37 KST, 기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46669588686" },
