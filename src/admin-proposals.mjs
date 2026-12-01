@@ -35,7 +35,8 @@ const decEveningDemand = { label: "Google Trends · 한국 11월 후보 검색�
 export const latestFeatureReview = {
   reviewedAt: "2026-12-01 19:13",
   outcome: "추가 없음",
-  reason: "한국 11월 검색어 비교에서 기초대사량 계산기·학점 계산기·PDF 페이지 번호 넣기를 기존 전기요금 계산기·글자 수 세기와 비교하려 했으나 Google Trends 조회 제한(HTTP 429)으로 집계를 확보하지 못했습니다. 한국 급상승 검색과 웹 도구 사례는 이 후보들의 반복 수요를 입증하지 않으며, 이전 네이버 데이터랩 원본도 재확인하지 못했습니다. 기초대사량은 개인 입력용 공식 산식 대조가 남아 보류, PDF 페이지 번호 넣기는 기존 보류 유지, 12월 국방반도체 등 산업별 법령은 너무 좁음으로 기존 제외 결정을 유지합니다. 대신 기존 전기요금 계산기의 누진 구간 상한과 다음 단계가 시작되는 사용량을 구분해 안내합니다.",
+  reason: "한국 11월 검색어 비교에서 기초대사량 계산기·학점 계산기·PDF 페이지 번호 넣기를 기존 전기요금 계산기·글자 수 세기와 비교하려 했으나 Google Trends 조회 제한(HTTP 429)으로 집계를 확보하지 못했습니다. 한국 급상승 검색과 웹 도구 사례는 이 후보들의 반복 수요를 입증하지 않으며, 이전 네이버 데이터랩 원본도 재확인하지 못했습니다. 기초대사량은 개인 입력용 공식 산식 대조가 남아 보류, PDF 페이지 번호 넣기는 기존 보류 유지, 12월 국방반도체 등 산업별 법령은 너무 좁음으로 기존 제외 결정을 유지합니다. 대신 기존 전기요금 계산기의 누진 구간 상한과 다음 단계가 시작되는 사용량을 구분해 안내합니다." +
+    " 11월 28일 점검도 추가 없음입니다. 당시 미완료였던 자동차세 복사 차단을 다시 점검해 5개 브라우저 감사 통과와 운영 동작을 확인했습니다. 11월 28일 및 12월 1일 뉴스 예약 실행의 원본 로그는 각각 기사 112건, 피드 실패 0건입니다.",
   sources: [
     decEveningDemand,
     { label: "Google Trends · 한국 급상승 검색", url: "https://trends.google.com/trending/rss?geo=KR" },
@@ -45,6 +46,8 @@ export const latestFeatureReview = {
     { label: "전기요금 안내 · 5개 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46628165091" },
     { label: "뉴스 · 최근 성공 예약(08:39 KST, 직전 30분 밖)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869" },
     { label: "뉴스 · 수동 보완 성공(19:45 KST, 기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518" },
+    { label: "11월 28일 후속 · 자동차세 검수 근거", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46631612431" },
+    { label: "11월 28일 뉴스 예약 원본 로그 확인", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46073373786" },
   ],
 };
 
@@ -82,6 +85,18 @@ export const adminProposals = [
     createdAt: "2026-11-29 14:14",
     status: "제외",
     decision: "너무 좁음: 일반 사용자가 자주 찾는 범용 기능에 해당하지 않습니다."
+  },
+  {
+    id: "jeonse-fraud-minimum-guarantee",
+    title: "전세사기 피해자 최소보장 안내",
+    what: "2026년 11월 13일 시행한 전세사기 피해자 최소보장 제도의 조건을 안내하는 후보입니다.",
+    why: { text: "법제처가 제도 시행을 안내했지만 일반 임차인이 두루 사용하는 절차는 아닙니다.", sources: [] },
+    officialSources: [{ label: "법제처 · 11월 주요 시행법령", url: "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156787525" }],
+    scope: "피해 인정 절차와 보증금 회수 부족분 지원에 한정됩니다.",
+    risks: "공식 피해 인정과 개별 지원 판단을 대체할 수 없습니다.",
+    createdAt: "2026-11-28 09:15",
+    status: "제외",
+    decision: "너무 좁음: 지원 요건을 충족하는 전세사기 피해 상황에 한정됩니다.",
   },
   {
     id: "electricity-bill",

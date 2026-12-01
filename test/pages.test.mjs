@@ -269,6 +269,10 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   assert.match(latest, /hashKey=N_ea0b6315eebcd79dda52ac697acbfc25/);
   assert.match(latest, /HTTP 429/);
   assert.match(latest, /너무 좁음/);
+  assert.match(latest, /11월 28일 점검도 추가 없음/);
+  assert.match(latest, /5개 브라우저 감사 통과/);
+  assert.match(latest, /피드 실패 0건/);
+  assert.match(html, /id="proposal-jeonse-fraud-minimum-guarantee"[^]*?너무 좁음: 지원 요건을 충족하는 전세사기 피해 상황에 한정됩니다/);
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/electricity-bill\/">전기요금 계산기/);
   assert.match(latest, /actions\/runs\/46538530869">뉴스 · 최근 성공 예약/);
   assert.match(latest, /actions\/runs\/46629771518">뉴스 · 수동 보완 성공/);
@@ -381,6 +385,13 @@ test('관리 요청과 Markdown 감사 내보내기는 같은 순서·상태·�
       assert.match(html, new RegExp(`data-audit-status="${item.status}"`));
     }
   }
+});
+
+test('11월 28일 후속 검증은 추가 없음, 브라우저 감사 및 뉴스 예약 로그를 기록한다', () => {
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-11-28-morning');
+  assert.equal(row.status, '완료');
+  assert.ok(row.items.every(hasCompletionEvidence));
+  assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?5개 브라우저[^]*?기사 112건·피드 실패 0건/);
 });
 
 test('11월 29일 자동 점검은 전체 감사 미완료와 기능 미배포를 기록한다', () => {
