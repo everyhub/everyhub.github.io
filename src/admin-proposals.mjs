@@ -49,11 +49,13 @@ const researchPolicy = { label: "대한민국 정책브리핑 · 국가 연구�
 export const latestFeatureReview = {
   reviewedAt: dsrDecisionTime,
   outcome: "스트레스 DSR 계산기 선정·구현",
-  reason: "12월 1일 23:40 KST 점검에서는 최근 수요와 적용 범위가 미확인이어서 추가 없음으로 기록했습니다. 이후 모바일 데이터랩과 은행연합회 하반기 운영표를 확인해 12월 2일 00:12 KST에 스트레스 DSR 1건을 선정·구현으로 변경했습니다. Pages 배포와 운영 확인은 별도입니다. 기존 공공주택 보류 및 국가 연구개발 안내의 너무 좁음 제외는 유지합니다. 앞선 Google Trends 조회는 HTTP 429였으며, 확인한 네 뉴스 실행은 각각 기사 112건·피드 실패 0건입니다." +
+  reason: "12월 1일 23:40 KST 점검에서는 최근 수요와 적용 범위가 미확인이어서 추가 없음으로 기록했습니다. 이후 모바일 데이터랩과 은행연합회 하반기 운영표를 확인해 12월 2일 00:12 KST에 스트레스 DSR 1건을 선정·구현으로 변경했습니다. 00:50 KST에 Pages 배포와 운영 도구·관리 페이지를 확인했습니다. 최신 성공 뉴스 예약은 직전 30분 밖이었고, 00:51 KST 수동 보완은 기사 112건·피드 실패 0건으로 빌드·배포에 성공했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 기존 공공주택 보류 및 국가 연구개발 안내의 너무 좁음 제외는 유지합니다. 앞선 Google Trends 조회는 HTTP 429였으며, 확인한 네 뉴스 실행은 각각 기사 112건·피드 실패 0건입니다." +
     " 11월 한국 비교에서도 기초대사량·학점·PDF 페이지 번호 넣기의 최근 검색 수요는 미확인입니다. 한국 급상승 검색 10건에 일치 항목은 없었고 Adobe·iLovePDF·PDF24의 페이지 번호 도구는 이용 사례일 뿐 검색 수요 근거는 아닙니다. 기초대사량은 공식 산식 대조가 남아 보류했고, 12월 산업별 시행법령은 너무 좁음으로 제외를 유지했습니다. 기존 전기요금 계산기는 누진 구간 상한과 다음 단계 시작점을 구분해 안내하고, 한전 기본공급약관 별표 1에 맞춰 하계·동계 고압 1,000kWh 초과분 단가를 601.3원/kWh로 정정했습니다. 한전ON 직접 조회는 시간 초과였고, 사이버지점 표의 593.3원/kWh 대신 약관을 적용했습니다." +
     " 11월 28일 점검도 추가 없음입니다. 19:13 점검의 ‘이자’는 기존 도구와 중복이었고, 타이머·스톱워치는 최신 검색 추이를 확인하지 못했으며, 공무직·기간제 임금 실태조사 안내는 너무 좁아 제외했습니다. 당시 미완료였던 자동차세 복사 차단을 다시 점검해 5개 브라우저 감사 통과와 운영 동작을 확인했습니다. 별도로 확인한 11월 28일 06:55 KST 예약 원본 로그도 기사 112건·피드 실패 0건입니다.",
   sources: [
     dsrMobileDemand, dsrPolicyNotice, dsrOperatingTable,
+    { label: "스트레스 DSR · 필수 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46682165351" },
+    { label: "뉴스 · 00:51 KST 수동 보완 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46684127166" },
     retryDatalab, dsrTrends, ...dsrSources, housingPlan, researchPolicy,
     { label: "뉴스 · 11월 28일 예약 빌드 로그(기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729" },
     decEveningDemand,
@@ -134,7 +136,8 @@ export const adminProposals = [
     risks: "DSR 예외·경과 규정·혼합형·주기형·비은행권은 제외하며 실제 대출 한도나 심사 결과는 안내하지 않습니다. 입력값은 브라우저에서만 처리합니다.",
     createdAt: retryReviewTime,
     status: "선정·구현",
-    decision: "12월 1일 23:40 KST에는 수요와 적용 범위가 미확인이라 보류했습니다. 이후 모바일 데이터랩과 하반기 운영표로 근거를 확인해 12월 2일 00:12 KST에 선정·구현으로 변경했습니다. 배포와 운영 확인은 별도입니다.",
+    decision: "12월 1일 23:40 KST에는 수요와 적용 범위가 미확인이라 보류했습니다. 이후 모바일 데이터랩과 하반기 운영표로 근거를 확인해 12월 2일 00:12 KST에 선정·구현으로 변경했습니다. 00:50 KST에 Pages 배포와 운영 반영을 확인했습니다.",
+    result: { label: "운영 스트레스 DSR 계산기", url: "https://everyhub.github.io/tools/stress-dsr/" },
   },
   {
     id: "public-housing-2027-recruitment",

@@ -270,6 +270,11 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   const dsr = html.match(/id="proposal-stress-dsr-calculator"[^]*?<\/article>/)?.[0];
   assert.equal((html.match(/id="proposal-stress-dsr(?:-calculator)?"/g) ?? []).length, 1);
   assert.match(dsr, /선정·구현 · <time[^]*?N_dcfb8d1cf3b568a0544262c646a8a53e[^]*?0\.75%p[^]*?보류했습니다/);
+  assert.match(dsr, /href="https:\/\/everyhub\.github\.io\/tools\/stress-dsr\/"/);
+  assert.match(latest, /수동 실행은 예약 성공으로 세지 않습니다/);
+  const dsrAudit = renderRequirementsAudit(adminTimeline.filter(({ id }) => id === 'daily-feature-review-2026-12-01-retry'));
+  assert.match(dsrAudit, /46682165351/);
+  assert.match(dsrAudit, /46684127166/);
   assert.match(latest, /hashKey=N_ea0b6315eebcd79dda52ac697acbfc25/);
   assert.match(latest, /HTTP 429/);
   assert.match(latest, /href="https:\/\/www\.fsc\.go\.kr\/no010101\/84617"/);

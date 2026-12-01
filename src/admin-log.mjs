@@ -140,9 +140,9 @@ const requests = [
   },
   {
     time: "2026-12-01 23:40", id: "daily-feature-review-2026-12-01-retry",
-    request: "네트워크 복구 후 후보·필수 감사·뉴스 빌드 로그 재검증", status: "미확인",
+    request: "네트워크 복구 후 후보·필수 감사·뉴스 빌드 로그 재검증", status: "부분",
     reflection: "12월 1일 23:40 KST에는 금융위원회 원문을 조회했으나 최근 수요와 적용 범위가 미확인이어서 추가 없음으로 기록했습니다. 이후 모바일 데이터랩과 은행연합회 하반기 운영표를 확인하여 12월 2일 00:12 KST에 스트레스 DSR 계산기 1건을 선정·구현으로 변경했습니다. 이전 뉴스 예약과 수동 보완의 빌드 로그에서 각각 기사 112건·피드 실패 0건을 확인했습니다.",
-    reason: "스트레스 DSR 변경의 Pages 배포와 운영 동작은 별도로 확인합니다.",
+    reason: "00:50 KST에 스트레스 DSR의 Pages 배포와 운영 도구·관리 페이지 반영을 확인했습니다. 직전 30분 내 예약 성공은 없었으며 00:51 KST 수동 보완에서 기사 112건·피드 실패 0건과 배포 성공을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
     links: ["https://m.datalab.naver.com/trendResult.naver?hashKey=N_dcfb8d1cf3b568a0544262c646a8a53e", "https://better.fsc.go.kr/fsc_new/status/adminMap/PrvntcDetail.do?muNo=144&postNo=5349&stNo=11", "https://m.kfb.or.kr/news/info_news_view.php?idx=1989", "https://www.fsc.go.kr/no010101/84617", "https://www.fsc.go.kr/no010101/85432", "https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729", "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869", "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518"],
   },
 ];
