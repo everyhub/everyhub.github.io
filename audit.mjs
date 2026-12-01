@@ -661,7 +661,7 @@ async function auditViewport(origin) {
           }));
           if (brokenLinks) issue('Admin evidence is not displayed as short, single-line labels');
           const filters = page.getByRole('group', { name: '타임라인 상태 필터' });
-          for (const status of ['진행중', '대기', '부분', '미확인', '완료', '제외', '전체']) {
+          for (const status of ['진행중', '대기', '부분', '미확인', '실패', '완료', '제외', '전체']) {
             const button = filters.getByRole('button', { name: status, exact: true });
             await button.click();
             const visible = await rows.evaluateAll((nodes) => nodes.filter((row) => !row.hidden).map((row) => row.id));

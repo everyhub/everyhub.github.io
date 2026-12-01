@@ -32,12 +32,24 @@ const modooCardPolicy = { label: "대한민국 정책브리핑 · 모두의카�
 const timerTool = { label: "타이머·스톱워치", url: "https://everyhub.github.io/tools/timer-stopwatch/" };
 const decEveningDemand = { label: "Google Trends · 한국 11월 후보 검색어 비교", url: "https://trends.google.com/trends/explore?date=2026-11-01%202026-11-30&geo=KR&q=%EA%B8%B0%EC%B4%88%EB%8C%80%EC%82%AC%EB%9F%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,%ED%95%99%EC%A0%90%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A0%84%EA%B8%B0%EC%9A%94%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0" };
 
+const retryReviewTime = "2026-12-01 23:40";
+const retryDatalab = { label: "네이버 데이터랩 · 검색어 트렌드", url: "https://datalab.naver.com/keyword/trendSearch.naver" };
+const dsrTrends = { label: "Google Trends · DSR 계산기 (한국, 최근 1개월)", url: "https://trends.google.com/trends/explore?date=today%201-m&geo=KR&q=DSR%20%EA%B3%84%EC%82%B0%EA%B8%B0" };
+const dsrSources = [
+  { label: "금융위원회 · 3단계 스트레스 DSR 시행방안", url: "https://www.fsc.go.kr/no010101/84617" },
+  { label: "금융위원회 · 주택시장 안정화를 위한 대출수요 관리 방안", url: "https://www.fsc.go.kr/no010101/85432" },
+];
+const housingPlan = { label: "대한민국 정책브리핑 · 수도권 공공주택 입주자 모집 계획", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976588" };
+const researchPolicy = { label: "대한민국 정책브리핑 · 국가 연구개발 연구데이터 등록 의무화", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976671" };
+
 export const latestFeatureReview = {
-  reviewedAt: "2026-12-01 19:13",
+  reviewedAt: retryReviewTime,
   outcome: "추가 없음",
-  reason: "한국 11월 검색어 비교에서 기초대사량 계산기·학점 계산기·PDF 페이지 번호 넣기를 기존 전기요금 계산기·글자 수 세기와 비교하려 했으나 Google Trends 조회 제한(HTTP 429)으로 집계를 확보하지 못했습니다. 한국 급상승 검색과 웹 도구 사례는 이 후보들의 반복 수요를 입증하지 않으며, 이전 네이버 데이터랩 원본도 재확인하지 못했습니다. 기초대사량은 개인 입력용 공식 산식 대조가 남아 보류, PDF 페이지 번호 넣기는 기존 보류 유지, 12월 국방반도체 등 산업별 법령은 너무 좁음으로 기존 제외 결정을 유지합니다. 대신 기존 전기요금 계산기의 누진 구간 상한과 다음 단계가 시작되는 사용량을 구분해 안내합니다." +
-    " 11월 28일 점검도 추가 없음입니다. 당시 미완료였던 자동차세 복사 차단을 다시 점검해 5개 브라우저 감사 통과와 운영 동작을 확인했습니다. 11월 28일 및 12월 1일 뉴스 예약 실행의 원본 로그는 각각 기사 112건, 피드 실패 0건입니다.",
+  reason: "재검증에서 네이버 데이터랩은 접근 오류, Google Trends 검색어 비교는 HTTP 429로 최근 수요를 확인하지 못했습니다. 금융위원회 DSR 원문은 조회했으나 현재 적용 범위를 전수 대조하지 못했고, 공공주택 공급 계획은 개별 공고와 구분합니다. 국가 연구개발 과제 전용 안내는 너무 좁음으로 제외합니다. 이번에 확인한 네 뉴스 실행은 각각 기사 112건·피드 실패 0건입니다." +
+    " 11월 28일 점검도 추가 없음입니다. 당시 미완료였던 자동차세 복사 차단을 다시 점검해 5개 브라우저 감사 통과와 운영 동작을 확인했습니다. 별도로 확인한 11월 28일 06:55 KST 예약 원본 로그도 기사 112건·피드 실패 0건입니다.",
   sources: [
+    retryDatalab, dsrTrends, ...dsrSources, housingPlan, researchPolicy,
+    { label: "뉴스 · 11월 28일 예약 빌드 로그(기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729" },
     decEveningDemand,
     { label: "Google Trends · 한국 급상승 검색", url: "https://trends.google.com/trending/rss?geo=KR" },
     decAfternoonDemand,
@@ -48,6 +60,7 @@ export const latestFeatureReview = {
     { label: "뉴스 · 수동 보완 성공(19:45 KST, 기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518" },
     { label: "11월 28일 후속 · 자동차세 검수 근거", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46631612431" },
     { label: "11월 28일 뉴스 예약 원본 로그 확인", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46073373786" },
+    { label: "뉴스 · 수동 갱신 성공(23:37 KST, 기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46669588686" },
   ],
 };
 
@@ -97,6 +110,42 @@ export const adminProposals = [
     createdAt: "2026-11-28 09:15",
     status: "제외",
     decision: "너무 좁음: 지원 요건을 충족하는 전세사기 피해 상황에 한정됩니다.",
+  },
+  {
+    id: "stress-dsr-calculator",
+    title: "스트레스 DSR 계산기",
+    what: "연소득과 연간 원리금으로 총부채원리금상환비율을 확인하는 계산기를 재검토했습니다.",
+    why: { text: "기존 대출 이자 계산기는 상환액을 비교하지만 DSR을 계산하지 않습니다. 최근 1개월 한국 ‘DSR 계산기’ 검색어 비교는 HTTP 429, 네이버 데이터랩은 접근 오류로 수요 집계를 확보하지 못했습니다.", sources: [dsrTrends, retryDatalab] },
+    officialSources: dsrSources,
+    scope: "생활 계산 도구 후보이며 신규 페이지는 만들지 않았습니다.",
+    risks: "지역·기간·예외를 대조하기 전에는 대출 예상 한도를 안내하지 않습니다.",
+    createdAt: retryReviewTime,
+    status: "보류",
+    decision: "원문 접근은 복구됐으나 최근 수요와 현재 적용 범위를 모두 확인하지 못했습니다.",
+  },
+  {
+    id: "public-housing-2027-recruitment",
+    title: "2027년 수도권 공공주택 모집 안내",
+    what: "공공분양·공공임대 모집 공고를 찾는 안내를 재검토했습니다.",
+    why: { text: "11월 한국 ‘공공주택 모집’ 검색어 비교는 HTTP 429였고, 12월 1일 급상승 RSS 표본은 반복 수요의 근거가 아닙니다.", sources: [{ label: "Google Trends · 한국 급상승 검색", url: "https://trends.google.com/trending/rss?geo=KR" }] },
+    officialSources: [housingPlan],
+    scope: "단지별 공식 공고가 나오면 안내 범위를 다시 판단합니다.",
+    risks: "공급 계획은 확정 접수 일정이나 자격이 아닙니다.",
+    createdAt: retryReviewTime,
+    status: "보류",
+    decision: "최근 수요와 개별 모집 공고를 확인하지 못했습니다.",
+  },
+  {
+    id: "national-rd-data-checklist",
+    title: "국가 연구개발 과제 연구데이터 등록 체크리스트",
+    what: "신규 과제의 연구데이터 관리계획·등록 의무 안내를 재검토했습니다.",
+    why: { text: "공식 발표는 확인했지만 일반 사용자가 자주 겪는 문제가 아닙니다.", sources: [] },
+    officialSources: [researchPolicy],
+    scope: "신규 국가 연구개발 과제를 맡는 연구자와 기관 실무자에 한정됩니다.",
+    risks: "모든 연구자나 학생에게 적용되는 의무로 오해할 수 있습니다.",
+    createdAt: retryReviewTime,
+    status: "제외",
+    decision: "너무 좁음: 특정 국가 연구개발 과제에만 해당합니다.",
   },
   {
     id: "electricity-bill",

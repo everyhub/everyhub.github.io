@@ -499,6 +499,12 @@ export const auditItems = {
     verified('전기요금 누진 경계 안내와 입력 검증·모바일·외부 요청 검사, Pages 및 운영 확인', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46628165091', '커밋 696aae8의 단위 테스트 125건과 필수 5개 브라우저 프로필 감사에서 문제 0건을 확인했고, Actions의 동일 감사와 Pages 배포도 성공했습니다. 운영 390·1440px에서 250·400·401kWh 안내, 0kWh에서 이전 결과 복사 차단, 초기화, 가로 넘침·외부 요청·콘솔 오류 0건을 확인했습니다.'),
     verified('Pages 배포 이후 뉴스 예약·보완 확인', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518', '가장 최근 성공 예약(#46538530869)은 08:39 KST 시작으로 직전 30분 밖이었습니다. 진행 중인 실행이 없어 19:45 KST 수동 보완을 요청했고, 빌드·뉴스용 Chromium 감사·배포가 성공했습니다. 빌드 단계 주석에서 기사 112건·피드 실패 0건·변경 있음, 운영 뉴스에서 HTTP 200·14개 피드·112건을 확인했습니다. 수동 보완은 예약 성공에 포함하지 않습니다.'),
   ],
+  'daily-feature-review-2026-12-01-retry': [
+    open('수요 및 금융위원회 원문 재검증', '네이버 데이터랩 접근 오류와 Google Trends HTTP 429로 수요 미확인, 금융위원회 원문 두 건과 공공주택 공급 계획은 조회했습니다. 신규 기능 추가 없음으로 기록합니다.', '부분', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.fsc.go.kr/no010101/84617', 'https://www.fsc.go.kr/no010101/85432']),
+    open('Playwright 5개 프로필과 이번 Pages 배포·운영 확인', '호스트 WebKit 의존성 설치가 APT 잠금과 시간 초과로 막혀 공식 Playwright Ubuntu 이미지에서 전체 감사를 실행했습니다. Chromium·Firefox·WebKit·iPhone 15·Pixel 7은 각각 문제 0건입니다. 이번 변경의 HTTPS 운영 반영은 별도 확인합니다.', '부분', [repo + '/actions/workflows/pages.yml']),
+    verified('11월 28일 미확인 뉴스 피드 실패 수', repo + '/actions/runs/46104737729', '예약 빌드 원본 로그에서 기사 112건·피드 실패 0건을 확인했습니다.'),
+    open('최근 뉴스 예약과 보완 실행', '12월 1일 08:39 KST 예약 및 19:45·23:37 KST 수동 실행의 원본 로그에서 각각 기사 112건·피드 실패 0건을 확인했습니다. 23:54 KST 기준 직전 30분에 예약 성공은 없었으며, 수동 실행은 예약 성공으로 세지 않습니다.', '부분', [repo + '/actions/runs/46538530869', repo + '/actions/runs/46629771518', repo + '/actions/runs/46669588686', site + '/news/']),
+  ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
     open('새 검사와 뉴스 예약의 장기 안정성', '전체 Pages 감사와 운영 동작, 뉴스 수동 실행을 확인하더라도 이후 자동 예약의 반복 안정성은 별도 확인이 필요합니다.', '미확인', [repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),

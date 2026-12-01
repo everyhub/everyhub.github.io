@@ -268,6 +268,9 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
   assert.match(latest, /hashKey=N_ea0b6315eebcd79dda52ac697acbfc25/);
   assert.match(latest, /HTTP 429/);
+  assert.match(latest, /href="https:\/\/www\.fsc\.go\.kr\/no010101\/84617"/);
+  assert.match(latest, /actions\/runs\/46104737729">뉴스 · 11월 28일 예약 빌드 로그/);
+  assert.match(html, /id="proposal-national-rd-data-checklist"[^]*?너무 좁음:/);
   assert.match(latest, /너무 좁음/);
   assert.match(latest, /11월 28일 점검도 추가 없음/);
   assert.match(latest, /5개 브라우저 감사 통과/);
@@ -461,6 +464,8 @@ test('운영 검사의 설명·근거가 빠지거나 세부 항목이 남아 �
   const entry = { id: 'test', request: '예시', status: '완료', links: [] };
   const done = { status: '완료', requirement: '확인', evidence: '운영 폼 검사', links: ['https://example.com/'] };
   assert.equal(auditRequest(entry, [done]).status, '완료');
+  assert.equal(auditRequest(entry, [done, { ...done, status: '실패', reason: '필수 감사 실패' }]).status, '실패');
+  assert.match(adminTimelinePage(config), /data-timeline-filter="실패"/);
   for (const incomplete of [[], [{ ...done, evidence: '' }], [{ ...done, links: [] }],
     [{ ...done, status: '부분', reason: '한 경계만 확인' }], [done, { ...done, status: '미확인', reason: '운영 증거 없음' }]]) {
     assert.notEqual(auditRequest(entry, incomplete).status, '완료');

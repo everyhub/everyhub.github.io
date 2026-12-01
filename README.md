@@ -172,6 +172,11 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 ## 다음에 확인할 일
 
+- **재검증 환경:** 호스트의 WebKit 운영체제 패키지 설치는 완료하지 못했으나, 공식 Playwright Ubuntu 이미지에서 필수 5개 브라우저 프로필 모두 문제 0건을 확인했습니다. [23:37 KST 수동 뉴스 실행](https://github.com/everyhub/everyhub.github.io/actions/runs/46669588686)도 빌드·Pages 배포에 성공했고 원본 로그는 기사 112건·피드 실패 0건입니다. 수동 실행은 예약 성공과 구분합니다.
+
+- **2026-12-01 23:40 KST 재검증 — 추가 없음.** [네이버 데이터랩](https://datalab.naver.com/keyword/trendSearch.naver)은 접근 오류, [Google Trends 한국 최근 1개월 DSR 비교](https://trends.google.com/trends/explore?date=today%201-m&geo=KR&q=DSR%20%EA%B3%84%EC%82%B0%EA%B8%B0)는 HTTP 429였습니다. [금융위원회 3단계 스트레스 DSR 원문](https://www.fsc.go.kr/no010101/84617)과 [후속 대출수요 관리 방안](https://www.fsc.go.kr/no010101/85432)은 조회했으나 최신 검색 수요와 현재 적용 범위의 전수 검증이 남아 보류합니다. [공공주택 모집 계획](https://www.korea.kr/news/policyNewsView.do?newsId=148976588)은 개별 공고와 구분하며, [국가 연구개발 데이터 등록 안내](https://www.korea.kr/news/policyNewsView.do?newsId=148976671)는 너무 좁아 제외합니다.
+- **관리·뉴스:** 타임라인에서 명시적 실패를 미확인과 분리해 필터링합니다. Ubuntu 22.04 호스트의 WebKit 시스템 의존성 설치가 막혀 필수 5개 프로필은 공식 Playwright Ubuntu 이미지에서도 검사합니다. [11월 28일 12:50 KST 예약](https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729), [12월 1일 08:39 KST 예약](https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869), [19:45 KST 수동 보완](https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518)의 원본 빌드 로그는 모두 기사 112건·피드 실패 0건입니다. 23:37 KST 기준 직전 30분 예약 성공은 없었습니다.
+
 - 2027년 구직급여 상한, 출산전후휴가 급여 상한, 국민연금 하반기 기준소득월액 상·하한, 건강보험 상·하한, 산재보험 업종별 요율 및 근로소득 간이세액표의 확정 원문을 확인합니다. 그전에는 2027년 전체 실수령액을 제공하지 않습니다.
 - 정부 지원금·정책 사업별 신청 일정 및 연도 단위의 미확인 세무 일정은 개별 공식 공고와 적용 대상을 확인한 뒤 생활 정보에 추가합니다. 주거 도구는 다른 시도의 중개보수 조례, 감면·일시적 2주택 등 취득세 특례, SGI 공시 요율표의 공식 근거와 적용 조건을 검증한 뒤 확장합니다.
 - 뉴스 피드 정상 동작·이용 정책과 검색 색인을 주기적으로 재확인합니다. 공개 API 목록의 인기순은 공식 사실 확인이나 사이트의 추천을 뜻하지 않습니다.
