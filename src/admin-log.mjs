@@ -141,9 +141,9 @@ const requests = [
   {
     time: "2026-12-01 23:40", id: "daily-feature-review-2026-12-01-retry",
     request: "네트워크 복구 후 후보·필수 감사·뉴스 빌드 로그 재검증", status: "미확인",
-    reflection: "추가 없음. 금융위원회 원문은 조회했으나 최신 검색 수요를 확인하지 못했습니다. 관리 타임라인에서 실패와 미확인을 구분합니다. 이전 뉴스 예약과 수동 보완의 빌드 로그에서 각각 기사 112건·피드 실패 0건을 확인했습니다.",
-    reason: "호스트의 WebKit 의존성 설치는 APT 잠금과 연결 시간 초과로 끝내지 못했으나 공식 Playwright Ubuntu 이미지에서 필수 5개 프로필을 모두 통과했습니다. 이번 변경의 배포와 운영 동작은 별도로 확인합니다.",
-    links: ["https://www.fsc.go.kr/no010101/84617", "https://www.fsc.go.kr/no010101/85432", "https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729", "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869", "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518"],
+    reflection: "12월 1일 23:40 KST에는 금융위원회 원문을 조회했으나 최근 수요와 적용 범위가 미확인이어서 추가 없음으로 기록했습니다. 이후 모바일 데이터랩과 은행연합회 하반기 운영표를 확인하여 12월 2일 00:12 KST에 스트레스 DSR 계산기 1건을 선정·구현으로 변경했습니다. 이전 뉴스 예약과 수동 보완의 빌드 로그에서 각각 기사 112건·피드 실패 0건을 확인했습니다.",
+    reason: "스트레스 DSR 변경의 Pages 배포와 운영 동작은 별도로 확인합니다.",
+    links: ["https://m.datalab.naver.com/trendResult.naver?hashKey=N_dcfb8d1cf3b568a0544262c646a8a53e", "https://better.fsc.go.kr/fsc_new/status/adminMap/PrvntcDetail.do?muNo=144&postNo=5349&stNo=11", "https://m.kfb.or.kr/news/info_news_view.php?idx=1989", "https://www.fsc.go.kr/no010101/84617", "https://www.fsc.go.kr/no010101/85432", "https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729", "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869", "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518"],
   },
 ];
 

@@ -157,6 +157,29 @@ export const extraUtilityForms = {
       source('국가법령정보센터 · 금융소비자보호법 제19조 (설명의무)', 'https://www.law.go.kr/법령/금융소비자보호에관한법률/제19조'),
       source('한국주택금융공사 · 주택담보대출 상환방식 안내', 'https://www.hf.go.kr/ko/sub01/sub01_01_01.do'),
     ]),
+  'stress-dsr': form(
+    '<p class="note">2026년 7월 1일~12월 31일, DSR 적용 대상인 신규 은행권 변동금리 주택담보대출의 원리금균등·비거치 상환만 비교합니다. 경과 규정, DSR 예외, 혼합·주기형, 비은행권 및 다른 신규 대출은 계산하지 않습니다.</p>' +
+    grid(
+      num('income', '인정 연 소득 (원)', 60000000, 1, 1),
+      num('existingAnnual', '기존 대출의 DSR 산정용 연간 원리금 합계 (원)', 0, 0, 1),
+      num('principal', '신규 주택담보대출 원금 (원)', 300000000, 1, 1),
+      num('months', '상환 기간 (개월)', 360, 12, 1, 600),
+      num('rate', '적용 연 금리 (%)', 4, 0, 'any', 20),
+      select('region', '담보 주택의 지역', [
+        ['capital-or-regulated', '수도권 또는 규제지역'],
+        ['other', '비수도권이면서 비규제지역'],
+      ]),
+    ) +
+    '<p class="note">기존 대출은 금융회사에서 산정한 연간 원리금 합계를 입력하세요. 계산은 월 균등 납입액의 12배를 기준으로 하며, 은행 심사 결과나 대출 가능 금액을 보여 주지 않습니다.</p>' +
+    button('DSR 비교'),
+    '스트레스 금리가 실제로 내는 이자를 올리나요?',
+    '아니요. 금리가 올라도 빚을 갚을 여력이 있는지 보기 위해 DSR을 산정할 때만 더합니다. DSR은 연 소득에서 모든 대출의 연간 원리금이 차지하는 비율입니다.',
+    [
+      source('금융위원회 · 3단계 스트레스 DSR 변경 시행 예고 원문', 'https://better.fsc.go.kr/fsc_new/status/adminMap/PrvntcDetail.do?muNo=144&postNo=5349&stNo=11'),
+      source('금융위원회 · 주택시장 안정화 대책 후속 가계부채 점검', 'https://www.fsc.go.kr/no010101/85432'),
+      source('은행연합회 · 2026년 하반기 스트레스 DSR 운영방안 (표 1·2)', 'https://m.kfb.or.kr/news/info_news_view.php?idx=1989'),
+      source('한국주택금융공사 · 주택담보대출 상환방식 안내', 'https://www.hf.go.kr/ko/sub01/sub01_01_01.do'),
+    ]),
   'car-tax': form(
     grid(
       select('vehicleType', '차량 유형', [

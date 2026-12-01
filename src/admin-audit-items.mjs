@@ -507,6 +507,9 @@ export const auditItems = {
     verified('Pages 배포 이후 뉴스 예약·보완 원본 로그 확인', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518', '예약(#46538530869)과 수동 보완(#46629771518) 원본 로그에서 각각 기사 112건·피드 실패 0건·변경 있음 및 배포 성공을 확인했습니다. 08:39 KST 예약은 직전 30분 밖이며, 19:45 KST 수동 보완은 예약 성공에 포함하지 않습니다. 운영 뉴스는 HTTP 200·14개 피드·112건입니다.'),
   ],
   'daily-feature-review-2026-12-01-retry': [
+    verified('스트레스 DSR 검색 수요 재확인 및 선정 변경', 'https://m.datalab.naver.com/trendResult.naver?hashKey=N_dcfb8d1cf3b568a0544262c646a8a53e', '12월 1일 23:40 KST 추가 없음 이후 모바일 데이터랩 국내 11월 일간 비교에서 DSR 계산기 상대 지수 평균 17.72(30일 모두 양수)를 확인해 12월 2일 00:12 KST에 선정·구현으로 바꿨습니다.'),
+    verified('스트레스 DSR 공식 운영 범위', 'https://m.kfb.or.kr/news/info_news_view.php?idx=1989', '금융위원회 예고 원문과 은행연합회 2026년 하반기 운영표를 대조해 은행권 변동형 주담대의 지역별 가산 금리 3.00%p·0.75%p를 확인했습니다.'),
+    open('스트레스 DSR 필수 브라우저 감사·Pages 배포·운영 확인', '변경의 전체 감사와 운영 반영은 별도 확인합니다.', '미확인', [repo + '/actions/workflows/pages.yml']),
     open('수요 및 금융위원회 원문 재검증', '네이버 데이터랩 접근 오류와 Google Trends HTTP 429로 수요 미확인, 금융위원회 원문 두 건과 공공주택 공급 계획은 조회했습니다. 신규 기능 추가 없음으로 기록합니다.', '부분', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.fsc.go.kr/no010101/84617', 'https://www.fsc.go.kr/no010101/85432']),
     open('Playwright 5개 프로필과 이번 Pages 배포·운영 확인', '호스트 WebKit 의존성 설치가 APT 잠금과 시간 초과로 막혀 공식 Playwright Ubuntu 이미지에서 전체 감사를 실행했습니다. Chromium·Firefox·WebKit·iPhone 15·Pixel 7은 각각 문제 0건입니다. 이번 변경의 HTTPS 운영 반영은 별도 확인합니다.', '부분', [repo + '/actions/workflows/pages.yml']),
     verified('11월 28일 미확인 뉴스 피드 실패 수', repo + '/actions/runs/46104737729', '예약 빌드 원본 로그에서 기사 112건·피드 실패 0건을 확인했습니다.'),

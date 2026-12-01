@@ -2,7 +2,7 @@
 
 [운영 사이트](https://everyhub.github.io/) · [저장소](https://github.com/everyhub/everyhub.github.io) · [배포 기록](https://github.com/everyhub/everyhub.github.io/actions/workflows/pages.yml)
 
-공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드만 보여 주며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 245개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
+공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드만 보여 주며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 246개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
 
 ## 새 작업에 착수할 때
 
@@ -179,6 +179,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 - **재검증 환경:** 호스트의 WebKit 운영체제 패키지 설치는 완료하지 못했으나, 공식 Playwright Ubuntu 이미지에서 필수 5개 브라우저 프로필 모두 문제 0건을 확인했습니다. [23:37 KST 수동 뉴스 실행](https://github.com/everyhub/everyhub.github.io/actions/runs/46669588686)도 빌드·Pages 배포에 성공했고 원본 로그는 기사 112건·피드 실패 0건입니다. 수동 실행은 예약 성공과 구분합니다.
 
 - **2026-12-01 23:40 KST 재검증 — 추가 없음.** [네이버 데이터랩](https://datalab.naver.com/keyword/trendSearch.naver)은 접근 오류, [Google Trends 한국 최근 1개월 DSR 비교](https://trends.google.com/trends/explore?date=today%201-m&geo=KR&q=DSR%20%EA%B3%84%EC%82%B0%EA%B8%B0)는 HTTP 429였습니다. [금융위원회 3단계 스트레스 DSR 원문](https://www.fsc.go.kr/no010101/84617)과 [후속 대출수요 관리 방안](https://www.fsc.go.kr/no010101/85432)은 조회했으나 최신 검색 수요와 현재 적용 범위의 전수 검증이 남아 보류합니다. [공공주택 모집 계획](https://www.korea.kr/news/policyNewsView.do?newsId=148976588)은 개별 공고와 구분하며, [국가 연구개발 데이터 등록 안내](https://www.korea.kr/news/policyNewsView.do?newsId=148976671)는 너무 좁아 제외합니다.
+- **2026-12-02 00:12 KST — 스트레스 DSR 계산기 선정·구현으로 변경:** 23:40 KST 보류 이후 [모바일 네이버 데이터랩](https://m.datalab.naver.com/trendResult.naver?hashKey=N_dcfb8d1cf3b568a0544262c646a8a53e)에서 11월 1~30일 국내 ‘DSR 계산기’ 상대 지수가 30일 모두 양수(평균 17.72)임을 확인했습니다. 절대 검색량이나 스트레스 DSR만의 수요는 아닙니다. [금융위원회 원문](https://better.fsc.go.kr/fsc_new/status/adminMap/PrvntcDetail.do?muNo=144&postNo=5349&stNo=11)과 [은행연합회 하반기 운영표](https://m.kfb.or.kr/news/info_news_view.php?idx=1989)로 확인한 2026년 하반기 신규 은행권 변동형 주담대(비거치·원리금균등)에 한해 `/tools/stress-dsr/`에서 두 비율을 브라우저 내에서 비교합니다. Pages 배포와 운영 확인은 별도로 기록합니다.
 - **관리·뉴스:** 타임라인에서 명시적 실패를 미확인과 분리해 필터링합니다. Ubuntu 22.04 호스트의 WebKit 시스템 의존성 설치가 막혀 필수 5개 프로필은 공식 Playwright Ubuntu 이미지에서도 검사합니다. [11월 28일 12:50 KST 예약](https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729), [12월 1일 08:39 KST 예약](https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869), [19:45 KST 수동 보완](https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518)의 원본 빌드 로그는 모두 기사 112건·피드 실패 0건입니다. 23:37 KST 기준 직전 30분 예약 성공은 없었습니다.
 
 - 2027년 구직급여 상한, 출산전후휴가 급여 상한, 국민연금 하반기 기준소득월액 상·하한, 건강보험 상·하한, 산재보험 업종별 요율 및 근로소득 간이세액표의 확정 원문을 확인합니다. 그전에는 2027년 전체 실수령액을 제공하지 않습니다.

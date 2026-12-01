@@ -244,6 +244,29 @@ export function loanInterest({ principal, months, rate, method, graceMonths = 0 
   return { method, principal, months, graceMonths, rate, ...result, comparison };
 }
 
+export function stressDsr({ income, existingAnnual, principal, months, rate, region }) {
+  if (!Number.isSafeInteger(income) || income < 1 || income > 1e12) throw new Error('연 소득은 1원~1조 원 사이의 정수로 입력해 주세요.');
+  if (!Number.isSafeInteger(existingAnnual) || existingAnnual < 0 || existingAnnual > 1e12) throw new Error('기존 대출 연간 원리금은 0원~1조 원 사이의 정수로 입력해 주세요.');
+  if (!Number.isSafeInteger(principal) || principal < 1 || principal > 1e12) throw new Error('신규 대출 원금은 1원~1조 원 사이의 정수로 입력해 주세요.');
+  if (!Number.isSafeInteger(months) || months < 12 || months > 600) throw new Error('대출 기간은 12~600개월 사이의 정수로 입력해 주세요.');
+  if (!Number.isFinite(rate) || rate < 0 || rate > 20) throw new Error('적용 연 금리는 0~20% 사이의 숫자로 입력해 주세요.');
+  if (!['capital-or-regulated', 'other'].includes(region)) throw new Error('담보 주택의 지역을 선택해 주세요.');
+  const stressRate = region === 'capital-or-regulated' ? 3 : 1.5 * 0.5;
+  const annualPayment = (annualRate) => {
+    const monthlyRate = annualRate / 1200;
+    return 12 * (monthlyRate === 0
+      ? principal / months
+      : principal * (monthlyRate / -Math.expm1(-months * Math.log1p(monthlyRate))));
+  };
+  const annual = annualPayment(rate);
+  const stressedAnnual = annualPayment(rate + stressRate);
+  return {
+    stressRate, stressedRate: rate + stressRate, annual, stressedAnnual,
+    dsr: (existingAnnual + annual) / income * 100,
+    stressedDsr: (existingAnnual + stressedAnnual) / income * 100,
+  };
+}
+
 const floor10 = (value) => Math.floor((value + 1e-9) / 10) * 10;
 const isLeapYear = (year) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 

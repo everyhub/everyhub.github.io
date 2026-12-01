@@ -1128,6 +1128,28 @@ async function auditViewport(origin) {
           if (!/2028-06-23/.test(await form.locator('output').textContent())) issue('Wrong leap lunar to solar result');
           cases += 2;
         }
+        if (route === '/tools/stress-dsr/') {
+          const start = requests.length;
+          const output = form.locator('output');
+          const copy = form.locator('.convenience-copy');
+          const income = form.locator('[name="income"]');
+          const submit = form.getByRole('button', { name: 'DSR 비교', exact: true });
+          await submit.click();
+          if (!/스트레스 DSR \(비교용\): 39\.92%/.test(await output.textContent()) || await copy.isDisabled()) issue('Default stress DSR is not correct and copyable');
+          await copy.click();
+          if (await page.evaluate(() => navigator.clipboard.readText()) !== (await output.textContent()).trim()) issue('Copy did not preserve the stress DSR result');
+          await form.locator('[name="region"]').selectOption('other');
+          if (await output.textContent() || !await copy.isDisabled()) issue('Changing stress DSR region left an old copyable result');
+          await submit.click();
+          if (!/\+0\.75%p/.test(await output.textContent())) issue('Non-regulated non-capital region surcharge is wrong');
+          await income.fill('0');
+          await income.press('Enter');
+          if (await income.evaluate(input => input.validity.valid) || await output.textContent() || !await copy.isDisabled()) issue('Invalid stress DSR income left a copyable result');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          if (await income.inputValue() !== '60000000' || await output.textContent() || !await copy.isDisabled()) issue('Stress DSR reset did not restore the default inputs');
+          if (requests.length !== start) issue('Stress DSR comparison made a network request');
+          cases += 6;
+        }
         if (route === '/tools/car-tax/') {
           const displacement = form.locator('[name="displacement"]');
           const vehicle = form.locator('[name="vehicleType"]');

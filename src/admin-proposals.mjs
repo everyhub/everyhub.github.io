@@ -33,6 +33,10 @@ const timerTool = { label: "타이머·스톱워치", url: "https://everyhub.git
 const decEveningDemand = { label: "Google Trends · 한국 11월 후보 검색어 비교", url: "https://trends.google.com/trends/explore?date=2026-11-01%202026-11-30&geo=KR&q=%EA%B8%B0%EC%B4%88%EB%8C%80%EC%82%AC%EB%9F%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,%ED%95%99%EC%A0%90%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A0%84%EA%B8%B0%EC%9A%94%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0" };
 
 const retryReviewTime = "2026-12-01 23:40";
+const dsrDecisionTime = "2026-12-02 00:12";
+const dsrMobileDemand = { label: "네이버 데이터랩 · 11월 국내 일간 비교", url: "https://m.datalab.naver.com/trendResult.naver?hashKey=N_dcfb8d1cf3b568a0544262c646a8a53e" };
+const dsrOperatingTable = { label: "은행연합회 · 2026년 하반기 운영방안 (표 1·2)", url: "https://m.kfb.or.kr/news/info_news_view.php?idx=1989" };
+const dsrPolicyNotice = { label: "금융위원회 · 3단계 스트레스 DSR 변경 시행 예고 원문", url: "https://better.fsc.go.kr/fsc_new/status/adminMap/PrvntcDetail.do?muNo=144&postNo=5349&stNo=11" };
 const retryDatalab = { label: "네이버 데이터랩 · 검색어 트렌드", url: "https://datalab.naver.com/keyword/trendSearch.naver" };
 const dsrTrends = { label: "Google Trends · DSR 계산기 (한국, 최근 1개월)", url: "https://trends.google.com/trends/explore?date=today%201-m&geo=KR&q=DSR%20%EA%B3%84%EC%82%B0%EA%B8%B0" };
 const dsrSources = [
@@ -43,12 +47,13 @@ const housingPlan = { label: "대한민국 정책브리핑 · 수도권 공공�
 const researchPolicy = { label: "대한민국 정책브리핑 · 국가 연구개발 연구데이터 등록 의무화", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976671" };
 
 export const latestFeatureReview = {
-  reviewedAt: retryReviewTime,
-  outcome: "추가 없음",
-  reason: "재검증에서 네이버 데이터랩은 접근 오류, Google Trends 검색어 비교는 HTTP 429로 최근 수요를 확인하지 못했습니다. 금융위원회 DSR 원문은 조회했으나 현재 적용 범위를 전수 대조하지 못했고, 공공주택 공급 계획은 개별 공고와 구분합니다. 국가 연구개발 과제 전용 안내는 너무 좁음으로 제외합니다. 이번에 확인한 네 뉴스 실행은 각각 기사 112건·피드 실패 0건입니다." +
+  reviewedAt: dsrDecisionTime,
+  outcome: "스트레스 DSR 계산기 선정·구현",
+  reason: "12월 1일 23:40 KST 점검에서는 최근 수요와 적용 범위가 미확인이어서 추가 없음으로 기록했습니다. 이후 모바일 데이터랩과 은행연합회 하반기 운영표를 확인해 12월 2일 00:12 KST에 스트레스 DSR 1건을 선정·구현으로 변경했습니다. Pages 배포와 운영 확인은 별도입니다. 기존 공공주택 보류 및 국가 연구개발 안내의 너무 좁음 제외는 유지합니다. 앞선 Google Trends 조회는 HTTP 429였으며, 확인한 네 뉴스 실행은 각각 기사 112건·피드 실패 0건입니다." +
     " 11월 한국 비교에서도 기초대사량·학점·PDF 페이지 번호 넣기의 최근 검색 수요는 미확인입니다. 한국 급상승 검색 10건에 일치 항목은 없었고 Adobe·iLovePDF·PDF24의 페이지 번호 도구는 이용 사례일 뿐 검색 수요 근거는 아닙니다. 기초대사량은 공식 산식 대조가 남아 보류했고, 12월 산업별 시행법령은 너무 좁음으로 제외를 유지했습니다. 기존 전기요금 계산기는 누진 구간 상한과 다음 단계 시작점을 구분해 안내하고, 한전 기본공급약관 별표 1에 맞춰 하계·동계 고압 1,000kWh 초과분 단가를 601.3원/kWh로 정정했습니다. 한전ON 직접 조회는 시간 초과였고, 사이버지점 표의 593.3원/kWh 대신 약관을 적용했습니다." +
     " 11월 28일 점검도 추가 없음입니다. 19:13 점검의 ‘이자’는 기존 도구와 중복이었고, 타이머·스톱워치는 최신 검색 추이를 확인하지 못했으며, 공무직·기간제 임금 실태조사 안내는 너무 좁아 제외했습니다. 당시 미완료였던 자동차세 복사 차단을 다시 점검해 5개 브라우저 감사 통과와 운영 동작을 확인했습니다. 별도로 확인한 11월 28일 06:55 KST 예약 원본 로그도 기사 112건·피드 실패 0건입니다.",
   sources: [
+    dsrMobileDemand, dsrPolicyNotice, dsrOperatingTable,
     retryDatalab, dsrTrends, ...dsrSources, housingPlan, researchPolicy,
     { label: "뉴스 · 11월 28일 예약 빌드 로그(기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729" },
     decEveningDemand,
@@ -121,14 +126,14 @@ export const adminProposals = [
   {
     id: "stress-dsr-calculator",
     title: "스트레스 DSR 계산기",
-    what: "연소득과 연간 원리금으로 총부채원리금상환비율을 확인하는 계산기를 재검토했습니다.",
-    why: { text: "기존 대출 이자 계산기는 상환액을 비교하지만 DSR을 계산하지 않습니다. 최근 1개월 한국 ‘DSR 계산기’ 검색어 비교는 HTTP 429, 네이버 데이터랩은 접근 오류로 수요 집계를 확보하지 못했습니다.", sources: [dsrTrends, retryDatalab] },
-    officialSources: dsrSources,
-    scope: "생활 계산 도구 후보이며 신규 페이지는 만들지 않았습니다.",
-    risks: "지역·기간·예외를 대조하기 전에는 대출 예상 한도를 안내하지 않습니다.",
+    what: "연 소득과 연간 원리금으로 신규 주택담보대출의 DSR과 스트레스 DSR을 비교합니다.",
+    why: { text: "기존 대출 이자 계산기는 소득 대비 상환 부담을 보여 주지 않습니다. 2026년 11월 1~30일 한국 일간 비교(전체 기기·성별·연령)에서 ‘DSR 계산기’는 매일 양의 상대 지수(9.87~32.56, 평균 17.72)였습니다. ‘대출 이자 계산기’ 평균은 77.35, ‘자동차세 계산기’는 5.26입니다. 절대 검색량이나 스트레스 DSR만의 수요는 아닙니다.", sources: [dsrMobileDemand] },
+    officialSources: [dsrPolicyNotice, dsrOperatingTable, ...dsrSources],
+    scope: "/tools/stress-dsr/는 2026년 하반기 신규 은행권 변동형 주담대(비거치·원리금균등)만 비교합니다. 수도권 또는 규제지역은 3.00%p, 그 외 지역은 0.75%p를 가산합니다.",
+    risks: "DSR 예외·경과 규정·혼합형·주기형·비은행권은 제외하며 실제 대출 한도나 심사 결과는 안내하지 않습니다. 입력값은 브라우저에서만 처리합니다.",
     createdAt: retryReviewTime,
-    status: "보류",
-    decision: "원문 접근은 복구됐으나 최근 수요와 현재 적용 범위를 모두 확인하지 못했습니다.",
+    status: "선정·구현",
+    decision: "12월 1일 23:40 KST에는 수요와 적용 범위가 미확인이라 보류했습니다. 이후 모바일 데이터랩과 하반기 운영표로 근거를 확인해 12월 2일 00:12 KST에 선정·구현으로 변경했습니다. 배포와 운영 확인은 별도입니다.",
   },
   {
     id: "public-housing-2027-recruitment",

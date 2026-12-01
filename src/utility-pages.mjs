@@ -97,7 +97,7 @@ export function utilityPages(config) {
     ${sources ? `<section class="panel"><h2>공식 자료</h2>${sourcesHTML(sources)}</section>` : ''}
     ${faqHTML(faq)}`;
     return { path, html: layout({
-      config, root, path, description, title: `${name} | ${brand}`, application: name, faq, localOnly: true, networkless: timeTool,
+      config, root, path, description, title: `${name} | ${brand}`, application: name, faq, localOnly: true, networkless: timeTool || id === 'stress-dsr',
       script: embedded ? undefined : id === 'photo-location' ? 'photo-location-browser.mjs'
         : tableConverter ? 'csv-json-browser.mjs' : 'utility-browser.mjs', main,
     }) };

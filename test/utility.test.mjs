@@ -7,6 +7,7 @@ import { utilityPages } from '../src/utility-pages.mjs';
 import { utilityGroups, utilitySections } from '../src/utility-config.mjs';
 import { bmi, carTax, cleanText, colorCode, compareLines, convertUnit, depositInterest, drawNames, electricityBill, encodeText, formatClock, formatJSON, ladderDraw, loanInterest, percentage, randomPassword, secureIndex, splitBill, timerDuration, workdays, worldTime } from '../src/utility-extra.mjs';
 import { cropWindow, drawQR, makePDF, pdfPageSelection } from '../src/utility-files.mjs';
+import { stressDsr } from '../src/utility-extra.mjs';
 import { PDFDocument } from '../src/utility-vendor/pdf-lib-1.17.1.mjs';
 
 test('글자 단위, 공백 제외 및 UTF-8 바이트를 구분한다', () => {
@@ -49,11 +50,11 @@ test('면적 환산과 이미지 크기 조절', () => {
 
 test('공개 도구는 광고 없이 렌더링하고 편집기와 Worker를 같은 출처로 제한한다', async () => {
   const pages = utilityPages({ baseURL: 'https://example.com/subpath/', adsenseClient: 'ca-pub-1' });
-  assert.equal(pages.length, 38);
+  assert.equal(pages.length, 39);
   const hubs = new Set(['tools/', ...utilityGroups.map(({ path }) => path)]);
   for (const { path, html } of pages) {
     assert.ok(html.includes(`rel="canonical" href="https://example.com/subpath/${path}"`));
-    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/car-tax/', 'tools/electricity-bill/', 'tools/timer-stopwatch/'].includes(path);
+    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/stress-dsr/', 'tools/car-tax/', 'tools/electricity-bill/', 'tools/timer-stopwatch/'].includes(path);
     assert.ok(html.includes(noConnection ? "connect-src 'none'" : "connect-src 'self'"), path);
     assert.doesNotMatch(html, /googlesyndication|Google AdSense/);
     if (!hubs.has(path)) {
@@ -68,6 +69,24 @@ test('공개 도구는 광고 없이 렌더링하고 편집기와 Worker를 같�
   assert.match(app, /new Worker\(new URL\('worker\.js', assetBase\)\)/);
   assert.doesNotMatch(app, /serviceWorker|localStorage|sessionStorage|indexedDB|fetch\(/);
   assert.match(worker, /new URL\(MODELS\[name\].url, assetBase\)/);
+});
+
+test('2026년 하반기 변동형 주담대의 지역별 스트레스 금리와 DSR을 계산한다', () => {
+  const loan = { income: 60_000_000, existingAnnual: 6_000_000, principal: 300_000_000, months: 360, rate: 4 };
+  const metro = stressDsr({ ...loan, region: 'capital-or-regulated' });
+  const other = stressDsr({ ...loan, region: 'other' });
+  assert.equal(metro.stressRate, 3);
+  assert.equal(metro.stressedRate, 7);
+  assert.equal(metro.dsr.toFixed(2), '38.64');
+  assert.equal(metro.stressedDsr.toFixed(2), '49.92');
+  assert.equal(other.stressRate, 0.75);
+  assert.equal(other.stressedDsr.toFixed(2), '41.30');
+  const edge = { income: 1, existingAnnual: 0, principal: 1, months: 12, rate: 0, region: 'other' };
+  assert.equal(stressDsr(edge).dsr, 100);
+  assert.equal(stressDsr({ ...edge, rate: Number.MIN_VALUE }).dsr, 100);
+  for (const input of [{ income: 0 }, { existingAnnual: -1 }, { principal: 1.5 }, { months: 11 }, { rate: 21 }, { region: '' }]) {
+    assert.throws(() => stressDsr({ ...edge, ...input }));
+  }
 });
 
 test('타이머 설정은 1초에서 99시간 59분 59초까지 허용한다', () => {

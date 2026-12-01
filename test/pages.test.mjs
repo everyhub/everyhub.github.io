@@ -264,8 +264,12 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 추가 없음/);
+  assert.match(html, /최근 점검: 스트레스 DSR 계산기 선정·구현/);
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
+  assert.match(latest, /23:40 KST 점검에서는[^]*?00:12 KST에/);
+  const dsr = html.match(/id="proposal-stress-dsr-calculator"[^]*?<\/article>/)?.[0];
+  assert.equal((html.match(/id="proposal-stress-dsr(?:-calculator)?"/g) ?? []).length, 1);
+  assert.match(dsr, /선정·구현 · <time[^]*?N_dcfb8d1cf3b568a0544262c646a8a53e[^]*?0\.75%p[^]*?보류했습니다/);
   assert.match(latest, /hashKey=N_ea0b6315eebcd79dda52ac697acbfc25/);
   assert.match(latest, /HTTP 429/);
   assert.match(latest, /href="https:\/\/www\.fsc\.go\.kr\/no010101\/84617"/);
@@ -404,7 +408,7 @@ test('11월 28일 저녁 후속 검증은 운영 자동차세와 해당 예약 �
   assert.equal(row.status, '완료');
   assert.ok(row.items.every(hasCompletionEvidence));
   assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?복사 차단[^]*?기사 112건·피드 실패 0건/);
-  assert.match(adminProposalsPage(config), /최근 점검: 추가 없음[^]*?공무직·기간제 임금 실태조사[^]*?href="[^"]+\/46104737729"/);
+  assert.match(adminProposalsPage(config), /11월 28일 점검도 추가 없음[^]*?공무직·기간제 임금 실태조사[^]*?href="[^"]+\/46104737729"/);
 });
 
 test('11월 29일 자동 점검은 전체 감사 미완료와 기능 미배포를 기록한다', () => {

@@ -124,6 +124,22 @@ const calculate = {
     if (res.rate > 20) lines.push('참고: 이자제한법상 법정 최고이자율(연 20%)을 초과한 금리입니다.');
     return lines.join('\n');
   },
+  'stress-dsr'() {
+    const res = extra.stressDsr({
+      income: fields.income.valueAsNumber,
+      existingAnnual: fields.existingAnnual.valueAsNumber,
+      principal: fields.principal.valueAsNumber,
+      months: fields.months.valueAsNumber,
+      rate: fields.rate.valueAsNumber,
+      region: fields.region.value,
+    });
+    return [
+      `DSR (비교용): ${res.dsr.toFixed(2)}%`,
+      `스트레스 DSR (비교용): ${res.stressedDsr.toFixed(2)}%`,
+      `스트레스 가산 금리: +${res.stressRate.toFixed(2)}%p (산정 금리 ${res.stressedRate.toFixed(2)}%)`,
+      `신규 대출 연간 원리금: ${number(Math.round(res.annual))}원 (스트레스 적용 ${number(Math.round(res.stressedAnnual))}원)`,
+    ].join('\n');
+  },
   'car-tax'() {
     const vehicleType = fields.vehicleType.value;
     const res = extra.carTax({
@@ -668,9 +684,9 @@ if (tool === 'timer-stopwatch') {
   fields.vehicleType.addEventListener('change', syncVehicle);
   syncVehicle();
   result.value = calculate[tool]();
-} else if (tool === 'electricity-bill') {
+} else if (tool === 'stress-dsr' || tool === 'electricity-bill') {
   const clearResult = () => { result.value = ''; };
   form.addEventListener('input', clearResult);
   form.addEventListener('invalid', clearResult, true);
-  result.value = calculate[tool]();
+  if (tool === 'electricity-bill') result.value = calculate[tool]();
 } else if (tool === 'area-converter') result.value = calculate[tool]();
