@@ -30,16 +30,16 @@ const decLawsBriefing = { label: "대한민국 정책브리핑 · 12월 주요 �
 const electricityTool = { label: "전기요금 계산기", url: "https://everyhub.github.io/tools/electricity-bill/" };
 const modooCardPolicy = { label: "대한민국 정책브리핑 · 모두의카드 12월부터 13세~18세 청소년도 이용 가능", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976499" };
 const timerTool = { label: "타이머·스톱워치", url: "https://everyhub.github.io/tools/timer-stopwatch/" };
+const decEveningDemand = { label: "Google Trends · 한국 11월 후보 검색어 비교", url: "https://trends.google.com/trends/explore?date=2026-11-01%202026-11-30&geo=KR&q=%EA%B8%B0%EC%B4%88%EB%8C%80%EC%82%AC%EB%9F%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,%ED%95%99%EC%A0%90%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A0%84%EA%B8%B0%EC%9A%94%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0" };
 
 export const latestFeatureReview = {
-  reviewedAt: "2026-12-01 14:13",
-  outcome: "전기요금 계산기 추가",
-  reason: "네이버 데이터랩 2026-10-30~11-30 일간 비교(32일, 전체 기기·성별·연령)에서 ‘전기요금 계산기, 전기세 계산기’ 묶음이 최소 25.1·평균 41.5·최대 66.0(32일 전 기간 양수)으로 비교 5개 주제(전기요금 41.5, 기초대사량 32.4, 학점 31.3, 자동차세 24.1, 증여세 14.7) 중 평균 1위를 기록했습니다. 상대 지수이며 절대 검색량은 아닙니다. 한국전력공사 주택용 전력(저압·고압) 요금표, 2026년 4분기 연료비조정단가(+5.0원/kWh), 부가가치세법 제30조(10%), 전기사업법 시행령 제36조(전력산업기반기금 2.7%), 국고금 관리법 제47조(10원 미만 절사) 원문을 대조해 전기요금 계산기 1건을 추가했습니다. 기초대사량 계산기는 회당 최대 1건 원칙에 따라 보류했고, 12월 시행법령 중 국방반도체법·바이오의약품 CDMO법 등은 특정 산업 대상이라 너무 좁음으로 제외했습니다.",
+  reviewedAt: "2026-12-01 19:13",
+  outcome: "추가 없음",
+  reason: "한국 11월 검색어 비교에서 기초대사량 계산기·학점 계산기·PDF 페이지 번호 넣기를 기존 전기요금 계산기·글자 수 세기와 비교하려 했으나 Google Trends 조회 제한(HTTP 429)으로 집계를 확보하지 못했습니다. 한국 급상승 검색과 웹 도구 사례는 이 후보들의 반복 수요를 입증하지 않으며, 이전 네이버 데이터랩 원본도 재확인하지 못했습니다. 기초대사량은 개인 입력용 공식 산식 대조가 남아 보류, PDF 페이지 번호 넣기는 기존 보류 유지, 12월 국방반도체 등 산업별 법령은 너무 좁음으로 기존 제외 결정을 유지합니다. 대신 기존 전기요금 계산기의 누진 구간 상한과 다음 단계가 시작되는 사용량을 구분해 안내합니다.",
   sources: [
+    decEveningDemand,
+    { label: "Google Trends · 한국 급상승 검색", url: "https://trends.google.com/trending/rss?geo=KR" },
     decAfternoonDemand,
-    { label: "한국전력공사 · 주택용 전력 전기요금표", url: "https://online.kepco.co.kr/PRM004D00" },
-    { label: "한국전력공사 · 2026년 4분기 연료비조정단가 산정내역", url: "https://www.kepco.co.kr/home/media/newsroom/notice/boardView.do?boardMngNo=14&boardNo=2759" },
-    { label: "국가법령정보센터 · 전기사업법 시행령 제36조", url: "https://www.law.go.kr/법령/전기사업법시행령/제36조" },
     decLawsBriefing,
     electricityTool
   ],

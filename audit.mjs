@@ -1162,6 +1162,13 @@ async function auditViewport(origin) {
           await usage.fill('250');
           await usage.press('Enter');
           if (!/44,880원/.test(await output.textContent()) || await copy.isDisabled()) issue('Valid electricity bill input did not produce expected copyable result');
+          if (!(await output.textContent()).includes('현재 구간에서 150kWh 더 사용할 수 있습니다. 401kWh부터 3단계입니다.')) issue('Electricity bill did not distinguish remaining usage from the next tier');
+          await usage.fill('400');
+          await usage.press('Enter');
+          if (!(await output.textContent()).includes('현재 구간의 상한에 도달했습니다. 401kWh부터 3단계입니다.')) issue('Electricity bill did not explain usage at the current tier limit');
+          await usage.fill('401');
+          await usage.press('Enter');
+          if (!(await output.textContent()).includes('401kWh (누진 3단계)') || (await output.textContent()).includes('401kWh부터')) issue('Electricity bill did not advance to the next tier above the limit');
           await usage.fill('0');
           await usage.press('Enter');
           if (await usage.evaluate(input => input.validity.valid) ||
@@ -1178,7 +1185,7 @@ async function auditViewport(origin) {
           await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
           await page.waitForFunction(() => document.querySelector('[data-utility="electricity-bill"] output').value.includes('300kWh'));
           if (await usage.inputValue() !== '300' || await copy.isDisabled()) issue('Electricity bill reset did not restore the default example');
-          cases += 5;
+          cases += 8;
         }
         if (route === '/tools/json-formatter/') {
           const text = form.locator('[name="text"]');

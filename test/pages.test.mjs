@@ -264,9 +264,11 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 전기요금 계산기 추가/);
+  assert.match(html, /최근 점검: 추가 없음/);
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
   assert.match(latest, /hashKey=N_ea0b6315eebcd79dda52ac697acbfc25/);
+  assert.match(latest, /HTTP 429/);
+  assert.match(latest, /너무 좁음/);
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/electricity-bill\/">전기요금 계산기/);
   const elec = html.match(/id="proposal-electricity-bill"[^]*?<\/article>/)?.[0];
   assert.match(elec, /완료 · <time/);

@@ -183,7 +183,9 @@ const calculate = {
       `부가가치세(10%): ${number(res.vat)}원 · 전력산업기반기금(2.7%): ${number(res.fund)}원`,
     ];
     if (res.nextTierAt !== null) {
-      lines.push(`다음 누진 구간까지: ${number(res.nextTierRemaining)}kWh 남음 (${number(res.nextTierAt)}kWh 초과 시 ${res.tier + 1}단계 적용)`);
+      const headroom = res.nextTierRemaining === 0 ? '현재 구간의 상한에 도달했습니다.' :
+        `현재 구간에서 ${number(res.nextTierRemaining)}kWh 더 사용할 수 있습니다.`;
+      lines.push(`${headroom} ${number(res.nextTierAt + 1)}kWh부터 ${res.tier + 1}단계입니다.`);
     } else if (res.superUserUsage > 0) {
       lines.push(`슈퍼유저 요금 적용: 1,000kWh 초과분 ${number(res.superUserUsage)}kWh`);
     } else {
