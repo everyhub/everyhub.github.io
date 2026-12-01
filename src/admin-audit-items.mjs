@@ -480,8 +480,8 @@ export const auditItems = {
   ],
   'daily-feature-review-2026-12-01-afternoon': [
     verified('검색 수요·공식 근거 검증 및 1건 선정', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25', '네이버 데이터랩 2026-10-30~11-30 일간 비교(32일)에서 전기요금 계산기 묶음이 평균 41.5(최소 25.1·최대 66.0, 32/32일 양수)로 5개 주제 중 1위였습니다. 한국전력공사 2026년 4분기 요금표·연료비조정단가(+5.0원/kWh)와 부가가치세법 제30조(10%)·전기사업법 시행령 제36조(2.7%)·국고금 관리법 제47조 원문을 확인했습니다.'),
-    open('전기요금 계산기 배포·브라우저 감사·운영 동작 확인', 'Pages 배포 후 5개 프로필 감사 성공과 운영 /tools/electricity-bill/ 동작을 확인합니다.', '미확인', [site + '/tools/electricity-bill/', repo + '/actions/workflows/pages.yml']),
-    open('최종 Pages 이후 뉴스 예약 확인', 'Pages 배포 완료 후 최근 뉴스 예약 실행과 보완 갱신 여부를 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('전기요금 계산기 구현·5개 프로필 감사·Pages 배포 및 운영 동작 확인', repo + '/actions/runs/46585388861', 'npm test 125건과 CI=true npm run audit 5개 프로필(Chromium·Firefox·WebKit·iPhone 15·Pixel 7) 문제 0건 통과 후 Pages 실행 #46585388861의 빌드·5개 프로필 감사·배포가 성공했습니다. 운영 /tools/electricity-bill/ HTTP 200, 250kWh 저압 44,880원·고압 비교 38,830원 계산, 390px 가로 넘침 0, 외부 요청 0건, 홈·sitemap.xml 반영을 확인했습니다.'),
+    open('최종 Pages 이후 뉴스 예약 확인', '최근 성공한 뉴스 예약은 2026-12-01 08:39 KST 시작(#46538530869)으로 직전 30분 밖이어서 14:58 KST에 수동 보완 실행(#46586940562)했습니다. 빌드·Pages 배포가 성공했고 운영 /news/ HTTP 200과 /news-data.json 14개 피드·112건을 확인했습니다. 수동 보완은 예약 성공으로 세지 않으며 30분 예약 주기의 지속 여부와 원본 빌드 로그의 피드 실패 수는 미확인입니다.', '미확인', [repo + '/actions/runs/46538530869', repo + '/actions/runs/46586940562', site + '/news/']),
   ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),

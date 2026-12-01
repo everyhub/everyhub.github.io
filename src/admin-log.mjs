@@ -111,10 +111,10 @@ const requests = [
   },
   {
     time: "2026-12-01 14:13", id: "daily-feature-review-2026-12-01-afternoon",
-    request: "자동 기능 점검(14:13 예약)", status: "미확인",
-    reflection: "네이버 데이터랩 32일 비교(전기요금 평균 41.5로 5개 주제 중 1위)와 한국전력공사 2026년 4분기 요금표·현행 법령 원문을 근거로 전기요금 계산기(/tools/electricity-bill/) 1건을 추가했습니다. 기초대사량 계산기는 회당 1건 원칙에 따라 보류했고, 12월 산업별 시행법령은 너무 좁음으로 제외했습니다.",
-    reason: "배포 전 로컬 테스트와 5개 브라우저 프로필 감사를 마친 뒤 Pages 배포 및 운영 반영·뉴스 예약을 확인합니다.",
-    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25", "https://online.kepco.co.kr/PRM004D00", "https://www.kepco.co.kr/home/media/newsroom/notice/boardView.do?boardMngNo=14&boardNo=2759", "https://www.law.go.kr/법령/전기사업법시행령/제36조", "https://everyhub.github.io/tools/electricity-bill/"],
+    request: "자동 기능 점검(14:13 예약)", status: "부분",
+    reflection: "네이버 데이터랩 32일 비교(전기요금 평균 41.5로 5개 주제 중 1위)와 한국전력공사 2026년 4분기 요금표·현행 법령 원문을 근거로 전기요금 계산기(/tools/electricity-bill/) 1건을 추가하고 Pages 실행 #46585388861의 5개 프로필 감사·배포와 운영 동작(HTTP 200·외부 요청 0건)을 확인했습니다. 기초대사량 계산기는 회당 1건 원칙으로 보류했고, 12월 산업별 시행법령은 너무 좁음으로 제외했습니다. 뉴스 최근 예약(#46538530869)이 30분 밖이어서 14:58 KST 수동 보완(#46586940562) 빌드·배포 성공을 확인했습니다.",
+    reason: "기능 배포와 운영 동작, 뉴스 수동 보완은 완료했으나 30분 뉴스 예약 주기의 지속 여부와 원본 로그의 피드 실패 수는 미확인입니다.",
+    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25", "https://online.kepco.co.kr/PRM004D00", "https://www.kepco.co.kr/home/media/newsroom/notice/boardView.do?boardMngNo=14&boardNo=2759", "https://www.law.go.kr/법령/전기사업법시행령/제36조", "https://everyhub.github.io/tools/electricity-bill/", "https://github.com/everyhub/everyhub.github.io/actions/runs/46585388861", "https://github.com/everyhub/everyhub.github.io/actions/runs/46586940562"],
   },
 ];
 
