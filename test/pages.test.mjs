@@ -399,6 +399,14 @@ test('11월 28일 후속 검증은 추가 없음, 브라우저 감사 및 뉴스
   assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?5개 브라우저[^]*?기사 112건·피드 실패 0건/);
 });
 
+test('11월 28일 저녁 후속 검증은 운영 자동차세와 해당 예약 실행의 근거를 표시한다', () => {
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-11-28-evening');
+  assert.equal(row.status, '완료');
+  assert.ok(row.items.every(hasCompletionEvidence));
+  assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?복사 차단[^]*?기사 112건·피드 실패 0건/);
+  assert.match(adminProposalsPage(config), /최근 점검: 추가 없음[^]*?공무직·기간제 임금 실태조사[^]*?href="[^"]+\/46104737729"/);
+});
+
 test('11월 29일 자동 점검은 전체 감사 미완료와 기능 미배포를 기록한다', () => {
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-11-29-morning');
   assert.equal(row.status, '미확인');
