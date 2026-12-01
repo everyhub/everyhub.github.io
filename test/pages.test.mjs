@@ -270,6 +270,8 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   assert.match(latest, /HTTP 429/);
   assert.match(latest, /너무 좁음/);
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/electricity-bill\/">전기요금 계산기/);
+  assert.match(latest, /actions\/runs\/46538530869">뉴스 · 최근 성공 예약/);
+  assert.match(latest, /actions\/runs\/46629771518">뉴스 · 수동 보완 성공/);
   const elec = html.match(/id="proposal-electricity-bill"[^]*?<\/article>/)?.[0];
   assert.match(elec, /완료 · <time/);
   assert.match(elec, /href="https:\/\/everyhub\.github\.io\/tools\/electricity-bill\/"/);

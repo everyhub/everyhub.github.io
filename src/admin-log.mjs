@@ -118,10 +118,9 @@ const requests = [
   },
   {
     time: "2026-12-01 19:13", id: "daily-feature-review-2026-12-01-evening",
-    request: "자동 기능 점검(19:13 예약)", status: "미확인",
-    reflection: "추가 없음. 11월 한국 비교 집계를 확인하지 못해 기초대사량·학점·PDF 페이지 번호 후보를 추가하지 않았습니다. 12월 산업별 시행법령은 너무 좁음으로 기존 제외를 유지했습니다. 기존 전기요금 계산기의 현재 누진 구간 상한과 다음 단계 시작점 안내를 구분했습니다.",
-    reason: "이 기록 작성 시점에는 Pages 배포·운영 확인 및 최종 Pages 후 뉴스 예약 확인을 마치지 않았습니다.",
-    links: ["https://trends.google.com/trends/explore?date=2026-11-01%202026-11-30&geo=KR&q=%EA%B8%B0%EC%B4%88%EB%8C%80%EC%82%AC%EB%9F%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,%ED%95%99%EC%A0%90%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A0%84%EA%B8%B0%EC%9A%94%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0", "https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658", "https://everyhub.github.io/tools/electricity-bill/"],
+    request: "자동 기능 점검(19:13 예약)", status: "완료",
+    reflection: "추가 없음. 11월 한국 비교 집계를 확인하지 못해 기초대사량·학점·PDF 페이지 번호 후보를 추가하지 않았습니다. 12월 산업별 시행법령은 너무 좁음으로 기존 제외를 유지했습니다. 기존 전기요금 계산기의 누진 구간 상한과 다음 단계 시작점을 구분하는 안내를 5개 브라우저 프로필 감사와 Pages 배포 후 운영에서 확인했습니다. 최근 뉴스 예약 성공은 08:39 KST 시작으로 직전 30분 밖이었고 19:45 KST 수동 보완 빌드·Chromium 감사·배포가 성공했습니다. 빌드 주석은 기사 112건·피드 실패 0건입니다. 수동 보완은 예약 성공으로 세지 않습니다.",
+    links: ["https://trends.google.com/trends/explore?date=2026-11-01%202026-11-30&geo=KR&q=%EA%B8%B0%EC%B4%88%EB%8C%80%EC%82%AC%EB%9F%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,%ED%95%99%EC%A0%90%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A0%84%EA%B8%B0%EC%9A%94%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0", "https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658", "https://everyhub.github.io/tools/electricity-bill/", "https://github.com/everyhub/everyhub.github.io/actions/runs/46628165091", "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869", "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518", "https://everyhub.github.io/news/"],
   },
 ];
 

@@ -41,7 +41,10 @@ export const latestFeatureReview = {
     { label: "Google Trends · 한국 급상승 검색", url: "https://trends.google.com/trending/rss?geo=KR" },
     decAfternoonDemand,
     decLawsBriefing,
-    electricityTool
+    electricityTool,
+    { label: "전기요금 안내 · 5개 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46628165091" },
+    { label: "뉴스 · 최근 성공 예약(08:39 KST, 직전 30분 밖)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869" },
+    { label: "뉴스 · 수동 보완 성공(19:45 KST, 기사 112건·피드 실패 0건)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518" },
   ],
 };
 

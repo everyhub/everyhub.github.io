@@ -485,8 +485,8 @@ export const auditItems = {
   ],
   'daily-feature-review-2026-12-01-evening': [
     verified('최근 검색 수요·공식 정책 검토 및 추가 여부 기록', 'https://trends.google.com/trends/explore?date=2026-11-01%202026-11-30&geo=KR&q=%EA%B8%B0%EC%B4%88%EB%8C%80%EC%82%AC%EB%9F%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,%ED%95%99%EC%A0%90%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A0%84%EA%B8%B0%EC%9A%94%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0', '한국 11월 비교 집계를 확보하지 못해 추가 없음으로 기록했습니다. 법제처의 12월 산업별 시행법령은 너무 좁음으로 기존 제외를 유지했습니다.'),
-    open('전기요금 누진 경계 안내와 입력 검증·모바일·외부 요청 검사, Pages 및 운영 확인', '현재 단계의 상한과 다음 단계 시작값을 구분해 안내합니다. 기록 작성 시점의 배포와 운영 동작은 미확인입니다.', '미확인', [site + '/tools/electricity-bill/', repo + '/actions/workflows/pages.yml']),
-    open('최종 Pages 이후 뉴스 예약·보완 확인', '기록 작성 시점에는 최종 Pages 이후의 예약 성공 여부를 확인하지 못했습니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('전기요금 누진 경계 안내와 입력 검증·모바일·외부 요청 검사, Pages 및 운영 확인', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46628165091', '커밋 696aae8의 단위 테스트 125건과 필수 5개 브라우저 프로필 감사에서 문제 0건을 확인했고, Actions의 동일 감사와 Pages 배포도 성공했습니다. 운영 390·1440px에서 250·400·401kWh 안내, 0kWh에서 이전 결과 복사 차단, 초기화, 가로 넘침·외부 요청·콘솔 오류 0건을 확인했습니다.'),
+    verified('Pages 배포 이후 뉴스 예약·보완 확인', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518', '가장 최근 성공 예약(#46538530869)은 08:39 KST 시작으로 직전 30분 밖이었습니다. 진행 중인 실행이 없어 19:45 KST 수동 보완을 요청했고, 빌드·뉴스용 Chromium 감사·배포가 성공했습니다. 빌드 단계 주석에서 기사 112건·피드 실패 0건·변경 있음, 운영 뉴스에서 HTTP 200·14개 피드·112건을 확인했습니다. 수동 보완은 예약 성공에 포함하지 않습니다.'),
   ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
