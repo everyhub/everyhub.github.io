@@ -167,6 +167,31 @@ const calculate = {
     }
     return lines.join('\n');
   },
+  'electricity-bill'() {
+    const res = extra.electricityBill({
+      voltage: fields.voltage.value,
+      season: fields.season.value,
+      usage: fields.usage.valueAsNumber,
+    });
+    const voltageLabel = res.voltage === 'low' ? '주택용(저압)' : '주택용(고압)';
+    const otherLabel = res.otherVoltage === 'low' ? '주택용(저압)' : '주택용(고압)';
+    const seasonNames = { other: '기타 계절', summer: '하계 (7~8월)', winter: '동계 (12~2월)' };
+    const lines = [
+      `${voltageLabel} · ${seasonNames[res.season]} · ${number(res.usage)}kWh (누진 ${res.tier}단계)`,
+      `예상 청구금액: ${number(res.total)}원 (10원 미만 절사 · TV수신료 별도)`,
+      `전기요금계: ${number(res.subtotal)}원 (기본요금 ${number(res.baseFee)}원 + 전력량요금 ${number(res.energyCharge)}원 + 기후환경요금 ${number(res.climateFee)}원 + 연료비조정요금 ${number(res.fuelFee)}원)`,
+      `부가가치세(10%): ${number(res.vat)}원 · 전력산업기반기금(2.7%): ${number(res.fund)}원`,
+    ];
+    if (res.nextTierAt !== null) {
+      lines.push(`다음 누진 구간까지: ${number(res.nextTierRemaining)}kWh 남음 (${number(res.nextTierAt)}kWh 초과 시 ${res.tier + 1}단계 적용)`);
+    } else if (res.superUserUsage > 0) {
+      lines.push(`슈퍼유저 요금 적용: 1,000kWh 초과분 ${number(res.superUserUsage)}kWh`);
+    } else {
+      lines.push('현재 최고 누진 구간(3단계) 적용 중입니다.');
+    }
+    lines.push(`같은 사용량 비교: ${otherLabel} 예상 청구금액 ${number(res.otherVoltageTotal)}원`);
+    return lines.join('\n');
+  },
   bmi() {
     const { value, category } = extra.bmi(fields.height.valueAsNumber, fields.weight.valueAsNumber);
     return `BMI ${value.toFixed(2)} · ${category} (한국 성인 기준)`;
@@ -565,6 +590,8 @@ function resetUtility() {
     } else if (tool === 'car-tax') {
       fields.vehicleType.dispatchEvent(new Event('change'));
       result.value = calculate[tool]();
+    } else if (tool === 'electricity-bill') {
+      result.value = calculate[tool]();
     } else if (tool === 'lunar-calendar') fields.mode.dispatchEvent(new Event('change'));
     else if (tool === 'passport-photo') fields.format.dispatchEvent(new Event('change'));
     else result.value = tool === 'area-converter' ? calculate[tool]() : '';
@@ -638,5 +665,10 @@ if (tool === 'timer-stopwatch') {
   form.addEventListener('invalid', clearResult, true);
   fields.vehicleType.addEventListener('change', syncVehicle);
   syncVehicle();
+  result.value = calculate[tool]();
+} else if (tool === 'electricity-bill') {
+  const clearResult = () => { result.value = ''; };
+  form.addEventListener('input', clearResult);
+  form.addEventListener('invalid', clearResult, true);
   result.value = calculate[tool]();
 } else if (tool === 'area-converter') result.value = calculate[tool]();

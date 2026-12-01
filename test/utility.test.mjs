@@ -5,7 +5,7 @@ import { ageAt, characterLimit, convertArea, countText, difference, fitImage } f
 import { lunarToSolar, solarToLunar } from '../src/lunar-calendar.mjs';
 import { utilityPages } from '../src/utility-pages.mjs';
 import { utilityGroups, utilitySections } from '../src/utility-config.mjs';
-import { bmi, carTax, cleanText, colorCode, compareLines, convertUnit, depositInterest, drawNames, encodeText, formatClock, formatJSON, ladderDraw, loanInterest, percentage, randomPassword, secureIndex, splitBill, timerDuration, workdays, worldTime } from '../src/utility-extra.mjs';
+import { bmi, carTax, cleanText, colorCode, compareLines, convertUnit, depositInterest, drawNames, electricityBill, encodeText, formatClock, formatJSON, ladderDraw, loanInterest, percentage, randomPassword, secureIndex, splitBill, timerDuration, workdays, worldTime } from '../src/utility-extra.mjs';
 import { cropWindow, drawQR, makePDF, pdfPageSelection } from '../src/utility-files.mjs';
 import { PDFDocument } from '../src/utility-vendor/pdf-lib-1.17.1.mjs';
 
@@ -49,11 +49,11 @@ test('면적 환산과 이미지 크기 조절', () => {
 
 test('공개 도구는 광고 없이 렌더링하고 편집기와 Worker를 같은 출처로 제한한다', async () => {
   const pages = utilityPages({ baseURL: 'https://example.com/subpath/', adsenseClient: 'ca-pub-1' });
-  assert.equal(pages.length, 37);
+  assert.equal(pages.length, 38);
   const hubs = new Set(['tools/', ...utilityGroups.map(({ path }) => path)]);
   for (const { path, html } of pages) {
     assert.ok(html.includes(`rel="canonical" href="https://example.com/subpath/${path}"`));
-    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/car-tax/', 'tools/timer-stopwatch/'].includes(path);
+    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/car-tax/', 'tools/electricity-bill/', 'tools/timer-stopwatch/'].includes(path);
     assert.ok(html.includes(noConnection ? "connect-src 'none'" : "connect-src 'self'"), path);
     assert.doesNotMatch(html, /googlesyndication|Google AdSense/);
     if (!hubs.has(path)) {
@@ -319,4 +319,49 @@ test('passport crop covers the required aspect ratio and QR draws modules locall
   assert.equal(canvas.height, canvas.width);
   assert.deepEqual(rects[0], [0, 0, canvas.width, canvas.height]);
   assert.ok(rects.length > 100);
+});
+
+test('주택용 전기요금은 누진 구간, 계절, 슈퍼유저, 부가가치세·기금과 끝수 절사를 계산한다', () => {
+  const low250 = electricityBill({ voltage: 'low', season: 'other', usage: 250 });
+  assert.equal(low250.tier, 2);
+  assert.equal(low250.baseFee, 1_600);
+  assert.equal(low250.energyCharge, 34_730);
+  assert.equal(low250.climateFee, 2_250);
+  assert.equal(low250.fuelFee, 1_250);
+  assert.equal(low250.subtotal, 39_830);
+  assert.equal(low250.vat, 3_983);
+  assert.equal(low250.fund, 1_070);
+  assert.equal(low250.total, 44_880);
+  assert.equal(low250.otherVoltageTotal, 38_830);
+  assert.equal(low250.nextTierRemaining, 150);
+
+  const low350 = electricityBill({ voltage: 'low', season: 'other', usage: 350 });
+  assert.equal(low350.subtotal, 62_690);
+  assert.equal(low350.total, 70_640);
+
+  const high250 = electricityBill({ voltage: 'high', season: 'other', usage: 250 });
+  assert.equal(high250.total, 38_830);
+  assert.equal(high250.otherVoltageTotal, 44_880);
+
+  const low420Other = electricityBill({ voltage: 'low', season: 'other', usage: 420 });
+  assert.equal(low420Other.tier, 3);
+  assert.equal(low420Other.total, 97_190);
+  const low420Summer = electricityBill({ voltage: 'low', season: 'summer', usage: 420 });
+  assert.equal(low420Summer.tier, 2);
+  assert.equal(low420Summer.total, 78_010);
+
+  const winterSuper = electricityBill({ voltage: 'low', season: 'winter', usage: 1_100 });
+  assert.equal(winterSuper.superUserUsage, 100);
+  const otherSuper = electricityBill({ voltage: 'low', season: 'other', usage: 1_100 });
+  assert.equal(otherSuper.superUserUsage, 0);
+  assert.ok(winterSuper.total > otherSuper.total);
+
+  for (const bad of [
+    { voltage: 'mid', season: 'other', usage: 250 },
+    { voltage: 'low', season: 'spring', usage: 250 },
+    { voltage: 'low', season: 'other', usage: 0 },
+    { voltage: 'low', season: 'other', usage: -10 },
+    { voltage: 'low', season: 'other', usage: 100_001 },
+    { voltage: 'low', season: 'other', usage: 250.5 },
+  ]) assert.throws(() => electricityBill(bad));
 });

@@ -478,6 +478,11 @@ export const auditItems = {
     verified('타이머·스톱워치 Pages 배포와 운영 동작 확인', site + '/tools/timer-stopwatch/', 'Pages 실행 #46548002745의 빌드·5개 프로필 감사·배포가 성공했습니다. 운영 홈·도구 허브·날짜·시간·새 도구·sitemap.xml이 200이고, 390px 운영 화면에서 1분 타이머 시작·일시정지·초기화, 스톱워치 랩 2건 기록을 외부 요청 0건·가로 넘침 없이 확인했습니다.'),
     open('최종 Pages 이후 뉴스 예약 확인', '최근 성공 예약은 08:39 KST 시작(#46538530869)으로 직전 30분 밖이었고 진행 중 실행이 없어 09:58 KST에 보완 실행(#46549559574)했습니다. 빌드는 성공했고 뉴스 변경이 없어 배포는 생략됐습니다. 작업 로그 저장소 호스트가 허용 목록에 없어 뉴스 건수·피드 실패 수는 확인하지 못했습니다.', '미확인', [repo + '/actions/runs/46538530869', repo + '/actions/runs/46549559574']),
   ],
+  'daily-feature-review-2026-12-01-afternoon': [
+    verified('검색 수요·공식 근거 검증 및 1건 선정', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25', '네이버 데이터랩 2026-10-30~11-30 일간 비교(32일)에서 전기요금 계산기 묶음이 평균 41.5(최소 25.1·최대 66.0, 32/32일 양수)로 5개 주제 중 1위였습니다. 한국전력공사 2026년 4분기 요금표·연료비조정단가(+5.0원/kWh)와 부가가치세법 제30조(10%)·전기사업법 시행령 제36조(2.7%)·국고금 관리법 제47조 원문을 확인했습니다.'),
+    open('전기요금 계산기 배포·브라우저 감사·운영 동작 확인', 'Pages 배포 후 5개 프로필 감사 성공과 운영 /tools/electricity-bill/ 동작을 확인합니다.', '미확인', [site + '/tools/electricity-bill/', repo + '/actions/workflows/pages.yml']),
+    open('최종 Pages 이후 뉴스 예약 확인', 'Pages 배포 완료 후 최근 뉴스 예약 실행과 보완 갱신 여부를 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
     open('새 검사와 뉴스 예약의 장기 안정성', '전체 Pages 감사와 운영 동작, 뉴스 수동 실행을 확인하더라도 이후 자동 예약의 반복 안정성은 별도 확인이 필요합니다.', '미확인', [repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),

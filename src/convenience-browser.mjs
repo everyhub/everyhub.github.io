@@ -12,6 +12,7 @@ const preferences = {
   'deposit-interest': ['product', 'compounding', 'taxType'],
   'loan-interest': ['method'],
   'car-tax': ['vehicleType', 'usage', 'regHalf', 'taxYear', 'prepayment'],
+  'electricity-bill': ['voltage', 'season'],
   'unit-converter': ['pair'],
   'area-converter': ['unit'],
   'password-generator': ['length', 'symbols'],

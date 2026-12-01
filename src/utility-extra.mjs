@@ -432,3 +432,48 @@ export function colorCode(input) {
   if (!rgb || rgb.some((n) => n > 255)) throw new Error('예: #07764F 또는 rgb(7, 118, 79)');
   return { rgb, hex: '#' + rgb.map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase() };
 }
+
+const electricityRates = {
+  low: { base: [910, 1_600, 7_300], energy: [120.0, 214.6, 307.3], superUser: 736.2 },
+  high: { base: [730, 1_260, 6_060], energy: [105.0, 174.0, 242.3], superUser: 593.3 },
+};
+
+function computeElectricity(voltage, season, usage) {
+  const rates = electricityRates[voltage];
+  const [t1, t2] = season === 'summer' ? [300, 450] : [200, 400];
+  const superSeason = season === 'summer' || season === 'winter';
+  const tier = usage <= t1 ? 1 : usage <= t2 ? 2 : 3;
+  const baseFee = rates.base[tier - 1];
+  const u1 = Math.min(usage, t1);
+  const u2 = Math.max(0, Math.min(usage, t2) - t1);
+  const u3 = superSeason ? Math.max(0, Math.min(usage, 1_000) - t2) : Math.max(0, usage - t2);
+  const uSuper = superSeason ? Math.max(0, usage - 1_000) : 0;
+  const energyCharge = Math.floor(
+    u1 * rates.energy[0] + u2 * rates.energy[1] + u3 * rates.energy[2] + uSuper * rates.superUser + 1e-9,
+  );
+  const climateFee = Math.floor(usage * 9.0 + 1e-9);
+  const fuelFee = Math.floor(usage * 5.0 + 1e-9);
+  const subtotal = baseFee + energyCharge + climateFee + fuelFee;
+  const vat = Math.round(subtotal * 0.1);
+  const fund = floor10(subtotal * 0.027);
+  const total = floor10(subtotal + vat + fund);
+  const nextTierAt = tier === 1 ? t1 : tier === 2 ? t2 : null;
+  const nextTierRemaining = nextTierAt === null ? 0 : nextTierAt - usage;
+  return {
+    voltage, season, usage, tier, t1, t2,
+    baseFee, energyCharge, climateFee, fuelFee, subtotal, vat, fund, total,
+    superUserUsage: uSuper, nextTierAt, nextTierRemaining,
+  };
+}
+
+export function electricityBill({ voltage, season, usage }) {
+  if (!['low', 'high'].includes(voltage)) throw new Error('계약 종별을 선택해 주세요.');
+  if (!['other', 'summer', 'winter'].includes(season)) throw new Error('사용 시기를 선택해 주세요.');
+  if (!Number.isSafeInteger(usage) || usage < 1 || usage > 100_000) {
+    throw new Error('월 전기 사용량은 1~100,000kWh 사이의 정수로 입력해 주세요.');
+  }
+  const result = computeElectricity(voltage, season, usage);
+  const otherVoltage = voltage === 'low' ? 'high' : 'low';
+  const otherVoltageTotal = computeElectricity(otherVoltage, season, usage).total;
+  return { ...result, otherVoltage, otherVoltageTotal };
+}

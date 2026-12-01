@@ -1153,6 +1153,33 @@ async function auditViewport(origin) {
               await copy.isDisabled()) issue('Car tax reset did not restore the default example');
           cases += 6;
         }
+        if (route === '/tools/electricity-bill/') {
+          const usage = form.locator('[name="usage"]');
+          const voltage = form.locator('[name="voltage"]');
+          const season = form.locator('[name="season"]');
+          const output = form.locator('output');
+          const copy = form.locator('.convenience-copy');
+          await usage.fill('250');
+          await usage.press('Enter');
+          if (!/44,880원/.test(await output.textContent()) || await copy.isDisabled()) issue('Valid electricity bill input did not produce expected copyable result');
+          await usage.fill('0');
+          await usage.press('Enter');
+          if (await usage.evaluate(input => input.validity.valid) ||
+              await output.textContent() || !await copy.isDisabled()) issue('Invalid electricity bill input left an old copyable result');
+          await usage.fill('420');
+          await season.selectOption('summer');
+          await form.locator('[type="submit"]').click();
+          if (!/78,010원/.test(await output.textContent()) || await copy.isDisabled()) issue('Summer electricity bill tier did not calculate expected result');
+          await voltage.selectOption('high');
+          await season.selectOption('other');
+          await usage.fill('250');
+          await form.locator('[type="submit"]').click();
+          if (!/38,830원/.test(await output.textContent())) issue('High-voltage electricity bill did not calculate expected result');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          await page.waitForFunction(() => document.querySelector('[data-utility="electricity-bill"] output').value.includes('300kWh'));
+          if (await usage.inputValue() !== '300' || await copy.isDisabled()) issue('Electricity bill reset did not restore the default example');
+          cases += 5;
+        }
         if (route === '/tools/json-formatter/') {
           const text = form.locator('[name="text"]');
           const submit = form.locator('[type="submit"]');

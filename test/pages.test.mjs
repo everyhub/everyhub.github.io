@@ -264,10 +264,16 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 타이머·스톱워치 추가/);
+  assert.match(html, /최근 점검: 전기요금 계산기 추가/);
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
-  assert.match(latest, /href="https:\/\/trends\.google\.com\/trends\/explore\?date=2026-10-31/);
-  assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/timer-stopwatch\/">타이머·스톱워치/);
+  assert.match(latest, /hashKey=N_ea0b6315eebcd79dda52ac697acbfc25/);
+  assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/electricity-bill\/">전기요금 계산기/);
+  const elec = html.match(/id="proposal-electricity-bill"[^]*?<\/article>/)?.[0];
+  assert.match(elec, /완료 · <time/);
+  assert.match(elec, /href="https:\/\/everyhub\.github\.io\/tools\/electricity-bill\/"/);
+  const decLaws = html.match(/id="proposal-december-2026-industry-laws"[^]*?<\/article>/)?.[0];
+  assert.match(decLaws, /제외 · <time/);
+  assert.match(decLaws, /너무 좁음/);
   assert.match(html, /<time datetime="2026-11-29T09:15\+09:00">/);
   const timer = html.match(/id="proposal-timer-stopwatch"[^]*?<\/article>/)?.[0];
   assert.match(timer, /완료 · <time/);

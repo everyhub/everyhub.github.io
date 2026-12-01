@@ -22,23 +22,81 @@ const decemberDemand = {
   label: "Google Trends · 한국 2026-10-31~11-30 타이머·스톱워치와 글자 수 세기 비교",
   url: "https://trends.google.com/trends/explore?date=2026-10-31%202026-11-30&geo=KR&q=%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,%EB%BD%80%EB%AA%A8%EB%8F%84%EB%A1%9C%20%ED%83%80%EC%9D%B4%EB%A8%B8"
 };
+const decAfternoonDemand = {
+  label: "네이버 데이터랩 · 5개 계산기 주제 일간 비교 (2026-10-30~11-30)",
+  url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25"
+};
+const decLawsBriefing = { label: "대한민국 정책브리핑 · 12월 주요 시행법령", url: "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658" };
+const electricityTool = { label: "전기요금 계산기", url: "https://everyhub.github.io/tools/electricity-bill/" };
 const modooCardPolicy = { label: "대한민국 정책브리핑 · 모두의카드 12월부터 13세~18세 청소년도 이용 가능", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976499" };
 const timerTool = { label: "타이머·스톱워치", url: "https://everyhub.github.io/tools/timer-stopwatch/" };
 
 export const latestFeatureReview = {
-  reviewedAt: "2026-12-01 09:13",
-  outcome: "타이머·스톱워치 추가",
-  reason: "Google Trends 한국 2026-10-31~11-30 일간 비교에서 ‘타이머’ 평균 84, ‘스톱워치’ 평균 14로 기존 ‘글자 수 세기’ 평균 18과 같은 비교에서 매일 양의 관심도를 보였습니다. ‘온라인 타이머’(평균 0.3)·‘뽀모도로 타이머’(0.5)처럼 웹 도구를 직접 가리키는 검색어는 낮고 ‘타이머’에는 기기 상품 검색이 섞일 수 있어, 상대 지수이며 절대 검색량이 아님을 함께 기록합니다. 이전 네이버 데이터랩 32일 비교(평균 76.6, 5개 후보 중 1위)와 W3C 표준을 근거로 보존 브랜치의 구현을 최신 main에서 다시 검수했고, npm test 124건과 5개 브라우저 프로필 감사가 모두 통과해 1건을 추가했습니다. 모두의카드 청소년 확대는 지역별 정액 기준 등 세부 환급 기준과 최근 수요를 확인하지 못해 보류했습니다.",
+  reviewedAt: "2026-12-01 14:13",
+  outcome: "전기요금 계산기 추가",
+  reason: "네이버 데이터랩 2026-10-30~11-30 일간 비교(32일, 전체 기기·성별·연령)에서 ‘전기요금 계산기, 전기세 계산기’ 묶음이 최소 25.1·평균 41.5·최대 66.0(32일 전 기간 양수)으로 비교 5개 주제(전기요금 41.5, 기초대사량 32.4, 학점 31.3, 자동차세 24.1, 증여세 14.7) 중 평균 1위를 기록했습니다. 상대 지수이며 절대 검색량은 아닙니다. 한국전력공사 주택용 전력(저압·고압) 요금표, 2026년 4분기 연료비조정단가(+5.0원/kWh), 부가가치세법 제30조(10%), 전기사업법 시행령 제36조(전력산업기반기금 2.7%), 국고금 관리법 제47조(10원 미만 절사) 원문을 대조해 전기요금 계산기 1건을 추가했습니다. 기초대사량 계산기는 회당 최대 1건 원칙에 따라 보류했고, 12월 시행법령 중 국방반도체법·바이오의약품 CDMO법 등은 특정 산업 대상이라 너무 좁음으로 제외했습니다.",
   sources: [
-    decemberDemand,
-    latestDemand,
-    { label: "W3C · High Resolution Time", url: "https://www.w3.org/TR/hr-time-3/" },
-    modooCardPolicy,
-    timerTool
+    decAfternoonDemand,
+    { label: "한국전력공사 · 주택용 전력 전기요금표", url: "https://online.kepco.co.kr/PRM004D00" },
+    { label: "한국전력공사 · 2026년 4분기 연료비조정단가 산정내역", url: "https://www.kepco.co.kr/home/media/newsroom/notice/boardView.do?boardMngNo=14&boardNo=2759" },
+    { label: "국가법령정보센터 · 전기사업법 시행령 제36조", url: "https://www.law.go.kr/법령/전기사업법시행령/제36조" },
+    decLawsBriefing,
+    electricityTool
   ],
 };
 
 export const adminProposals = [
+  {
+    id: "electricity-bill",
+    title: "전기요금 계산기",
+    what: "주택용 전력(저압·고압)의 월 사용량(kWh)과 계절(기타·하계·동계)에 따라 누진 3단계·슈퍼유저 요금, 기후환경요금, 연료비조정요금, 부가가치세(10%), 전력산업기반기금(2.7%)과 예상 청구액을 브라우저에서 계산합니다.",
+    why: {
+      text: "일반 가구가 매달 고지서 확인과 절약 시뮬레이션에 자주 찾으며 기존 사이트에는 전기요금 계산기가 없었습니다. 네이버 데이터랩 2026-10-30~11-30 일간 비교(32일, 전체 기기·성별·연령)에서 ‘전기요금 계산기, 전기세 계산기’ 묶음이 최소 25.1·평균 41.5·최대 66.0(32일 전 기간 양수)으로 비교 5개 주제 중 평균 1위였습니다(비교 대상: 기초대사량 32.4, 학점 31.3, 자동차세 24.1, 증여세 14.7; 상대 지수이며 절대 검색량은 아님).",
+      sources: [decAfternoonDemand]
+    },
+    officialSources: [
+      { label: "한국전력공사 · 주택용 전력(저압·고압) 전기요금표", url: "https://online.kepco.co.kr/PRM004D00" },
+      { label: "한국전력공사 · 2026년 4분기 연료비조정단가 산정내역 (+5.0원/kWh)", url: "https://www.kepco.co.kr/home/media/newsroom/notice/boardView.do?boardMngNo=14&boardNo=2759" },
+      { label: "국가법령정보센터 · 부가가치세법 제30조 (세율 10%)", url: "https://www.law.go.kr/법령/부가가치세법/제30조" },
+      { label: "국가법령정보센터 · 전기사업법 시행령 제36조 (전력산업기반기금 2.7%)", url: "https://www.law.go.kr/법령/전기사업법시행령/제36조" },
+      { label: "국가법령정보센터 · 국고금 관리법 제47조 (10원 미만 절사)", url: "https://www.law.go.kr/법령/국고금관리법/제47조" }
+    ],
+    scope: "생활 계산 하위 /tools/electricity-bill/ 1페이지. 주택용 저압·고압, 기타계절·하계(7~8월)·동계(12~2월) 누진 및 1,000kWh 초과 슈퍼유저 단가, 다음 누진 구간 잔여량, 저압·고압 비교, 복사·초기화·바로가기 검색을 제공합니다.",
+    risks: "2026년 4분기 현행 요금표 기준이며 TV수신료, 복지할인, 검침일 일할 계산, 일반용·산업용·계시별 선택요금제는 제외합니다. 2027년 1분기 연료비조정단가 발표 시 갱신해야 합니다. 입력값은 전송하거나 저장하지 않습니다.",
+    createdAt: "2026-12-01 14:13",
+    status: "완료",
+    decision: "범용성, 최근 32일 네이버 데이터랩 상대 지수 1위(평균 41.5), 한국전력 요금표 및 현행 법령 원문 근거를 모두 충족해 선정·구현했습니다.",
+    result: electricityTool
+  },
+  {
+    id: "bmr-calorie",
+    title: "기초대사량·권장 칼로리 계산기",
+    what: "성별·나이·키·체중·활동량으로 기초대사량(BMR)과 하루 에너지필요추정량(TDEE)을 계산하는 후보입니다.",
+    why: {
+      text: "네이버 데이터랩 2026-10-30~11-30 일간 비교에서 ‘기초대사량 계산기, 칼로리 계산기’ 묶음이 최소 21.5·평균 32.4·최대 42.8(32일 전 기간 양수)로 2위를 기록했습니다. 상대 지수이며 절대 검색량은 아닙니다.",
+      sources: [decAfternoonDemand]
+    },
+    officialSources: [
+      { label: "보건복지부 · 2025 한국인 영양소 섭취기준", url: "https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=" }
+    ],
+    scope: "생활 계산 하위 1페이지 후보입니다.",
+    risks: "의학적 진단 도구가 아니며 2025 한국인 영양소 섭취기준 원문 산식을 대조해야 합니다.",
+    createdAt: "2026-12-01 14:13",
+    status: "보류",
+    decision: "수요는 확인했으나 회당 최대 1건 원칙에 따라 평균 지수 1위인 전기요금 계산기를 우선 선정했습니다."
+  },
+  {
+    id: "december-2026-industry-laws",
+    title: "12월 시행 산업별 법령 안내 (국방반도체·바이오 CDMO 등)",
+    what: "2026년 12월 시행되는 국방반도체법, 바이오의약품 위탁개발생산 기업 규제지원 특별법 등 주요 법령 안내 후보입니다.",
+    why: { text: "법제처 12월 주요 시행법령 브리핑에서 확인했으나 특정 산업·기업 대상 법령으로 일반 사용자의 반복 계산·조회 수요가 없습니다.", sources: [] },
+    officialSources: [decLawsBriefing],
+    scope: "특정 산업·기업 규제 및 지원 대상에 한정됩니다.",
+    risks: "일반 사용자 대상 범용성이 낮습니다.",
+    createdAt: "2026-12-01 14:13",
+    status: "제외",
+    decision: "너무 좁음: 국방반도체·바이오 의약품 제조 기업 등 특정 업종에만 해당해 신규 기능으로 만들지 않습니다."
+  },
   {
     id: "modoo-card-youth-refund",
     title: "모두의카드 대중교통비 환급 계산",
