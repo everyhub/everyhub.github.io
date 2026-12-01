@@ -474,9 +474,9 @@ export const auditItems = {
   'daily-feature-review-2026-12-01-morning': [
     verified('후보의 범용성·최근 검색 수요·공식 근거 확인', 'https://trends.google.com/trends/explore?date=2026-10-31%202026-11-30&geo=KR&q=%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%ED%83%80%EC%9D%B4%EB%A8%B8,%EC%8A%A4%ED%86%B1%EC%9B%8C%EC%B9%98,%EB%BD%80%EB%AA%A8%EB%8F%84%EB%A1%9C%20%ED%83%80%EC%9D%B4%EB%A8%B8', 'Google Trends 한국 2026-10-31~11-30 일간 비교에서 타이머 평균 84, 스톱워치 14, 기준 글자 수 세기 18을 확인했습니다. 온라인 타이머(0.3)·뽀모도로 타이머(0.5)는 낮고 상대 지수이며 절대 검색량이 아닙니다. 공식 근거는 W3C High Resolution Time·Web Audio API입니다.'),
     open('모두의카드 청소년 환급 계산 후보 검토', '보도자료의 환급 기준은 적용 예정 값이며 지역·연령별 정액 기준과 최근 수요를 확인하지 못해 보류했습니다.', '보류', ['https://www.korea.kr/news/policyNewsView.do?newsId=148976499']),
-    open('타이머·스톱워치 구현과 입력·복사·모바일·외부 전송 검사', '최신 main에서 npm test 124건과 CI=true npm run audit 5개 프로필(Chromium·Firefox·WebKit 4개 너비, iPhone 15, Pixel 7)에서 문제 0건을 확인했습니다. 390·1440px 화면을 직접 확인했습니다. 운영 반영 확인 중입니다.', '진행중', [repo + '/actions/workflows/pages.yml']),
-    open('타이머·스톱워치 Pages 배포와 운영 동작 확인', 'Pages 실행과 운영 페이지를 확인하는 중입니다.', '진행중', ['https://everyhub.github.io/tools/timer-stopwatch/']),
-    open('최종 Pages 이후 뉴스 예약 확인', '착수 시 최근 성공 예약은 08:39 KST 시작(#46538530869, 빌드·배포 성공)이었습니다. 최종 배포 뒤 다시 확인합니다.', '진행중', [repo + '/actions/runs/46538530869']),
+    verified('타이머·스톱워치 구현과 입력·복사·모바일·외부 전송 검사', repo + '/actions/runs/46548002745', '최신 main에서 npm test 124건과 CI=true npm run audit 5개 프로필(Chromium·Firefox·WebKit 4개 너비, iPhone 15, Pixel 7)에서 문제 0건을 확인했고, Pages 실행의 같은 5개 프로필 감사도 성공했습니다. 390·1440px 화면을 직접 확인했습니다.'),
+    verified('타이머·스톱워치 Pages 배포와 운영 동작 확인', site + '/tools/timer-stopwatch/', 'Pages 실행 #46548002745의 빌드·5개 프로필 감사·배포가 성공했습니다. 운영 홈·도구 허브·날짜·시간·새 도구·sitemap.xml이 200이고, 390px 운영 화면에서 1분 타이머 시작·일시정지·초기화, 스톱워치 랩 2건 기록을 외부 요청 0건·가로 넘침 없이 확인했습니다.'),
+    open('최종 Pages 이후 뉴스 예약 확인', '최근 성공 예약은 08:39 KST 시작(#46538530869)으로 직전 30분 밖이었고 진행 중 실행이 없어 09:58 KST에 보완 실행(#46549559574)했습니다. 빌드는 성공했고 뉴스 변경이 없어 배포는 생략됐습니다. 작업 로그 저장소 호스트가 허용 목록에 없어 뉴스 건수·피드 실패 수는 확인하지 못했습니다.', '미확인', [repo + '/actions/runs/46538530869', repo + '/actions/runs/46549559574']),
   ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
