@@ -149,8 +149,8 @@ const requests = [
     time: "2026-12-02 09:13", id: "daily-feature-review-2026-12-02-morning",
     request: "자동 기능 점검(12월 2일 09:13 예약)", status: "부분",
     reflection: "기초대사량·하루 필요 칼로리 계산기 1건을 선정·구현했습니다. 네이버 데이터랩 2026-10-30~11-30 비교에서 기초대사량·칼로리 계산기 묶음이 32일 모두 양의 상대 지수(평균 32.4, 2위)였고 1위 전기요금은 이미 구현돼 있습니다. 보류 사유였던 공식 산식은 보건복지부 2025 한국인 영양소 섭취기준 원문 PDF의 성인 BEE·EER 공식과 신체활동계수로 대조했습니다. 이번 Google Trends 조회는 HTTP 429, 모바일 데이터랩 직접 조회는 접근 불가였습니다. 연말정산 계산기는 국세청 2026년 귀속 안내 대조 전이라 보류를 유지합니다.",
-    reason: "Pages 배포·운영 반영과 배포 이후 뉴스 예약 확인 전입니다.",
-    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25", "https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=", "https://everyhub.github.io/tools/energy-requirement/", "https://trends.google.com/trending/rss?geo=KR"],
+    reason: "커밋 a7608ce의 필수 5개 브라우저 감사와 Pages 배포(#46780165380)가 성공했고 09:46 KST에 운영 반영을 확인했습니다. 최근 성공 예약은 00:54 KST로 직전 30분 밖이어서 09:47 KST 수동 보완(#46781807872)을 실행해 빌드·배포 성공과 운영 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다. Actions 원본 로그 저장소는 접근 불가여서 피드 실패 수는 미확인입니다.",
+    links: ["https://github.com/everyhub/everyhub.github.io/actions/runs/46780165380", "https://github.com/everyhub/everyhub.github.io/actions/runs/46781807872", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25", "https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=", "https://everyhub.github.io/tools/energy-requirement/", "https://trends.google.com/trending/rss?geo=KR"],
   },
 ];
 

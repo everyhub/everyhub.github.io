@@ -268,6 +268,10 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
   assert.match(latest, /09:13 KST 점검에서[^]*?평균 32\.4[^]*?2025 한국인 영양소 섭취기준[^]*?HTTP 429/);
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/energy-requirement\/"/);
+  assert.match(latest, /actions\/runs\/46780165380">기초대사량 계산기 · 필수 5개 브라우저 감사와 Pages 배포 성공/);
+  const energyAudit = renderRequirementsAudit(adminTimeline.filter(({ id }) => id === 'daily-feature-review-2026-12-02-morning'));
+  assert.match(energyAudit, /46781807872/);
+  assert.match(energyAudit, /접근 불가/);
   const bmr = html.match(/id="proposal-bmr-calorie"[^]*?<\/article>/)?.[0];
   assert.match(bmr, /선정·구현 · <time[^]*?N_ea0b6315eebcd79dda52ac697acbfc25[^]*?list_no=1488446[^]*?만 19세 이상/);
   assert.match(bmr, /href="https:\/\/everyhub\.github\.io\/tools\/energy-requirement\/"/);

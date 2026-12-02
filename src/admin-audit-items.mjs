@@ -520,8 +520,10 @@ export const auditItems = {
   'daily-feature-review-2026-12-02-morning': [
     verified('기초대사량·칼로리 검색 수요와 공식 산식 대조', 'https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=', '네이버 데이터랩 2026-10-30~11-30 비교에서 32일 모두 양의 상대 지수(평균 32.4)를 확인했고, 2025 한국인 영양소 섭취기준 원문 PDF의 성인 BEE·EER 공식과 성별 신체활동계수를 코드와 대조했습니다. 공식 표의 19~29세 기준 체위(남 174.8cm·69.1kg, 여 161.5cm·55.9kg, 저활동적) 계산값 2,701·2,087kcal를 테스트로 고정했습니다.'),
     open('이번 실행의 최신 검색 추이 재조회', 'Google Trends HTTP 429, 모바일 데이터랩 직접 조회 접근 불가로 이번 실행에서는 다시 집계하지 못했습니다. 12월 1일 14:13 KST 기록의 32일 비교를 근거로 사용했습니다.', '접근 불가', ['https://trends.google.com/trends/explore?geo=KR', 'https://m.datalab.naver.com/']),
-    open('기초대사량 계산기 필수 브라우저 감사·Pages 배포·운영 확인', 'push 후 Pages Actions와 운영 URL을 확인해야 합니다.', '미확인', [repo + '/actions/workflows/pages.yml']),
-    open('배포 이후 뉴스 예약 확인', '마지막 Pages 배포 후 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('기초대사량 계산기 로컬 검사', '/tools/energy-requirement/', 'npm test 130건 통과, CI=true npm run audit 필수 5개 프로필(Chromium·Firefox·WebKit·iPhone 15·Pixel 7) 문제 0건입니다. 기본값·여성 기준 체위·19세 미만 거부·초기화·복사·외부 요청 0건을 검사했습니다.'),
+    verified('기초대사량 계산기 필수 브라우저 감사·Pages 배포·운영 확인', repo + '/actions/runs/46780165380', '커밋 a7608ce의 Browser audit (5 required profiles)와 deploy가 성공했습니다. 09:46 KST에 운영 도구·홈·생활 계산·XML 사이트맵·관리 두 탭의 HTTP 200을 확인했고, 운영 모바일 화면에서 여성 24세 기준 2,087kcal, 가로 넘침·콘솔 오류·외부 요청 0건을 확인했습니다.'),
+    verified('배포 이후 뉴스 예약 확인과 수동 보완', repo + '/actions/runs/46781807872', '최근 성공 예약은 00:54 KST(#46684786360)로 직전 30분 밖이었고 실행 중인 작업이 없어 09:47 KST에 수동 보완을 실행했습니다. 빌드·배포 성공, 운영 뉴스 데이터는 커밋 a7608ce 기준 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('수동 보완 원본 로그', 'Actions 로그 저장소(productionresultssa10.blob.core.windows.net) 접근 불가로 원본 로그의 피드 실패 수는 확인하지 못했습니다. 운영 news-data.json으로 피드·기사 수를 대조했습니다.', '접근 불가', [repo + '/actions/runs/46781807872']),
   ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
