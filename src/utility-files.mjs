@@ -4,7 +4,8 @@ export const passportSize = [413, 531];
 
 export function pdfPageSelection(input, total) {
   const pages = new Set();
-  for (const part of input.split(',')) {
+  const selection = input.replace(/[０-９，－]/g, (character) => String.fromCharCode(character.charCodeAt(0) - 0xfee0));
+  for (const part of selection.split(',')) {
     const range = /^\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*$/.exec(part);
     if (!range) throw new Error('페이지 번호를 쉼표와 하이픈으로 구분해 주세요. 예: 1, 3-5');
     const first = Number(range[1]);

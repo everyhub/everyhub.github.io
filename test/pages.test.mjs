@@ -264,8 +264,9 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 기초대사량·하루 필요 칼로리 계산기 선정·구현/);
+  assert.match(html, /최근 점검: 추가 없음/);
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
+  assert.match(latest, /14:13 KST<\/time> · 한국 2026-11-02~12-01[^]*?전각 숫자·쉼표·하이픈/);
   assert.match(latest, /09:13 KST 점검에서[^]*?평균 32\.4[^]*?2025 한국인 영양소 섭취기준[^]*?HTTP 429/);
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/energy-requirement\/"/);
   assert.match(latest, /actions\/runs\/46780165380">기초대사량 계산기 · 필수 5개 브라우저 감사와 Pages 배포 성공/);
@@ -339,6 +340,7 @@ test('PDF 페이지 추출은 입력란에 연결된 범위 예를 표시한다'
   const { html } = utilityPages(config).find(({ path }) => path === 'tools/pdf-split/');
   assert.match(html, /<input name="pages"[^>]*placeholder="1, 3-5" aria-describedby="pdf-page-range-help"/);
   assert.match(html, /id="pdf-page-range-help"[^>]*>[^<]*1, 3-5를 입력하면 1, 3, 4, 5쪽을 추출합니다/);
+  assert.match(html, /전각 숫자와 구분 기호\(예: １，３－５\)도 입력할 수 있습니다/);
 });
 test('주거 사례 제목과 도입문은 금액과 원 단위를 함께 줄바꿈한다', () => {
   const pages = extraPages(config);

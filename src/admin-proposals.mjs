@@ -49,7 +49,7 @@ const dsrSources = [
 const housingPlan = { label: "대한민국 정책브리핑 · 수도권 공공주택 입주자 모집 계획", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976588" };
 const researchPolicy = { label: "대한민국 정책브리핑 · 국가 연구개발 연구데이터 등록 의무화", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976671" };
 
-export const latestFeatureReview = {
+const morningFeatureReview = {
   reviewedAt: energyReviewTime,
   outcome: "기초대사량·하루 필요 칼로리 계산기 선정·구현",
   reason: "12월 2일 09:13 KST 점검에서 보류 중이던 기초대사량·권장 칼로리 후보를 선정·구현했습니다. 네이버 데이터랩 2026-10-30~11-30 일간 비교에서 ‘기초대사량 계산기, 칼로리 계산기’ 묶음은 32일 모두 양의 상대 지수(평균 32.4, 5개 후보 중 2위)였고, 1위 전기요금 계산기는 이미 구현돼 남은 후보 중 수요가 가장 높습니다. 상대 지수이며 절대 검색량은 아닙니다. 보류 사유였던 공식 산식은 보건복지부 2025 한국인 영양소 섭취기준 원문 PDF에서 성인 BEE·EER 공식과 성별 신체활동계수를 대조해 해소했습니다. 이번 실행의 Google Trends 조회는 HTTP 429, 모바일 데이터랩 직접 조회는 접근 불가였고, 한국 급상승 검색 RSS에는 일치 항목이 없었습니다. 연말정산 계산기는 2026년 귀속 국세청 안내 원문 대조 전이라 보류를 유지합니다. 만 19세 이상 성인만 계산하며 임신·수유와 질환 필요량은 제외합니다. 입력값은 브라우저 안에서만 처리합니다. 커밋 a7608ce의 필수 5개 브라우저 감사와 Pages 배포가 성공했고, 최근 예약 성공이 00:54 KST로 직전 30분 밖이어서 09:47 KST 수동 보완을 실행했습니다. 수동 실행은 예약 성공으로 세지 않습니다." +
@@ -88,6 +88,21 @@ export const latestFeatureReview = {
   ],
 };
 
+const decSecondDemand = { label: "Google Trends · 한국 11월 2일~12월 1일 후보 비교", url: "https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94" };
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-02 14:13",
+  outcome: "추가 없음",
+  reason: "한국 2026-11-02~12-01의 PDF 페이지 번호 넣기·글자 수 세기·QR 코드 리더 비교는 Google Trends HTTP 429, 네이버 데이터랩은 접근 오류로 원본 집계 미확인입니다. 한국 급상승 검색 10건에 후보와 정확히 일치하는 제목은 없었지만 수요가 없다는 뜻은 아닙니다. 글자 수 세기는 기존 도구와 중복입니다. PDF 쪽 번호 넣기는 네이버에서 검색할 수 있으나 검색 결과는 수요 집계가 아니며 Adobe·iLovePDF·PDF24와 PDF 표준 원문은 접근 불가였습니다. 국세청의 신고안내 책자는 2025년 자료여서 2026년 귀속 연말정산 계산기는 보류합니다. 법제처 12월 시행법령 중 국방반도체·바이오 위탁개발생산은 대상이 너무 좁음으로 제외를 유지합니다. 대신 기존 PDF 페이지 추출에서 전각 숫자·쉼표·하이픈을 인식하도록 개선했습니다. 배포·운영과 뉴스는 확인 후 갱신합니다. 이전 점검: " + morningFeatureReview.reason,
+  sources: [
+    decSecondDemand,
+    { label: "국세청 · 연말정산 종합 안내", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2304&cntntsId=238938" },
+    { label: "네이버 · PDF 페이지 번호 넣기 검색", url: "https://search.naver.com/search.naver?query=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0" },
+    { label: "운영 PDF 페이지 추출", url: "https://everyhub.github.io/tools/pdf-split/" },
+    ...morningFeatureReview.sources,
+  ],
+};
+
 export const adminProposals = [
   {
     id: "qr-reader",
@@ -99,6 +114,7 @@ export const adminProposals = [
         { label: "Google Trends · 국내 후보어 비교 (2026-10-29~11-28)", url: "https://trends.google.com/trends/explore?date=2026-10-29%202026-11-28&geo=KR&q=QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,%EB%8B%A8%EC%9C%84%20%EB%B3%80%ED%99%98" },
         { label: "Google · 대한민국 인기 검색어 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
         { label: "AnyHelp · 온라인 도구 목록", url: "https://anyhelp.me/ko/" },
+        decSecondDemand,
       ]
     },
     officialSources: [{ label: "ISO/IEC 18004 · QR 코드 표준", url: "https://www.iso.org/standard/83389.html" }],
@@ -106,7 +122,7 @@ export const adminProposals = [
     risks: "표준 원문에 따른 지원 범위와 브라우저 호환성을 확인해야 합니다.",
     createdAt: "2026-11-29 14:14",
     status: "보류",
-    decision: "추가 없음: 재조회에서도 최근 국내 검색 수요를 확인하지 못해 보류합니다."
+    decision: "추가 없음: 12월 2일 재조회에서도 최근 국내 검색 수요를 확인하지 못해 보류합니다."
   },
   {
     id: "shift-roster",
@@ -279,7 +295,7 @@ export const adminProposals = [
       sources: [
         { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
         { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
-        toolDemand
+        toolDemand, decSecondDemand
       ]
     },
     officialSources: [{ label: "PDF Association · PDF 표준", url: "https://pdfa.org/pdf-standards/" }],
@@ -287,7 +303,7 @@ export const adminProposals = [
     risks: "전자서명과 일부 문서 기능의 보존 여부는 구현 전 별도로 검증해야 합니다.",
     createdAt: "2026-11-30 09:43",
     status: "보류",
-    decision: "최근 한국 검색 수요를 확인할 수 없어 추가하지 않습니다."
+    decision: "12월 2일 비교에서도 최근 한국 검색 수요 집계를 확보하지 못했고 이번에 표준 원문도 접근 불가여서 보류합니다."
   },
   {
     id: "fertility-treatment-paid-leave",

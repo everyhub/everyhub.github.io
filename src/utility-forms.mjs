@@ -73,7 +73,7 @@ export const extraUtilityForms = {
     '합치기 순서는 어떻게 정하나요?', '파일을 고르면 화면에 표시되는 목록 위에서부터 페이지를 가져옵니다. PDF를 두 개 이상 선택하세요.'),
   'pdf-split': form(
     pdf() + input('pages', '페이지 또는 범위', 'placeholder="1, 3-5" aria-describedby="pdf-page-range-help" required maxlength="1000"') +
-      '<p class="note" id="pdf-page-range-help">첫 페이지는 1입니다. 쉼표로 페이지를, 하이픈(-)으로 범위를 지정합니다. 예: 1, 3-5를 입력하면 1, 3, 4, 5쪽을 추출합니다.</p>' +
+      '<p class="note" id="pdf-page-range-help">첫 페이지는 1입니다. 쉼표로 페이지를, 하이픈(-)으로 범위를 지정합니다. 예: 1, 3-5를 입력하면 1, 3, 4, 5쪽을 추출합니다. 전각 숫자와 구분 기호(예: １，３－５)도 입력할 수 있습니다.</p>' +
       pdfCaveat + button('선택한 페이지 추출') + download,
     'PDF를 페이지별로 한 번에 나누나요?', '아닙니다. 선택한 페이지를 입력 순서대로 모아 새 PDF 하나에 저장합니다. 페이지 번호는 1부터 셉니다.'),
   'images-to-pdf': form(

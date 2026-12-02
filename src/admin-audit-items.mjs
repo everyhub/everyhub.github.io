@@ -525,6 +525,11 @@ export const auditItems = {
     verified('배포 이후 뉴스 예약 확인과 수동 보완', repo + '/actions/runs/46781807872', '최근 성공 예약은 00:54 KST(#46684786360)로 직전 30분 밖이었고 실행 중인 작업이 없어 09:47 KST에 수동 보완을 실행했습니다. 빌드·배포 성공, 운영 뉴스 데이터는 커밋 a7608ce 기준 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('수동 보완 원본 로그', 'Actions 로그 저장소(productionresultssa10.blob.core.windows.net) 접근 불가로 원본 로그의 피드 실패 수는 확인하지 못했습니다. 운영 news-data.json으로 피드·기사 수를 대조했습니다.', '접근 불가', [repo + '/actions/runs/46781807872']),
   ],
+  'daily-feature-review-2026-12-02-afternoon': [
+    open('최근 국내 검색 수요와 후보 선정', 'Google Trends HTTP 429, 네이버 데이터랩 접근 오류로 원본 집계는 미확인입니다. 신규 기능을 추가하지 않습니다. 법제처의 12월 법령 중 국방반도체·바이오 위탁개발생산은 적용 대상이 너무 좁아 제외를 유지합니다.', '부분', ['https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94', 'https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658']),
+    open('PDF 페이지 추출의 전각 입력과 필수 감사·배포·운영 반영', 'Pages 배포와 운영 확인 뒤 갱신합니다.', '미확인', [site + '/tools/pdf-split/', repo + '/actions/workflows/pages.yml']),
+    open('배포 이후 뉴스 예약과 보완 실행', '배포 후 최근 성공 예약의 시각과 보완 실행 필요 여부를 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
     open('새 검사와 뉴스 예약의 장기 안정성', '전체 Pages 감사와 운영 동작, 뉴스 수동 실행을 확인하더라도 이후 자동 예약의 반복 안정성은 별도 확인이 필요합니다.', '미확인', [repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),

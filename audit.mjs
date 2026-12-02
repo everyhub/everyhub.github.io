@@ -1093,6 +1093,18 @@ async function auditViewport(origin) {
           await submit();
           await download.waitFor({ timeout: 10000 });
           cases++;
+          if (route === '/tools/pdf-split/') {
+            const pages = form.locator('[name="pages"]');
+            await pages.fill('１，１－１');
+            await pages.press('Enter');
+            await download.waitFor({ timeout: 10000 });
+            if (await download.getAttribute('download') !== 'pdf-split.pdf') issue('Full-width page selection did not produce a PDF');
+            await pages.fill('２');
+            await submit();
+            await form.getByText(/1~1 사이의 유효한 페이지/).waitFor();
+            if (await download.isVisible()) issue('Out-of-range full-width page produced a download');
+            cases += 2;
+          }
           if (route === '/tools/image-resize/') {
             await file.setInputFiles(heicFixture);
             await submit();

@@ -152,6 +152,13 @@ const requests = [
     reason: "커밋 a7608ce의 필수 5개 브라우저 감사와 Pages 배포(#46780165380)가 성공했고 09:46 KST에 운영 반영을 확인했습니다. 최근 성공 예약은 00:54 KST로 직전 30분 밖이어서 09:47 KST 수동 보완(#46781807872)을 실행해 빌드·배포 성공과 운영 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다. Actions 원본 로그 저장소는 접근 불가여서 피드 실패 수는 미확인입니다.",
     links: ["https://github.com/everyhub/everyhub.github.io/actions/runs/46780165380", "https://github.com/everyhub/everyhub.github.io/actions/runs/46781807872", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25", "https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=", "https://everyhub.github.io/tools/energy-requirement/", "https://trends.google.com/trending/rss?geo=KR"],
   },
+  {
+    time: "2026-12-02 14:13", id: "daily-feature-review-2026-12-02-afternoon",
+    request: "자동 기능 점검(12월 2일 14:13 예약)", status: "미확인",
+    reflection: "추가 없음. 한국 최근 후보 수요 집계는 Google Trends HTTP 429와 데이터랩 접근 오류로 미확인입니다. PDF 쪽 번호 넣기·QR 코드 읽기는 보류, 글자 수 세기는 기존 도구와 중복, 12월 국방반도체·바이오 위탁개발생산 법령은 너무 좁음으로 제외를 유지합니다. 기존 PDF 페이지 추출에 전각 입력을 지원합니다.",
+    reason: "Pages 배포와 운영 동작, 배포 이후 뉴스 예약 점검은 확인 뒤 갱신합니다.",
+    links: ["https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94", "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658", "https://everyhub.github.io/tools/pdf-split/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

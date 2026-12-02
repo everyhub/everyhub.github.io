@@ -324,6 +324,10 @@ test('local PDF assets merge, reorder extracted pages and place PNGs on A4', asy
   assert.throws(() => pdfPageSelection('4-2', 3), /1~3 사이/);
   assert.throws(() => pdfPageSelection('2-0', 3), /1~3 사이/);
   assert.deepEqual(pdfPageSelection('3-3', 3), [2]);
+  assert.deepEqual(pdfPageSelection('３，1－２, １', 3), [2, 0, 1]);
+  assert.throws(() => pdfPageSelection('１，４', 3), /1~3 사이/);
+  assert.throws(() => pdfPageSelection('３－１', 3), /작은 번호부터.*1-3/);
+  assert.throws(() => pdfPageSelection('①', 3), /쉼표와 하이픈/);
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jH0cAAAAASUVORK5CYII=', 'base64');
   assert.equal((await makePDF('images-to-pdf', [new Blob([png])])).pages, 1);
 });
