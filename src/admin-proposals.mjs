@@ -113,7 +113,7 @@ const decEvPolicy = { label: "정책브리핑 · 전기차·핵심부품 생산�
 export const latestFeatureReview = {
   reviewedAt: "2026-12-02 19:13",
   outcome: "추가 없음",
-  reason: "한국 2026-11-02~12-01의 K패스 환급 계산기·PDF 페이지 번호 넣기·QR 코드 리더를 기존 글자 수 세기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 접근 불가(오류 화면)로 원본 집계를 확보하지 못했습니다. 한국 급상승 검색 10건에는 후보와 정확히 일치하는 제목이 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 Adobe·iLovePDF·PDF24 PDF 쪽 번호 도구는 검색됐지만 개별 사이트와 ISO 표준은 접근 불가이며 검색 결과는 수요 집계가 아닙니다. 모바일 데이터랩·AnyHelp·K-패스 공식 사이트도 접근 불가였습니다. 모두의카드 청소년 확대 공식 발표는 확인했지만 세부 환급 조건과 최근 수요가 미확인이라 보류합니다. 전기차·핵심부품 생산세액공제는 특정 제조 기업 대상이고 아직 추진 중이라 너무 좁음으로 제외합니다. 기존 스트레스 DSR 계산기의 상환 기간 입력에 30년은 360개월이라는 예시를 넣었습니다. 계산식·요율·전송 방식은 그대로입니다. 이번 변경의 Pages 배포·운영 반영과 뉴스 보완은 확인 후 기록합니다. 앞선 14:13 KST 점검: " + afternoonFeatureReview.reason,
+  reason: "한국 2026-11-02~12-01의 K패스 환급 계산기·PDF 페이지 번호 넣기·QR 코드 리더를 기존 글자 수 세기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 접근 불가(오류 화면)로 원본 집계를 확보하지 못했습니다. 한국 급상승 검색 10건에는 후보와 정확히 일치하는 제목이 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 Adobe·iLovePDF·PDF24 PDF 쪽 번호 도구는 검색됐지만 개별 사이트와 ISO 표준은 접근 불가이며 검색 결과는 수요 집계가 아닙니다. 모바일 데이터랩·AnyHelp·K-패스 공식 사이트도 접근 불가였습니다. 모두의카드 청소년 확대 공식 발표는 확인했지만 세부 환급 조건과 최근 수요가 미확인이라 보류합니다. 전기차·핵심부품 생산세액공제는 특정 제조 기업 대상이고 아직 추진 중이라 너무 좁음으로 제외합니다. 기존 스트레스 DSR 계산기의 상환 기간 입력에 30년은 360개월이라는 예시를 넣었습니다. 계산식·요율·전송 방식은 그대로입니다. 운영 390·1440px에서 정상·경계·오류 입력, 키보드 제출·복사·초기화와 외부 요청 0건을 확인했습니다. 19:44 KST 기준 최근 성공 뉴스 예약은 당일 00:54 KST 시작으로 직전 30분 밖이었습니다. 19:45 KST 수동 보완은 빌드·Chromium 뉴스 감사·Pages 배포에 성공했습니다. 원본 로그 저장소는 접근 불가였으나 Actions 주석은 기사 112건·피드 실패 0건이며 운영 스냅샷에서도 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 앞선 14:13 KST 점검: " + afternoonFeatureReview.reason,
   sources: [
     decEveningComparison,
     retryDatalab,
@@ -122,6 +122,10 @@ export const latestFeatureReview = {
     { label: "K-패스 (접근 불가)", url: "https://korea-pass.kr/" },
     modooCardPolicy, decEvPolicy,
     { label: "스트레스 DSR 계산기", url: "https://everyhub.github.io/tools/stress-dsr/" },
+    { label: "상환 기간 안내 · 필수 5개 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46862549141" },
+    { label: "금융위원회 후속 자료 (재조회 접근 불가)", url: "https://www.fsc.go.kr/no010101/85432" },
+    { label: "한국주택금융공사 상환방식 안내 (재조회 접근 불가)", url: "https://www.hf.go.kr/ko/sub01/sub01_01_01.do" },
+    { label: "뉴스 · 19:45 KST 수동 보완 빌드·배포 성공 (기사 112건·피드 실패 0건, Actions 주석)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46864320110" },
     ...afternoonFeatureReview.sources,
   ],
 };

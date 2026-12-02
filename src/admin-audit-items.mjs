@@ -535,8 +535,11 @@ export const auditItems = {
   ],
   'daily-feature-review-2026-12-02-evening': [
     open('최근 국내 검색 수요와 후보 선정', '한국 최근 후보 검색 수요 원본 집계는 Google Trends HTTP 429와 네이버 데이터랩 접근 불가로 미확인입니다. 신규 기능은 추가하지 않았습니다. 공식 생산세액공제 추진안은 특정 제조 기업 대상이라 너무 좁음으로 제외했습니다.', '미확인', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977008']),
-    open('기존 스트레스 DSR 입력 안내 감사·Pages 배포 및 운영 확인', '상환 기간 입력 예시를 추가했으며 Pages 배포와 운영 검증은 진행 중입니다.', '미확인', [site + '/tools/stress-dsr/', repo + '/actions/workflows/pages.yml']),
-    open('최근 뉴스 예약 조회와 필요 시 보완', 'Pages 배포 후 최근 예약 실행과 수동 보완 여부를 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('스트레스 DSR 안내 필수 감사와 Pages 배포', repo + '/actions/runs/46862549141', '커밋 8b60346의 npm test 130건과 로컬 필수 5개 브라우저 감사 문제 0건, Pages의 Browser audit (5 required profiles)와 deploy 성공을 확인했습니다.'),
+    verified('운영 스트레스 DSR 입력 안내 및 외부 전송 없음', '/tools/stress-dsr/', '390·1440px에서 30년은 360개월 예시, Enter 제출, 기본 결과 39.92%, 경계 12·600개월, 오류 11·601개월, 복사와 초기화를 확인했습니다. 가로 넘침·콘솔 오류·외부 요청은 0건입니다.'),
+    verified('최근 뉴스 예약 조회', repo + '/actions/runs/46684786360', '19:44 KST 기준 최신 성공 예약은 당일 00:54 KST에 시작하여 직전 30분 밖이었습니다.'),
+    verified('수동 뉴스 보완 빌드·Chromium 감사·배포', repo + '/actions/runs/46864320110', '19:45 KST 수동 보완에서 빌드·Chromium 뉴스 감사·Pages 배포가 성공했습니다. Actions 주석 기사 112건·피드 실패 0건, 운영 뉴스 스냅샷 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa16.blob.core.windows.net)는 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 빌드 주석에서 확인했습니다.', '접근 불가', [repo + '/actions/runs/46864320110']),
   ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),

@@ -163,8 +163,8 @@ const requests = [
     time: "2026-12-02 19:13", id: "daily-feature-review-2026-12-02-evening",
     request: "자동 기능 점검(12월 2일 19:13 예약)", status: "부분",
     reflection: "추가 없음. Google Trends HTTP 429와 네이버 데이터랩 접근 불가로 한국 최근 후보 수요 원본 집계는 미확인입니다. PDF 쪽 번호 넣기·QR 코드 읽기·모두의카드 환급은 보류, 글자 수 세기는 중복, 전기차·핵심부품 생산세액공제는 너무 좁음으로 제외했습니다. 스트레스 DSR 상환 기간에 30년은 360개월이라는 예시를 추가했습니다.",
-    reason: "계산 기준과 브라우저 안 처리 방식은 그대로입니다. Pages 배포·운영 반영과 뉴스 보완은 확인 후 기록합니다.",
-    links: ["https://www.korea.kr/news/policyNewsView.do?newsId=148976499", "https://www.korea.kr/news/policyNewsView.do?newsId=148977008", "https://everyhub.github.io/tools/stress-dsr/"],
+    reason: "커밋 8b60346의 필수 5개 브라우저 감사와 Pages 배포를 완료하고 운영 390·1440px 동작과 관리 두 탭 반영을 확인했습니다. 19:44 KST 기준 최신 성공 뉴스 예약(00:54 KST)은 직전 30분 밖이었습니다. 19:45 KST 수동 보완은 빌드·Chromium 뉴스 감사·Pages 배포에 성공했습니다. 원본 로그 저장소는 접근 불가였으나 Actions 주석 기사 112건·피드 실패 0건과 운영 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    links: ["https://www.korea.kr/news/policyNewsView.do?newsId=148976499", "https://www.korea.kr/news/policyNewsView.do?newsId=148977008", "https://everyhub.github.io/tools/stress-dsr/", "https://github.com/everyhub/everyhub.github.io/actions/runs/46862549141", "https://github.com/everyhub/everyhub.github.io/actions/runs/46684786360", "https://github.com/everyhub/everyhub.github.io/actions/runs/46864320110"],
   },
 ];
 
