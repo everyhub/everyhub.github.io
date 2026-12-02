@@ -154,10 +154,10 @@ const requests = [
   },
   {
     time: "2026-12-02 14:13", id: "daily-feature-review-2026-12-02-afternoon",
-    request: "자동 기능 점검(12월 2일 14:13 예약)", status: "미확인",
+    request: "자동 기능 점검(12월 2일 14:13 예약)", status: "부분",
     reflection: "추가 없음. 한국 최근 후보 수요 집계는 Google Trends HTTP 429와 데이터랩 접근 오류로 미확인입니다. PDF 쪽 번호 넣기·QR 코드 읽기는 보류, 글자 수 세기는 기존 도구와 중복, 12월 국방반도체·바이오 위탁개발생산 법령은 너무 좁음으로 제외를 유지합니다. 기존 PDF 페이지 추출에 전각 입력을 지원합니다.",
-    reason: "Pages 배포와 운영 동작, 배포 이후 뉴스 예약 점검은 확인 뒤 갱신합니다.",
-    links: ["https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94", "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658", "https://everyhub.github.io/tools/pdf-split/"],
+    reason: "커밋 db9ba1a의 필수 5개 브라우저 감사와 Pages 배포가 성공했고, 운영 390·1440px에서 추출 순서·잘못된 번호 거부·복사·초기화와 외부 요청 0건을 확인했습니다. 14:46 KST 점검 당시 최근 성공 예약(00:54 KST)은 직전 30분 밖이었습니다. 14:46 KST 수동 보완은 빌드·Chromium 뉴스 감사·배포에 성공했습니다. 원본 로그 저장소는 접근 불가였으나 Actions 빌드 주석은 기사 112건·피드 실패 0건이고 운영 뉴스에서 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    links: ["https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94", "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658", "https://everyhub.github.io/tools/pdf-split/", "https://github.com/everyhub/everyhub.github.io/actions/runs/46817959609", "https://github.com/everyhub/everyhub.github.io/actions/runs/46684786360", "https://github.com/everyhub/everyhub.github.io/actions/runs/46819595625"],
   },
 ];
 

@@ -527,8 +527,11 @@ export const auditItems = {
   ],
   'daily-feature-review-2026-12-02-afternoon': [
     open('최근 국내 검색 수요와 후보 선정', 'Google Trends HTTP 429, 네이버 데이터랩 접근 오류로 원본 집계는 미확인입니다. 신규 기능을 추가하지 않습니다. 법제처의 12월 법령 중 국방반도체·바이오 위탁개발생산은 적용 대상이 너무 좁아 제외를 유지합니다.', '부분', ['https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94', 'https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658']),
-    open('PDF 페이지 추출의 전각 입력과 필수 감사·배포·운영 반영', 'Pages 배포와 운영 확인 뒤 갱신합니다.', '미확인', [site + '/tools/pdf-split/', repo + '/actions/workflows/pages.yml']),
-    open('배포 이후 뉴스 예약과 보완 실행', '배포 후 최근 성공 예약의 시각과 보완 실행 필요 여부를 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('PDF 페이지 추출 필수 감사와 Pages 배포', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46817959609', '커밋 db9ba1a의 npm test 130건, 로컬 필수 5개 브라우저 감사 문제 0건을 확인했습니다. Pages의 Browser audit (5 required profiles)와 deploy도 성공했습니다.'),
+    verified('운영 PDF 페이지 추출의 전각 입력', '/tools/pdf-split/', '390·1440px에서 ３，１－２를 Enter로 제출해 3·1·2쪽 순서로 저장되며, 결과 복사·초기화가 동작하고 전각 ０은 거부되는 것을 확인했습니다. 가로 넘침·콘솔 오류·외부 요청 0건입니다.'),
+    verified('배포 후 최근 뉴스 예약 확인', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46684786360', '14:46 KST 기준 최근 성공 예약은 00:54 KST 시작으로 직전 30분 밖이었습니다.'),
+    verified('뉴스 수동 보완 빌드·Chromium 감사·배포 및 운영 반영', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46819595625', '14:46 KST 수동 보완이 시작됐으며 빌드·Chromium 뉴스 감사·Pages 배포가 성공했습니다. Actions 빌드 주석은 기사 112건·피드 실패 0건이고 운영 뉴스 HTTP 200 및 스냅샷 14개 피드·112건을 확인했습니다. 예약 성공으로 분류하지 않습니다.'),
+    open('수동 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa12.blob.core.windows.net)는 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 빌드 주석에서 확인했습니다.', '접근 불가', ['https://github.com/everyhub/everyhub.github.io/actions/runs/46819595625']),
   ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),

@@ -93,12 +93,16 @@ const decSecondDemand = { label: "Google Trends · 한국 11월 2일~12월 1일 
 export const latestFeatureReview = {
   reviewedAt: "2026-12-02 14:13",
   outcome: "추가 없음",
-  reason: "한국 2026-11-02~12-01의 PDF 페이지 번호 넣기·글자 수 세기·QR 코드 리더 비교는 Google Trends HTTP 429, 네이버 데이터랩은 접근 오류로 원본 집계 미확인입니다. 한국 급상승 검색 10건에 후보와 정확히 일치하는 제목은 없었지만 수요가 없다는 뜻은 아닙니다. 글자 수 세기는 기존 도구와 중복입니다. PDF 쪽 번호 넣기는 네이버에서 검색할 수 있으나 검색 결과는 수요 집계가 아니며 Adobe·iLovePDF·PDF24와 PDF 표준 원문은 접근 불가였습니다. 국세청의 신고안내 책자는 2025년 자료여서 2026년 귀속 연말정산 계산기는 보류합니다. 법제처 12월 시행법령 중 국방반도체·바이오 위탁개발생산은 대상이 너무 좁음으로 제외를 유지합니다. 대신 기존 PDF 페이지 추출에서 전각 숫자·쉼표·하이픈을 인식하도록 개선했습니다. 배포·운영과 뉴스는 확인 후 갱신합니다. 이전 점검: " + morningFeatureReview.reason,
+  reason: "한국 2026-11-02~12-01의 PDF 페이지 번호 넣기·글자 수 세기·QR 코드 리더 비교는 Google Trends HTTP 429, 네이버 데이터랩은 접근 오류로 원본 집계 미확인입니다. 한국 급상승 검색 10건에 후보와 정확히 일치하는 제목은 없었지만 수요가 없다는 뜻은 아닙니다. 글자 수 세기는 기존 도구와 중복입니다. PDF 쪽 번호 넣기는 네이버에서 검색할 수 있으나 검색 결과는 수요 집계가 아니며 Adobe·iLovePDF·PDF24와 PDF 표준 원문은 접근 불가였습니다. 국세청의 신고안내 책자는 2025년 자료여서 2026년 귀속 연말정산 계산기는 보류합니다. 법제처 12월 시행법령 중 국방반도체·바이오 위탁개발생산은 대상이 너무 좁음으로 제외를 유지합니다. 대신 기존 PDF 페이지 추출에서 전각 숫자·쉼표·하이픈을 인식하도록 개선했습니다. 커밋 db9ba1a의 필수 5개 브라우저 감사와 Pages 배포가 성공했고, 운영 390·1440px에서 추출 순서·잘못된 번호 거부·복사·초기화와 외부 요청 0건을 확인했습니다. 14:46 KST 점검 당시 최근 성공 예약(00:54 KST)은 직전 30분 밖이었습니다. 14:46 KST 수동 보완은 빌드·Chromium 뉴스 감사·배포에 성공했습니다. 원본 로그 저장소는 접근 불가였으나 Actions 빌드 주석은 기사 112건·피드 실패 0건이고 운영 뉴스에서 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 이전 점검: " + morningFeatureReview.reason,
   sources: [
     decSecondDemand,
     { label: "국세청 · 연말정산 종합 안내", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2304&cntntsId=238938" },
     { label: "네이버 · PDF 페이지 번호 넣기 검색", url: "https://search.naver.com/search.naver?query=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0" },
     { label: "운영 PDF 페이지 추출", url: "https://everyhub.github.io/tools/pdf-split/" },
+    { label: "PDF 입력 개선 · 필수 5개 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46817959609" },
+    { label: "뉴스 · 최근 성공 예약(00:54 KST, 직전 30분 밖)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46684786360" },
+    { label: "뉴스 · 14:46 KST 수동 보완 빌드·배포 성공 (기사 112건·피드 실패 0건, Actions 주석)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46819595625" },
+    { label: "ISO · PDF 표준 확인처 (접근 불가)", url: "https://www.iso.org/standard/75839.html" },
     ...morningFeatureReview.sources,
   ],
 };
