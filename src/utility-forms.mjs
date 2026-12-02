@@ -163,7 +163,7 @@ export const extraUtilityForms = {
       num('income', '인정 연 소득 (원)', 60000000, 1, 1),
       num('existingAnnual', '기존 대출의 DSR 산정용 연간 원리금 합계 (원)', 0, 0, 1),
       num('principal', '신규 주택담보대출 원금 (원)', 300000000, 1, 1),
-      num('months', '상환 기간 (개월)', 360, 12, 1, 600),
+      num('months', '상환 기간 (개월, 예: 30년은 360개월)', 360, 12, 1, 600),
       num('rate', '적용 연 금리 (%)', 4, 0, 'any', 20),
       select('region', '담보 주택의 지역', [
         ['capital-or-regulated', '수도권 또는 규제지역'],

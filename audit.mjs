@@ -1171,6 +1171,7 @@ async function auditViewport(origin) {
           const copy = form.locator('.convenience-copy');
           const income = form.locator('[name="income"]');
           const submit = form.getByRole('button', { name: 'DSR 비교', exact: true });
+          if (!await form.getByRole('spinbutton', { name: '상환 기간 (개월, 예: 30년은 360개월)', exact: true }).isVisible()) issue('Stress DSR repayment term is missing its month conversion example');
           await submit.click();
           if (!/스트레스 DSR \(비교용\): 39\.92%/.test(await output.textContent()) || await copy.isDisabled()) issue('Default stress DSR is not correct and copyable');
           await copy.click();

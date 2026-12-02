@@ -90,7 +90,7 @@ const morningFeatureReview = {
 
 const decSecondDemand = { label: "Google Trends · 한국 11월 2일~12월 1일 후보 비교", url: "https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94" };
 
-export const latestFeatureReview = {
+const afternoonFeatureReview = {
   reviewedAt: "2026-12-02 14:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-02~12-01의 PDF 페이지 번호 넣기·글자 수 세기·QR 코드 리더 비교는 Google Trends HTTP 429, 네이버 데이터랩은 접근 오류로 원본 집계 미확인입니다. 한국 급상승 검색 10건에 후보와 정확히 일치하는 제목은 없었지만 수요가 없다는 뜻은 아닙니다. 글자 수 세기는 기존 도구와 중복입니다. PDF 쪽 번호 넣기는 네이버에서 검색할 수 있으나 검색 결과는 수요 집계가 아니며 Adobe·iLovePDF·PDF24와 PDF 표준 원문은 접근 불가였습니다. 국세청의 신고안내 책자는 2025년 자료여서 2026년 귀속 연말정산 계산기는 보류합니다. 법제처 12월 시행법령 중 국방반도체·바이오 위탁개발생산은 대상이 너무 좁음으로 제외를 유지합니다. 대신 기존 PDF 페이지 추출에서 전각 숫자·쉼표·하이픈을 인식하도록 개선했습니다. 커밋 db9ba1a의 필수 5개 브라우저 감사와 Pages 배포가 성공했고, 운영 390·1440px에서 추출 순서·잘못된 번호 거부·복사·초기화와 외부 요청 0건을 확인했습니다. 14:46 KST 점검 당시 최근 성공 예약(00:54 KST)은 직전 30분 밖이었습니다. 14:46 KST 수동 보완은 빌드·Chromium 뉴스 감사·배포에 성공했습니다. 원본 로그 저장소는 접근 불가였으나 Actions 빌드 주석은 기사 112건·피드 실패 0건이고 운영 뉴스에서 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 이전 점검: " + morningFeatureReview.reason,
@@ -107,7 +107,38 @@ export const latestFeatureReview = {
   ],
 };
 
+const decEveningComparison = { label: "Google Trends · 한국 11월 2일~12월 1일 후보 비교 (HTTP 429)", url: "https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=K%ED%8C%A8%EC%8A%A4%20%ED%99%98%EA%B8%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0" };
+const decEvPolicy = { label: "정책브리핑 · 전기차·핵심부품 생산세액공제 추진", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977008" };
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-02 19:13",
+  outcome: "추가 없음",
+  reason: "한국 2026-11-02~12-01의 K패스 환급 계산기·PDF 페이지 번호 넣기·QR 코드 리더를 기존 글자 수 세기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 접근 불가(오류 화면)로 원본 집계를 확보하지 못했습니다. 한국 급상승 검색 10건에는 후보와 정확히 일치하는 제목이 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 Adobe·iLovePDF·PDF24 PDF 쪽 번호 도구는 검색됐지만 개별 사이트와 ISO 표준은 접근 불가이며 검색 결과는 수요 집계가 아닙니다. 모바일 데이터랩·AnyHelp·K-패스 공식 사이트도 접근 불가였습니다. 모두의카드 청소년 확대 공식 발표는 확인했지만 세부 환급 조건과 최근 수요가 미확인이라 보류합니다. 전기차·핵심부품 생산세액공제는 특정 제조 기업 대상이고 아직 추진 중이라 너무 좁음으로 제외합니다. 기존 스트레스 DSR 계산기의 상환 기간 입력에 30년은 360개월이라는 예시를 넣었습니다. 계산식·요율·전송 방식은 그대로입니다. 이번 변경의 Pages 배포·운영 반영과 뉴스 보완은 확인 후 기록합니다. 앞선 14:13 KST 점검: " + afternoonFeatureReview.reason,
+  sources: [
+    decEveningComparison,
+    retryDatalab,
+    { label: "모바일 네이버 데이터랩 (접근 불가)", url: "https://m.datalab.naver.com/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25" },
+    { label: "AnyHelp 도구 목록 (접근 불가)", url: "https://anyhelp.me/ko/" },
+    { label: "K-패스 (접근 불가)", url: "https://korea-pass.kr/" },
+    modooCardPolicy, decEvPolicy,
+    { label: "스트레스 DSR 계산기", url: "https://everyhub.github.io/tools/stress-dsr/" },
+    ...afternoonFeatureReview.sources,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "ev-manufacturing-tax-credit",
+    title: "전기차·핵심부품 생산세액공제 계산",
+    what: "전기차·핵심부품의 국내 생산에 대한 세액공제 후보입니다.",
+    why: { text: "12월 2일 정부 정책 발표에서 도입 추진을 확인했습니다.", sources: [decEvPolicy] },
+    officialSources: [decEvPolicy],
+    scope: "전기차·핵심부품을 국내에서 생산하는 기업에 한정됩니다.",
+    risks: "아직 추진안이므로 적용 요건이나 공제액을 추정하지 않습니다.",
+    createdAt: "2026-12-02 19:13",
+    status: "제외",
+    decision: "너무 좁음: 특정 제조 기업 대상이며 확정된 기준이 아니어서 추가하지 않습니다.",
+  },
   {
     id: "qr-reader",
     title: "QR 코드 읽기",

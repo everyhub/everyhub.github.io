@@ -266,7 +266,9 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   }
   assert.match(html, /최근 점검: 추가 없음/);
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
-  assert.match(latest, /14:13 KST<\/time> · 한국 2026-11-02~12-01[^]*?전각 숫자·쉼표·하이픈/);
+  assert.match(latest, /19:13 KST<\/time> · 한국 2026-11-02~12-01[^]*?30년은 360개월/);
+  assert.match(latest, /14:13 KST 점검: 한국 2026-11-02~12-01[^]*?전각 숫자·쉼표·하이픈/);
+  assert.match(html, /id="proposal-ev-manufacturing-tax-credit"[^]*?너무 좁음: 특정 제조 기업 대상/);
   assert.match(latest, /09:13 KST 점검에서[^]*?평균 32\.4[^]*?2025 한국인 영양소 섭취기준[^]*?HTTP 429/);
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/energy-requirement\/"/);
   assert.match(latest, /actions\/runs\/46780165380">기초대사량 계산기 · 필수 5개 브라우저 감사와 Pages 배포 성공/);
