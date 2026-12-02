@@ -1128,6 +1128,31 @@ async function auditViewport(origin) {
           if (!/2028-06-23/.test(await form.locator('output').textContent())) issue('Wrong leap lunar to solar result');
           cases += 2;
         }
+        if (route === '/tools/energy-requirement/') {
+          const start = requests.length;
+          const output = form.locator('output');
+          const copy = form.locator('.convenience-copy');
+          const age = form.locator('[name="age"]');
+          const submit = form.getByRole('button', { name: '칼로리 계산', exact: true });
+          await submit.click();
+          if (!/하루 필요 칼로리\(에너지필요추정량\): 2,542kcal \(저활동적, 신체활동계수 1\.11\)\n기초대사량: 1,610kcal\/일/.test(await output.textContent()) || await copy.isDisabled()) issue('Default energy requirement is not shown or copyable');
+          await copy.click();
+          if (await page.evaluate(() => navigator.clipboard.readText()) !== (await output.textContent()).trim()) issue('Copy did not preserve the energy requirement result');
+          await form.locator('[name="sex"]').selectOption('female');
+          if (await output.textContent() || !await copy.isDisabled()) issue('Changing sex left an old copyable energy result');
+          await age.fill('24');
+          await form.locator('[name="height"]').fill('161.5');
+          await form.locator('[name="weight"]').fill('55.9');
+          await submit.click();
+          if (!/2,087kcal/.test(await output.textContent())) issue('Female reference energy requirement is wrong');
+          await age.fill('18');
+          await age.press('Enter');
+          if (await age.evaluate(input => input.validity.valid) || await output.textContent() || !await copy.isDisabled()) issue('Under-19 age left a copyable energy result');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          if (await age.inputValue() !== '30' || await form.locator('[name="sex"]').inputValue() !== 'male' || await form.locator('[name="activity"]').inputValue() !== 'low' || await output.textContent() || !await copy.isDisabled()) issue('Energy requirement reset did not restore the default inputs');
+          if (requests.length !== start) issue('Energy requirement calculation made a network request');
+          cases += 6;
+        }
         if (route === '/tools/stress-dsr/') {
           const start = requests.length;
           const output = form.locator('output');

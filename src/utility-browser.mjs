@@ -210,6 +210,21 @@ const calculate = {
     lines.push(`같은 사용량 비교: ${otherLabel} 예상 청구금액 ${number(res.otherVoltageTotal)}원`);
     return lines.join('\n');
   },
+  'energy-requirement'() {
+    const res = extra.energyRequirement({
+      sex: fields.sex.value,
+      age: fields.age.valueAsNumber,
+      height: fields.height.valueAsNumber,
+      weight: fields.weight.valueAsNumber,
+      activity: fields.activity.value,
+    });
+    const names = { sedentary: '비활동적', low: '저활동적', active: '활동적', veryActive: '매우 활동적' };
+    return [
+      `하루 필요 칼로리(에너지필요추정량): ${number(res.eer)}kcal (${names[fields.activity.value]}, 신체활동계수 ${res.pa.toFixed(2)})`,
+      `기초대사량: ${number(res.bee)}kcal/일`,
+      `활동 수준별: ${Object.entries(res.byActivity).map(([level, kcal]) => `${names[level]} ${number(kcal)}kcal`).join(' · ')}`,
+    ].join('\n');
+  },
   bmi() {
     const { value, category } = extra.bmi(fields.height.valueAsNumber, fields.weight.valueAsNumber);
     return `BMI ${value.toFixed(2)} · ${category} (한국 성인 기준)`;
@@ -684,9 +699,9 @@ if (tool === 'timer-stopwatch') {
   fields.vehicleType.addEventListener('change', syncVehicle);
   syncVehicle();
   result.value = calculate[tool]();
-} else if (tool === 'stress-dsr' || tool === 'electricity-bill') {
+} else if (tool === 'stress-dsr' || tool === 'electricity-bill' || tool === 'energy-requirement') {
   const clearResult = () => { result.value = ''; };
   form.addEventListener('input', clearResult);
   form.addEventListener('invalid', clearResult, true);
-  if (tool === 'electricity-bill') result.value = calculate[tool]();
+  if (tool !== 'stress-dsr') result.value = calculate[tool]();
 } else if (tool === 'area-converter') result.value = calculate[tool]();

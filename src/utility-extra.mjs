@@ -500,3 +500,25 @@ export function electricityBill({ voltage, season, usage }) {
   const otherVoltageTotal = computeElectricity(otherVoltage, season, usage).total;
   return { ...result, otherVoltage, otherVoltageTotal };
 }
+
+const energyEquations = {
+  male: { bee: [204, -4.00, 450.5, 11.69], eer: [662, -9.53, 15.91, 539.6], pa: { sedentary: 1.0, low: 1.11, active: 1.25, veryActive: 1.48 } },
+  female: { bee: [255, -2.35, 361.6, 9.39], eer: [354, -6.91, 9.36, 726], pa: { sedentary: 1.0, low: 1.12, active: 1.27, veryActive: 1.45 } },
+};
+export const activityLevels = ['sedentary', 'low', 'active', 'veryActive'];
+
+export function energyRequirement({ sex, age, height, weight, activity }) {
+  const equation = energyEquations[sex];
+  if (!equation) throw new Error('성별을 선택해 주세요.');
+  if (!Number.isSafeInteger(age) || age < 19 || age > 100) throw new Error('만 나이는 19~100세 사이의 정수로 입력해 주세요.');
+  if (!Number.isFinite(height) || height < 100 || height > 250) throw new Error('키는 100~250cm 사이로 입력해 주세요.');
+  if (!Number.isFinite(weight) || weight < 20 || weight > 300) throw new Error('체중은 20~300kg 사이로 입력해 주세요.');
+  if (!activityLevels.includes(activity)) throw new Error('신체활동 수준을 선택해 주세요.');
+  const meters = height / 100;
+  const [b0, bAge, bHeight, bWeight] = equation.bee;
+  const [e0, eAge, eWeight, eHeight] = equation.eer;
+  const bee = b0 + bAge * age + bHeight * meters + bWeight * weight;
+  const byActivity = Object.fromEntries(activityLevels.map((level) => [level,
+    Math.round(e0 + eAge * age + equation.pa[level] * (eWeight * weight + eHeight * meters))]));
+  return { bee: Math.round(bee), eer: byActivity[activity], pa: equation.pa[activity], byActivity };
+}

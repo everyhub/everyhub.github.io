@@ -7,7 +7,7 @@ import { maxTableBytes } from './csv-json.mjs';
 const source = (name, url) => ({ name, url });
 const area = (name, label, attributes = '') => `<label>${label}<textarea name="${name}" rows="5" ${attributes}></textarea></label>`;
 const input = (name, label, attributes) => `<label>${label}<input name="${name}" ${attributes}></label>`;
-const select = (name, label, options) => `<label>${label}<select name="${name}">${options.map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>`;
+const select = (name, label, options) => `<label>${label}<select name="${name}">${options.map(([value, text, selected]) => `<option value="${value}"${selected ? ' selected' : ''}>${text}</option>`).join('')}</select></label>`;
 const grid = (...parts) => `<div class="form-grid">${parts.join('')}</div>`;
 const check = (name, label) => input(name, label, 'type="checkbox"');
 const button = (name) => `<button type="submit">${name}</button>`;
@@ -243,6 +243,26 @@ export const extraUtilityForms = {
       source('국가법령정보센터 · 부가가치세법 제30조 (세율 10%)', 'https://www.law.go.kr/법령/부가가치세법/제30조'),
       source('국가법령정보센터 · 전기사업법 시행령 제36조 (전력산업기반기금 2.7%)', 'https://www.law.go.kr/법령/전기사업법시행령/제36조'),
       source('국가법령정보센터 · 국고금 관리법 제47조 (10원 미만 절사)', 'https://www.law.go.kr/법령/국고금관리법/제47조'),
+    ]),
+  'energy-requirement': form(
+    grid(
+      select('sex', '성별', [['male', '남자'], ['female', '여자']]),
+      num('age', '만 나이 (세)', 30, 19, 1, 100),
+      num('height', '키 (cm)', 170, 100, 'any', 250),
+      num('weight', '체중 (kg)', 65, 20, 'any', 300),
+      select('activity', '평소 신체활동 수준', [
+        ['sedentary', '비활동적 (대부분 앉아서 생활)'],
+        ['low', '저활동적 (가벼운 일상 활동 · 기본값)', true],
+        ['active', '활동적 (매일 걷기·운동을 꾸준히)'],
+        ['veryActive', '매우 활동적 (고강도 운동·육체노동)'],
+      ]),
+    ) +
+    '<p class="note">만 19세 이상 성인에게 2025 한국인 영양소 섭취기준의 기초대사량·에너지필요추정량 공식을 적용합니다. 임신·수유, 질환, 운동선수의 개별 필요량은 계산하지 않으며 의학적 진단이나 식단 처방이 아닙니다.</p>' +
+    button('칼로리 계산'),
+    '기초대사량과 하루 필요 칼로리는 무엇이 다른가요?',
+    '기초대사량은 아무 활동을 하지 않아도 생명 유지에 쓰이는 최소 에너지입니다. 하루 필요 칼로리(에너지필요추정량)는 여기에 신체활동과 식사로 쓰는 에너지를 더한 하루 총량이며, 신체활동 수준이 높을수록 커집니다.',
+    [
+      source('보건복지부 · 2025 한국인 영양소 섭취기준 (1권 에너지와 다량영양소, 에너지 장)', 'https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag='),
     ]),
   bmi: form(
     grid(num('height', '키 (cm)', 170, 50, 'any', 300), num('weight', '체중 (kg)', 65, 1, 'any', 600)) + button('BMI 계산'),

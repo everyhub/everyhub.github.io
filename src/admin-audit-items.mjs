@@ -517,6 +517,12 @@ export const auditItems = {
     verified('11월 28일 미확인 뉴스 피드 실패 수', repo + '/actions/runs/46104737729', '예약 빌드 원본 로그에서 기사 112건·피드 실패 0건을 확인했습니다.'),
     open('최근 뉴스 예약과 보완 실행', '12월 1일 08:39 KST 예약 및 19:45·23:37 KST 수동 실행의 원본 로그에서 각각 기사 112건·피드 실패 0건을 확인했습니다. 23:54 KST 기준 직전 30분에 예약 성공은 없었으며, 수동 실행은 예약 성공으로 세지 않습니다.', '부분', [repo + '/actions/runs/46538530869', repo + '/actions/runs/46629771518', repo + '/actions/runs/46669588686', site + '/news/']),
   ],
+  'daily-feature-review-2026-12-02-morning': [
+    verified('기초대사량·칼로리 검색 수요와 공식 산식 대조', 'https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=', '네이버 데이터랩 2026-10-30~11-30 비교에서 32일 모두 양의 상대 지수(평균 32.4)를 확인했고, 2025 한국인 영양소 섭취기준 원문 PDF의 성인 BEE·EER 공식과 성별 신체활동계수를 코드와 대조했습니다. 공식 표의 19~29세 기준 체위(남 174.8cm·69.1kg, 여 161.5cm·55.9kg, 저활동적) 계산값 2,701·2,087kcal를 테스트로 고정했습니다.'),
+    open('이번 실행의 최신 검색 추이 재조회', 'Google Trends HTTP 429, 모바일 데이터랩 직접 조회 접근 불가로 이번 실행에서는 다시 집계하지 못했습니다. 12월 1일 14:13 KST 기록의 32일 비교를 근거로 사용했습니다.', '접근 불가', ['https://trends.google.com/trends/explore?geo=KR', 'https://m.datalab.naver.com/']),
+    open('기초대사량 계산기 필수 브라우저 감사·Pages 배포·운영 확인', 'push 후 Pages Actions와 운영 URL을 확인해야 합니다.', '미확인', [repo + '/actions/workflows/pages.yml']),
+    open('배포 이후 뉴스 예약 확인', '마지막 Pages 배포 후 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
     open('새 검사와 뉴스 예약의 장기 안정성', '전체 Pages 감사와 운영 동작, 뉴스 수동 실행을 확인하더라도 이후 자동 예약의 반복 안정성은 별도 확인이 필요합니다.', '미확인', [repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),

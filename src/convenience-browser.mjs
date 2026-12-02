@@ -13,6 +13,7 @@ const preferences = {
   'loan-interest': ['method'],
   'car-tax': ['vehicleType', 'usage', 'regHalf', 'taxYear', 'prepayment'],
   'electricity-bill': ['voltage', 'season'],
+  'energy-requirement': ['sex', 'activity'],
   'unit-converter': ['pair'],
   'area-converter': ['unit'],
   'password-generator': ['length', 'symbols'],

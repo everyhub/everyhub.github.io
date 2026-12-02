@@ -34,6 +34,9 @@ const decEveningDemand = { label: "Google Trends · 한국 11월 후보 검색�
 
 const retryReviewTime = "2026-12-01 23:40";
 const dsrDecisionTime = "2026-12-02 00:12";
+const energyReviewTime = "2026-12-02 09:13";
+const energyTool = { label: "운영 기초대사량·하루 필요 칼로리 계산기", url: "https://everyhub.github.io/tools/energy-requirement/" };
+const kdriSource = { label: "보건복지부 · 2025 한국인 영양소 섭취기준 (에너지 장 BEE·EER 공식, 2026-03-16 정오표 반영본)", url: "https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=" };
 const dsrMobileDemand = { label: "네이버 데이터랩 · 11월 국내 일간 비교", url: "https://m.datalab.naver.com/trendResult.naver?hashKey=N_dcfb8d1cf3b568a0544262c646a8a53e" };
 const dsrOperatingTable = { label: "은행연합회 · 2026년 하반기 운영방안 (표 1·2)", url: "https://m.kfb.or.kr/news/info_news_view.php?idx=1989" };
 const dsrPolicyNotice = { label: "금융위원회 · 3단계 스트레스 DSR 변경 시행 예고 원문", url: "https://better.fsc.go.kr/fsc_new/status/adminMap/PrvntcDetail.do?muNo=144&postNo=5349&stNo=11" };
@@ -47,12 +50,15 @@ const housingPlan = { label: "대한민국 정책브리핑 · 수도권 공공�
 const researchPolicy = { label: "대한민국 정책브리핑 · 국가 연구개발 연구데이터 등록 의무화", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148976671" };
 
 export const latestFeatureReview = {
-  reviewedAt: dsrDecisionTime,
-  outcome: "스트레스 DSR 계산기 선정·구현",
-  reason: "12월 1일 23:40 KST 점검에서는 최근 수요와 적용 범위가 미확인이어서 추가 없음으로 기록했습니다. 이후 모바일 데이터랩과 은행연합회 하반기 운영표를 확인해 12월 2일 00:12 KST에 스트레스 DSR 1건을 선정·구현으로 변경했습니다. 00:50 KST에 Pages 배포와 운영 도구·관리 페이지를 확인했습니다. 최신 성공 뉴스 예약은 직전 30분 밖이었고, 00:51 KST 수동 보완은 기사 112건·피드 실패 0건으로 빌드·배포에 성공했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 기존 공공주택 보류 및 국가 연구개발 안내의 너무 좁음 제외는 유지합니다. 앞선 Google Trends 조회는 HTTP 429였으며, 확인한 네 뉴스 실행은 각각 기사 112건·피드 실패 0건입니다." +
-    " 11월 한국 비교에서도 기초대사량·학점·PDF 페이지 번호 넣기의 최근 검색 수요는 미확인입니다. 한국 급상승 검색 10건에 일치 항목은 없었고 Adobe·iLovePDF·PDF24의 페이지 번호 도구는 이용 사례일 뿐 검색 수요 근거는 아닙니다. 기초대사량은 공식 산식 대조가 남아 보류했고, 12월 산업별 시행법령은 너무 좁음으로 제외를 유지했습니다. 기존 전기요금 계산기는 누진 구간 상한과 다음 단계 시작점을 구분해 안내하고, 한전 기본공급약관 별표 1에 맞춰 하계·동계 고압 1,000kWh 초과분 단가를 601.3원/kWh로 정정했습니다. 한전ON 직접 조회는 시간 초과였고, 사이버지점 표의 593.3원/kWh 대신 약관을 적용했습니다." +
+  reviewedAt: energyReviewTime,
+  outcome: "기초대사량·하루 필요 칼로리 계산기 선정·구현",
+  reason: "12월 2일 09:13 KST 점검에서 보류 중이던 기초대사량·권장 칼로리 후보를 선정·구현했습니다. 네이버 데이터랩 2026-10-30~11-30 일간 비교에서 ‘기초대사량 계산기, 칼로리 계산기’ 묶음은 32일 모두 양의 상대 지수(평균 32.4, 5개 후보 중 2위)였고, 1위 전기요금 계산기는 이미 구현돼 남은 후보 중 수요가 가장 높습니다. 상대 지수이며 절대 검색량은 아닙니다. 보류 사유였던 공식 산식은 보건복지부 2025 한국인 영양소 섭취기준 원문 PDF에서 성인 BEE·EER 공식과 성별 신체활동계수를 대조해 해소했습니다. 이번 실행의 Google Trends 조회는 HTTP 429, 모바일 데이터랩 직접 조회는 접근 불가였고, 한국 급상승 검색 RSS에는 일치 항목이 없었습니다. 연말정산 계산기는 2026년 귀속 국세청 안내 원문 대조 전이라 보류를 유지합니다. 만 19세 이상 성인만 계산하며 임신·수유와 질환 필요량은 제외합니다. 입력값은 브라우저 안에서만 처리합니다." +
+    " 이전 기록: 12월 1일 23:40 KST 점검에서는 최근 수요와 적용 범위가 미확인이어서 추가 없음으로 기록했습니다. 이후 모바일 데이터랩과 은행연합회 하반기 운영표를 확인해 12월 2일 00:12 KST에 스트레스 DSR 1건을 선정·구현으로 변경했습니다. 00:50 KST에 Pages 배포와 운영 도구·관리 페이지를 확인했습니다. 최신 성공 뉴스 예약은 직전 30분 밖이었고, 00:51 KST 수동 보완은 기사 112건·피드 실패 0건으로 빌드·배포에 성공했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 기존 공공주택 보류 및 국가 연구개발 안내의 너무 좁음 제외는 유지합니다. 앞선 Google Trends 조회는 HTTP 429였으며, 확인한 네 뉴스 실행은 각각 기사 112건·피드 실패 0건입니다." +
+    " 12월 1일 19:13 KST Google Trends 11월 한국 비교에서도 기초대사량·학점·PDF 페이지 번호 넣기의 최근 검색 수요는 미확인입니다. 한국 급상승 검색 10건에 일치 항목은 없었고 Adobe·iLovePDF·PDF24의 페이지 번호 도구는 이용 사례일 뿐 검색 수요 근거는 아닙니다. 기초대사량은 공식 산식 대조가 남아 보류했고, 12월 산업별 시행법령은 너무 좁음으로 제외를 유지했습니다. 기존 전기요금 계산기는 누진 구간 상한과 다음 단계 시작점을 구분해 안내하고, 한전 기본공급약관 별표 1에 맞춰 하계·동계 고압 1,000kWh 초과분 단가를 601.3원/kWh로 정정했습니다. 한전ON 직접 조회는 시간 초과였고, 사이버지점 표의 593.3원/kWh 대신 약관을 적용했습니다." +
     " 11월 28일 점검도 추가 없음입니다. 19:13 점검의 ‘이자’는 기존 도구와 중복이었고, 타이머·스톱워치는 최신 검색 추이를 확인하지 못했으며, 공무직·기간제 임금 실태조사 안내는 너무 좁아 제외했습니다. 당시 미완료였던 자동차세 복사 차단을 다시 점검해 5개 브라우저 감사 통과와 운영 동작을 확인했습니다. 별도로 확인한 11월 28일 06:55 KST 예약 원본 로그도 기사 112건·피드 실패 0건입니다.",
   sources: [
+    { label: "네이버 데이터랩 · 5개 계산기 주제 일간 비교 (2026-10-30~11-30, 기초대사량 평균 32.4)", url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25" },
+    kdriSource, energyTool,
     dsrMobileDemand, dsrPolicyNotice, dsrOperatingTable,
     { label: "스트레스 DSR · 필수 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46682165351" },
     { label: "뉴스 · 00:51 KST 수동 보완 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46684127166" },
@@ -188,20 +194,19 @@ export const adminProposals = [
   },
   {
     id: "bmr-calorie",
-    title: "기초대사량·권장 칼로리 계산기",
-    what: "성별·나이·키·체중·활동량으로 기초대사량(BMR)과 하루 에너지필요추정량(TDEE)을 계산하는 후보입니다.",
+    title: "기초대사량·하루 필요 칼로리 계산기",
+    what: "성별·만 나이·키·체중·신체활동 수준으로 기초대사량과 하루 에너지필요추정량(필요 칼로리)을 계산합니다.",
     why: {
-      text: "네이버 데이터랩 2026-10-30~11-30 일간 비교에서 ‘기초대사량 계산기, 칼로리 계산기’ 묶음이 최소 21.5·평균 32.4·최대 42.8(32일 전 기간 양수)로 2위를 기록했습니다. 상대 지수이며 절대 검색량은 아닙니다.",
+      text: "네이버 데이터랩 2026-10-30~11-30 일간 비교에서 ‘기초대사량 계산기, 칼로리 계산기’ 묶음이 최소 21.5·평균 32.4·최대 42.8(32일 전 기간 양수)로 2위를 기록했습니다. 1위 전기요금 계산기는 이미 구현돼 남은 후보 중 가장 높습니다. 상대 지수이며 절대 검색량은 아닙니다. 기존 BMI 계산기는 체중 구간만 보여 주고 하루 필요 에너지는 계산하지 않습니다.",
       sources: [decAfternoonDemand]
     },
-    officialSources: [
-      { label: "보건복지부 · 2025 한국인 영양소 섭취기준", url: "https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=" }
-    ],
-    scope: "생활 계산 하위 1페이지 후보입니다.",
-    risks: "의학적 진단 도구가 아니며 2025 한국인 영양소 섭취기준 원문 산식을 대조해야 합니다.",
+    officialSources: [kdriSource],
+    scope: "/tools/energy-requirement/는 만 19세 이상 성인에게 보건복지부 2025 한국인 영양소 섭취기준의 BEE(남 204−4.00×나이+450.5×키(m)+11.69×체중, 여 255−2.35×나이+361.6×키(m)+9.39×체중)와 EER(α+β×나이+PA×(γ×체중+δ×키)) 공식을 적용하고 4개 신체활동 수준을 함께 보여 줍니다.",
+    risks: "의학적 진단·식단 처방이 아니며 임신·수유 추가량, 질환, 운동선수, 19세 미만은 계산하지 않습니다. 입력값은 브라우저 안에서만 처리하고 외부로 보내지 않습니다.",
     createdAt: "2026-12-01 14:13",
-    status: "보류",
-    decision: "수요는 확인했으나 회당 최대 1건 원칙에 따라 평균 지수 1위인 전기요금 계산기를 우선 선정했습니다."
+    status: "선정·구현",
+    decision: "12월 1일 14:13 KST에는 회당 1건 원칙으로 보류했습니다. 12월 2일 09:13 KST에 원문 산식 대조를 마쳐 범용성·최근 수요·공식 근거를 모두 충족한다고 판단해 선정·구현했습니다.",
+    result: energyTool
   },
   {
     id: "december-2026-industry-laws",

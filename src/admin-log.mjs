@@ -145,6 +145,13 @@ const requests = [
     reason: "00:50 KST에 스트레스 DSR의 Pages 배포와 운영 도구·관리 페이지 반영을 확인했습니다. 당시 직전 30분 내 예약 성공이 없어 00:51 KST 수동 보완을 실행했습니다. 이후 00:54 KST 뉴스 예약도 빌드·배포에 성공했습니다. 두 실행 모두 기사 112건·피드 실패 0건이며 수동 실행은 예약 성공으로 세지 않습니다.",
     links: ["https://m.datalab.naver.com/trendResult.naver?hashKey=N_dcfb8d1cf3b568a0544262c646a8a53e", "https://better.fsc.go.kr/fsc_new/status/adminMap/PrvntcDetail.do?muNo=144&postNo=5349&stNo=11", "https://m.kfb.or.kr/news/info_news_view.php?idx=1989", "https://www.fsc.go.kr/no010101/84617", "https://www.fsc.go.kr/no010101/85432", "https://github.com/everyhub/everyhub.github.io/actions/runs/46104737729", "https://github.com/everyhub/everyhub.github.io/actions/runs/46538530869", "https://github.com/everyhub/everyhub.github.io/actions/runs/46629771518"],
   },
+  {
+    time: "2026-12-02 09:13", id: "daily-feature-review-2026-12-02-morning",
+    request: "자동 기능 점검(12월 2일 09:13 예약)", status: "부분",
+    reflection: "기초대사량·하루 필요 칼로리 계산기 1건을 선정·구현했습니다. 네이버 데이터랩 2026-10-30~11-30 비교에서 기초대사량·칼로리 계산기 묶음이 32일 모두 양의 상대 지수(평균 32.4, 2위)였고 1위 전기요금은 이미 구현돼 있습니다. 보류 사유였던 공식 산식은 보건복지부 2025 한국인 영양소 섭취기준 원문 PDF의 성인 BEE·EER 공식과 신체활동계수로 대조했습니다. 이번 Google Trends 조회는 HTTP 429, 모바일 데이터랩 직접 조회는 접근 불가였습니다. 연말정산 계산기는 국세청 2026년 귀속 안내 대조 전이라 보류를 유지합니다.",
+    reason: "Pages 배포·운영 반영과 배포 이후 뉴스 예약 확인 전입니다.",
+    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_ea0b6315eebcd79dda52ac697acbfc25", "https://www.mohw.go.kr/board.es?act=view&bid=0019&list_no=1488446&mid=a10411010100&nPage=1&tag=", "https://everyhub.github.io/tools/energy-requirement/", "https://trends.google.com/trending/rss?geo=KR"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

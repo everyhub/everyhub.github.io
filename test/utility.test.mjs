@@ -7,7 +7,7 @@ import { utilityPages } from '../src/utility-pages.mjs';
 import { utilityGroups, utilitySections } from '../src/utility-config.mjs';
 import { bmi, carTax, cleanText, colorCode, compareLines, convertUnit, depositInterest, drawNames, electricityBill, encodeText, formatClock, formatJSON, ladderDraw, loanInterest, percentage, randomPassword, secureIndex, splitBill, timerDuration, workdays, worldTime } from '../src/utility-extra.mjs';
 import { cropWindow, drawQR, makePDF, pdfPageSelection } from '../src/utility-files.mjs';
-import { stressDsr } from '../src/utility-extra.mjs';
+import { energyRequirement, stressDsr } from '../src/utility-extra.mjs';
 import { PDFDocument } from '../src/utility-vendor/pdf-lib-1.17.1.mjs';
 
 test('글자 단위, 공백 제외 및 UTF-8 바이트를 구분한다', () => {
@@ -50,11 +50,11 @@ test('면적 환산과 이미지 크기 조절', () => {
 
 test('공개 도구는 광고 없이 렌더링하고 편집기와 Worker를 같은 출처로 제한한다', async () => {
   const pages = utilityPages({ baseURL: 'https://example.com/subpath/', adsenseClient: 'ca-pub-1' });
-  assert.equal(pages.length, 39);
+  assert.equal(pages.length, 40);
   const hubs = new Set(['tools/', ...utilityGroups.map(({ path }) => path)]);
   for (const { path, html } of pages) {
     assert.ok(html.includes(`rel="canonical" href="https://example.com/subpath/${path}"`));
-    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/stress-dsr/', 'tools/car-tax/', 'tools/electricity-bill/', 'tools/timer-stopwatch/'].includes(path);
+    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/stress-dsr/', 'tools/energy-requirement/', 'tools/car-tax/', 'tools/electricity-bill/', 'tools/timer-stopwatch/'].includes(path);
     assert.ok(html.includes(noConnection ? "connect-src 'none'" : "connect-src 'self'"), path);
     assert.doesNotMatch(html, /googlesyndication|Google AdSense/);
     if (!hubs.has(path)) {
@@ -392,4 +392,23 @@ test('주택용 전기요금은 누진 구간, 계절, 슈퍼유저, 부가가�
     { voltage: 'low', season: 'other', usage: 100_001 },
     { voltage: 'low', season: 'other', usage: 250.5 },
   ]) assert.throws(() => electricityBill(bad));
+});
+
+test('2025 한국인 영양소 섭취기준 공식으로 성인의 기초대사량과 에너지필요추정량을 계산한다', () => {
+  const man = energyRequirement({ sex: 'male', age: 24, height: 174.8, weight: 69.1, activity: 'low' });
+  assert.equal(man.eer, 2_701);
+  assert.equal(man.bee, 1_703);
+  assert.equal(man.pa, 1.11);
+  assert.equal(man.byActivity.sedentary, 2_476);
+  assert.equal(man.byActivity.veryActive, 3_456);
+  const woman = energyRequirement({ sex: 'female', age: 24, height: 161.5, weight: 55.9, activity: 'low' });
+  assert.equal(woman.eer, 2_087);
+  assert.equal(energyRequirement({ sex: 'female', age: 57, height: 156.7, weight: 52.5, activity: 'low' }).eer, 1_785);
+  assert.equal(energyRequirement({ sex: 'male', age: 75, height: 163.5, weight: 60.4, activity: 'low' }).eer, 1_993);
+  const edge = { sex: 'male', age: 19, height: 100, weight: 20, activity: 'sedentary' };
+  assert.ok(energyRequirement(edge).eer > 0);
+  assert.ok(energyRequirement({ ...edge, age: 100, height: 250, weight: 300, activity: 'veryActive' }).eer > 0);
+  for (const input of [{ sex: '' }, { age: 18 }, { age: 101 }, { age: 30.5 }, { height: 99 }, { height: 251 }, { weight: 19.9 }, { weight: 301 }, { weight: NaN }, { activity: 'extreme' }]) {
+    assert.throws(() => energyRequirement({ ...edge, ...input }));
+  }
 });
