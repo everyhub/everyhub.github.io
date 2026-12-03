@@ -184,8 +184,8 @@ const requests = [
     time: "2026-12-03 19:13", id: "daily-feature-review-2026-12-03-evening",
     request: "자동 기능 점검(12월 3일 19:13 예약)", status: "부분",
     reflection: "추가 없음. Google Trends HTTP 429와 네이버 데이터랩 접근 불가로 최근 국내 수요 집계를 확보하지 못했습니다. PDF 쪽 번호 넣기는 보류, 온라인 타이머는 중복, 학점 계산기는 공통 공식 기준이 없어 기존 제외를 유지합니다. 전기차·핵심부품 생산세액공제는 너무 좁음으로 기존 제외를 유지합니다. 기존 근무일수 계산 결과와 복사문에 시작일·종료일을 포함한 기간을 표시합니다.",
-    reason: "Pages 및 운영 반영과 최종 뉴스 예약 확인은 미확인입니다.",
-    links: ["https://datalab.naver.com/keyword/trendSearch.naver", "https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsView.do?newsId=148977008", "https://astro.kasi.re.kr/life/post/almanac?year=2027", "https://everyhub.github.io/tools/workdays/"],
+    reason: "커밋 37863cf의 npm test 130건과 필수 5개 브라우저 감사 문제 0건, Pages 배포 성공 및 운영 390·1440px 기간 표시·복사·입력 검증을 확인했습니다. 19:50 KST 기준 최근 성공 뉴스 예약은 12월 2일 22:48 KST로 직전 30분 밖이었습니다. 19:51 KST 수동 보완은 빌드에 성공했고, Actions 주석 기준 기사 112건·피드 실패 0건이며 내용이 같아 배포를 생략했습니다. 원본 빌드 로그 저장소는 접근 불가입니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    links: ["https://datalab.naver.com/keyword/trendSearch.naver", "https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsView.do?newsId=148977008", "https://astro.kasi.re.kr/life/post/almanac?year=2027", "https://everyhub.github.io/tools/workdays/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47087922555", "https://github.com/everyhub/everyhub.github.io/actions/runs/46895448099", "https://github.com/everyhub/everyhub.github.io/actions/runs/47090193620"],
   },
 ];
 
