@@ -68,8 +68,10 @@ const calculate = {
       `${i}행 · 원본: ${a ?? '(줄 없음)'}\n${i}행 · 비교: ${b ?? '(줄 없음)'}`).join('\n')}`;
   },
   workdays() {
-    const { work, weekends, holidays, length } = extra.workdays(fields.start.value, fields.end.value);
-    return `근무일 ${number(work)}일 · 총 ${number(length)}일\n토·일요일 ${number(weekends)}일 · 평일 공휴일 ${number(holidays)}일`;
+    const start = fields.start.value;
+    const end = fields.end.value;
+    const { work, weekends, holidays, length } = extra.workdays(start, end);
+    return `근무일 ${number(work)}일 · 총 ${number(length)}일\n토·일요일 ${number(weekends)}일 · 평일 공휴일 ${number(holidays)}일\n기간: ${start} ~ ${end} (시작일·종료일 포함)`;
   },
   'world-time': () => extra.worldTime(fields.reference.value, fields.time.value).map(([city, time]) => `${city} · ${time}`).join('\n'),
   'lunar-calendar'() {

@@ -559,6 +559,12 @@ export const auditItems = {
     verified('수동 뉴스 보완 빌드·Chromium 감사·Pages 배포', repo + '/actions/runs/47043975071', '14:37 KST 수동 보완은 뉴스 내용이 변경되어 빌드·Chromium 뉴스 감사·Pages 배포에 성공했습니다. Actions 빌드 주석은 기사 112건·피드 실패 0건이고 운영 뉴스와 스냅샷은 HTTP 200이며 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa10.blob.core.windows.net)는 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 빌드 주석으로 대조했습니다.', '접근 불가', [repo + '/actions/runs/47043975071']),
   ],
+  'daily-feature-review-2026-12-03-evening': [
+    open('최근 국내 검색 수요 및 인기 도구 비교', '한국 2026-11-03~12-03의 PDF 페이지 번호 넣기·온라인 타이머·학점 계산기 비교는 Google Trends HTTP 429, 데스크톱 데이터랩 접근 오류(모바일 DNS 실패)였습니다. 급상승 RSS 10건에 일치 항목이 없었고 네이버 검색에서 동종 서비스는 확인했지만 어느 쪽도 검색 수요 집계가 아닙니다. Adobe·iLovePDF·Smallpdf 직접 조회는 접근 불가였습니다.', '미확인', ['https://trends.google.com/trends/explore?date=2026-11-03%202026-12-03&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%ED%95%99%EC%A0%90%20%EA%B3%84%EC%82%B0%EA%B8%B0', 'https://search.naver.com/search.naver?query=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8', 'https://datalab.naver.com/keyword/trendSearch.naver', 'https://m.datalab.naver.com/keyword/trendSearch.naver', 'https://trends.google.com/trending/rss?geo=KR', 'https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html', 'https://www.ilovepdf.com/add_pdf_page_number', 'https://smallpdf.com/add-page-numbers-to-pdf']),
+    open('공식 정책 변경과 후보 선정', '추가 없음. 전기차·핵심부품 생산세액공제는 특정 제조 기업만 해당하는 추진안으로 너무 좁음에 해당합니다. 2027년 확정 예산 재조회는 응답 시간 초과로 접근 불가였으며 세부 요건을 추정하지 않았습니다.', '부분', ['https://www.korea.kr/news/policyNewsView.do?newsId=148977008', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977090']),
+    open('근무일수 결과와 복사 개선 검수·배포', '기존 공식 공휴일과 계산식은 그대로 유지합니다. 기간 표시·복사·입력 검증 및 운영 반영은 미확인입니다.', '미확인', [site + '/tools/workdays/', 'https://astro.kasi.re.kr/life/post/almanac?year=2027']),
+    open('최종 Pages 이후 뉴스 예약 확인', '최종 Pages 작업 이후 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
     open('새 검사와 뉴스 예약의 장기 안정성', '전체 Pages 감사와 운영 동작, 뉴스 수동 실행을 확인하더라도 이후 자동 예약의 반복 안정성은 별도 확인이 필요합니다.', '미확인', [repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),

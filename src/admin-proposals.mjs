@@ -156,7 +156,7 @@ const confirmedBudget = { label: "정책브리핑 · 2027년 예산 확정", url
 const taxGuide = { label: "국세청 · 연말정산 종합 안내", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2304&cntntsId=238938" };
 const textCompareTool = { label: "텍스트 비교 도구", url: "https://everyhub.github.io/tools/text-compare/" };
 
-export const latestFeatureReview = {
+const decThirdAfternoonReview = {
   reviewedAt: "2026-12-03 14:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-02~12-02의 QR 코드 리더·PDF 페이지 번호 넣기를 기존 온라인 타이머·글자 수 세기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱·모바일 접근 불가로 최근 수요 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 일치 검색어가 없었지만 수요가 없다는 뜻은 아닙니다. 네이버 검색에서 ZXing 등 QR 읽기 사례는 찾았지만 검색량 근거가 아니며 ISO·덴소웨이브 표준 자료와 Adobe PDF 도구는 접근 불가였습니다. 2027년 확정 예산의 서민금융 확대는 세부 적용 요건 확인 전 보류하고, 전기차·핵심부품 생산세액공제 추진안은 특정 제조 기업 대상이라 너무 좁음으로 기존 제외를 유지합니다. 국세청 2026년 개정세법 요약·서식과 귀속연도 신고안내 전체는 구분해 연말정산 계산기도 보류합니다. 대신 기존 텍스트 비교에서 다른 줄이 100개를 넘으면 결과와 복사 내용에 처음 100개만 표시한다고 안내합니다. 입력을 고치면 이전 결과는 지워집니다. " +
@@ -176,6 +176,21 @@ export const latestFeatureReview = {
     { label: "W3C · High Resolution Time (재조회 접근 불가)", url: "https://www.w3.org/TR/hr-time-3/" },
     { label: "정책브리핑 · 12월 시행법령 (재조회 접근 불가)", url: "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658" },
     ...decThirdMorningReview.sources,
+  ],
+};
+
+const decThirdEveningDemand = { label: "Google Trends · 한국 11월 3일~12월 3일 비교 (HTTP 429)", url: "https://trends.google.com/trends/explore?date=2026-11-03%202026-12-03&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,%EC%98%A8%EB%9D%BC%EC%9D%B8%20%ED%83%80%EC%9D%B4%EB%A8%B8,%ED%95%99%EC%A0%90%20%EA%B3%84%EC%82%B0%EA%B8%B0" };
+const pdfPageNumberSearch = { label: "네이버 검색 · PDF 페이지 번호 도구 사례", url: "https://search.naver.com/search.naver?query=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8" };
+const workdaysTool = { label: "근무일수·영업일 계산기", url: "https://everyhub.github.io/tools/workdays/" };
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-03 19:13",
+  outcome: "추가 없음",
+  reason: "한국 2026-11-03~12-03의 ‘PDF 페이지 번호 넣기’, ‘온라인 타이머’, ‘학점 계산기’를 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱·모바일 접근 불가로 최근 수요 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 세 검색어와 일치하는 항목이 없었지만 수요 없음으로 해석하지 않습니다. 네이버 검색의 PDF24·iLovePDF는 도구 사례일 뿐이며 Adobe·iLovePDF·Smallpdf 도구 페이지는 직접 조회 시 접근 불가였습니다. 온라인 타이머는 기존 기능이고 학점 계산기는 전국 공통 공식 기준이 없어 기존 제외를 유지합니다. 정책브리핑의 전기차·핵심부품 생산세액공제는 특정 제조 기업에만 해당하는 추진안이라 너무 좁음으로 제외를 유지하고, 2027년 확정 예산 브리핑 재조회는 접근 불가였습니다. 기존 근무일수 계산의 결과와 복사문에 시작일·종료일을 포함한 기간을 표시합니다. 계산 기준과 공식 공휴일 값은 바꾸지 않았습니다. Pages 및 운영 확인과 최종 뉴스 예약 확인은 미확인입니다. 이전 12월 3일 " + decThirdAfternoonReview.reviewedAt.slice(-5) + " KST: " + decThirdAfternoonReview.reason,
+  sources: [
+    decThirdEveningDemand, retryDatalab, pdfPageNumberSearch, workdaysTool,
+    { label: "한국천문연구원 · 2027년 월력요항", url: "https://astro.kasi.re.kr/life/post/almanac?year=2027" },
+    ...decThirdAfternoonReview.sources,
   ],
 };
 
@@ -431,7 +446,7 @@ export const adminProposals = [
       sources: [
         { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
         { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
-        toolDemand, decSecondDemand, decThirdAfternoonDemand
+        toolDemand, decSecondDemand, decThirdAfternoonDemand, decThirdEveningDemand, pdfPageNumberSearch
       ]
     },
     officialSources: [{ label: "PDF Association · PDF 표준", url: "https://pdfa.org/pdf-standards/" }],
@@ -439,7 +454,7 @@ export const adminProposals = [
     risks: "전자서명과 일부 문서 기능의 보존 여부는 구현 전 별도로 검증해야 합니다.",
     createdAt: "2026-11-30 09:43",
     status: "보류",
-    decision: "12월 3일 비교에서도 최근 한국 검색 수요 집계를 확보하지 못했고 Adobe 도구에 접근할 수 없어 보류합니다."
+    decision: "12월 3일 19:13 KST 재검토에서도 최근 한국 검색 수요 집계를 확보하지 못했습니다. 검색 결과에서 동종 도구는 확인했으나 Adobe·iLovePDF·Smallpdf 도구 원문은 접근 불가여서 보류합니다."
   },
   {
     id: "fertility-treatment-paid-leave",

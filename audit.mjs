@@ -1140,6 +1140,35 @@ async function auditViewport(origin) {
           if (!/2028-06-23/.test(await form.locator('output').textContent())) issue('Wrong leap lunar to solar result');
           cases += 2;
         }
+        if (route === '/tools/workdays/') {
+          const requestCount = requests.length;
+          const start = form.locator('[name="start"]');
+          const end = form.locator('[name="end"]');
+          const submit = form.locator('[type="submit"]');
+          const output = form.locator('output');
+          const copy = form.locator('.convenience-copy');
+          await start.fill('2027-05-01');
+          await end.fill('2027-05-05');
+          await submit.focus();
+          await submit.press('Enter');
+          const expected = '근무일 1일 · 총 5일\n토·일요일 2일 · 평일 공휴일 2일\n기간: 2027-05-01 ~ 2027-05-05 (시작일·종료일 포함)';
+          if ((await output.textContent()).trim() !== expected) issue('Workday result is missing its inclusive date range');
+          await copy.click();
+          if (await page.evaluate(() => navigator.clipboard.readText()) !== expected) issue('Workday copy is missing its date range');
+          await end.fill('2027-05-01');
+          if (await output.textContent() || !await copy.isDisabled()) issue('Editing dates left an old copyable workday result');
+          await submit.click();
+          if (!(await output.textContent()).includes('근무일 0일 · 총 1일')) issue('Same-day workday range was not counted once');
+          await end.fill('2027-04-30');
+          await submit.click();
+          await form.getByText('종료일이 시작일보다 빠릅니다.').waitFor();
+          if (await output.textContent() || !await copy.isDisabled()) issue('Reversed workday dates left a copyable result');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          if (await start.inputValue() !== '2026-01-01' || await end.inputValue() !== '2026-01-31' ||
+              await output.textContent() || !await copy.isDisabled()) issue('Workday reset left an unexpected result');
+          if (requests.length !== requestCount) issue('Workday interaction made a network request');
+          cases += 5;
+        }
         if (route === '/tools/date-difference/') {
           const output = form.locator('output');
           await form.locator('[name="reference"]').fill('2026-12-03');
