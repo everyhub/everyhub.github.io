@@ -187,13 +187,14 @@ export const latestFeatureReview = {
   reviewedAt: "2026-12-03 19:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-03~12-03의 ‘PDF 페이지 번호 넣기’, ‘온라인 타이머’, ‘학점 계산기’를 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱·모바일 접근 불가로 최근 수요 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 세 검색어와 일치하는 항목이 없었지만 수요 없음으로 해석하지 않습니다. 네이버 검색의 PDF24·iLovePDF는 도구 사례일 뿐이며 Adobe·iLovePDF·Smallpdf 도구 페이지는 직접 조회 시 접근 불가였습니다. 온라인 타이머는 기존 기능이고 학점 계산기는 전국 공통 공식 기준이 없어 기존 제외를 유지합니다. 정책브리핑의 전기차·핵심부품 생산세액공제는 특정 제조 기업에만 해당하는 추진안이라 너무 좁음으로 제외를 유지하고, 2027년 확정 예산 브리핑 재조회는 접근 불가였습니다. 기존 근무일수 계산의 결과와 복사문에 시작일·종료일을 포함한 기간을 표시합니다. 계산 기준과 공식 공휴일 값은 바꾸지 않았습니다. " +
-    "커밋 37863cf의 npm test 130건과 필수 5개 브라우저 감사 문제 0건, Pages 배포 성공 및 운영 390·1440px 기간 표시·복사·입력 검증을 확인했습니다. 19:50 KST 기준 최근 성공 뉴스 예약은 12월 2일 22:48 KST로 직전 30분 밖이었습니다. 19:51 KST 수동 보완은 빌드에 성공했고, Actions 주석 기준 기사 112건·피드 실패 0건이며 내용이 같아 배포를 생략했습니다. 원본 빌드 로그 저장소는 접근 불가입니다. 수동 실행은 예약 성공으로 세지 않습니다. 이전 12월 3일 " + decThirdAfternoonReview.reviewedAt.slice(-5) + " KST: " + decThirdAfternoonReview.reason,
+    "커밋 37863cf의 npm test 130건과 필수 5개 브라우저 감사 문제 0건, Pages 배포 성공 및 운영 390·1440px 기간 표시·복사·입력 검증을 확인했습니다. 19:50·20:12 KST 기준 최근 성공 뉴스 예약은 12월 2일 22:48 KST로 직전 30분 밖이었습니다. 19:51 KST 수동 보완은 빌드에 성공했고 내용이 같아 배포를 생략했습니다. 20:12 KST 수동 보완은 뉴스 Chromium 감사와 Pages 배포에 성공했습니다. 두 실행 모두 Actions 주석 기준 기사 112건·피드 실패 0건이며 원본 빌드 로그는 접근 불가입니다. 수동 실행은 예약 성공으로 세지 않습니다. 이전 12월 3일 " + decThirdAfternoonReview.reviewedAt.slice(-5) + " KST: " + decThirdAfternoonReview.reason,
   sources: [
     decThirdEveningDemand, retryDatalab, pdfPageNumberSearch, workdaysTool,
     { label: "한국천문연구원 · 2027년 월력요항", url: "https://astro.kasi.re.kr/life/post/almanac?year=2027" },
     { label: "근무일수 개선 · 필수 5개 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47087922555" },
     { label: "최신 성공 뉴스 예약 · 12월 2일 22:48 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46895448099" },
     { label: "19:51 KST 뉴스 수동 보완 · 빌드 성공, 내용 변경 없음", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47090193620" },
+    { label: "20:12 KST 뉴스 수동 보완 · 뉴스 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547" },
     ...decThirdAfternoonReview.sources,
   ],
 };

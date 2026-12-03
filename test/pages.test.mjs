@@ -269,6 +269,8 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   assert.match(latest, /이전 12월 3일 14:13 KST: 한국 2026-11-02~12-02[^]*?HTTP 429[^]*?너무 좁음[^]*?처음 100개만 표시/);
   assert.match(latest, /19:13 KST<\/time> · 한국 2026-11-03~12-03[^]*?HTTP 429[^]*?너무 좁음[^]*?시작일·종료일을 포함한 기간/);
   assert.match(latest, /href="https:\/\/everyhub\.github\.io\/tools\/workdays\/"/);
+  assert.match(latest, /20:12 KST 수동 보완은 뉴스 Chromium 감사와 Pages 배포에 성공했습니다\.[^]*?수동 실행은 예약 성공으로 세지 않습니다\./);
+  assert.match(latest, /href="https:\/\/github\.com\/everyhub\/everyhub\.github\.io\/actions\/runs\/47093639547"/);
   assert.match(latest, /09:13 KST: 네이버 데이터랩 2026-11-01~12-02[^]*?전역일 계산기[^]*?접근 불가[^]*?100일째[^]*?앞선 12월 2일 19:13 KST 점검: 한국 2026-11-02~12-01[^]*?30년은 360개월/);
   assert.match(html, /id="proposal-military-discharge-date"[^]*?보류[^]*?병무청·국방부 원문 접근 불가/);
   assert.match(latest, /hashKey=N_933ff0341606d2d072cee3df8ed01e98/);
@@ -425,6 +427,14 @@ test('관리 요청과 Markdown 감사 내보내기는 같은 순서·상태·�
       assert.match(html, new RegExp(`data-audit-status="${item.status}"`));
     }
   }
+});
+
+test('12월 3일 저녁 뉴스 수동 보완은 감사·배포 성공을 예약 성공과 구분한다', () => {
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-03-evening');
+  assert.match(row.reason, /20:12 KST 수동 보완은 뉴스 Chromium 감사와 Pages 배포에 성공했습니다\.[^]*?수동 실행은 예약 성공으로 세지 않습니다\./);
+  const item = row.items.find(({ requirement }) => requirement === '20:12 KST 수동 뉴스 보완');
+  assert.ok(hasCompletionEvidence(item));
+  assert.deepEqual(item.links, ['https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547']);
 });
 
 test('11월 28일 후속 검증은 추가 없음, 브라우저 감사 및 뉴스 예약 로그를 기록한다', () => {

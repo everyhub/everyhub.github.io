@@ -568,6 +568,8 @@ export const auditItems = {
     verified('Pages 배포 이후 뉴스 예약 조회', 'https://github.com/everyhub/everyhub.github.io/actions/runs/46895448099', '19:50 KST 기준 최신 성공 예약은 12월 2일 22:48 KST, 직전 30분 밖입니다. 진행 중인 뉴스·Pages 작업은 없었습니다.'),
     verified('수동 뉴스 보완과 운영 뉴스 자료', 'https://github.com/everyhub/everyhub.github.io/actions/runs/47090193620', '19:51 KST 수동 보완은 기사 112건·피드 실패 0건(Actions 주석)으로 빌드에 성공했습니다. 내용이 같아 뉴스 브라우저 감사와 배포가 생략됐습니다. 운영 스냅샷 14개 피드·112건과 국내 IT 기사 표시를 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa4.blob.core.windows.net)는 DNS 조회 실패로 접근 불가이며, 건수와 배포 생략 사유는 Actions 빌드 주석으로 대조했습니다.', '접근 불가', ['https://github.com/everyhub/everyhub.github.io/actions/runs/47090193620']),
+    verified('20:12 KST 수동 뉴스 보완', 'https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547', '직전 30분에 성공한 예약이 없어 수동 실행했습니다. 뉴스 Chromium 감사와 Pages 배포가 성공했고, Actions 주석 기준 기사 112건·피드 실패 0건입니다. 운영 뉴스 HTTP 200과 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('20:12 KST 수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa16.blob.core.windows.net)에 연결할 수 없어 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 주석에서 확인했습니다.', '접근 불가', ['https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547']),
   ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
