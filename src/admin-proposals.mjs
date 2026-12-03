@@ -140,9 +140,11 @@ const dateDifferenceTool = { label: "디데이·날짜 차이 계산기", url: "
 export const latestFeatureReview = {
   reviewedAt: "2026-12-03 09:13",
   outcome: "추가 없음",
-  reason: "네이버 데이터랩 2026-11-01~12-02 국내 일간 비교에서 ‘전역일 계산기’는 32일 모두 양의 상대 지수(평균 27.46)로 이미 제공 중인 BMI 계산기(31.26)와 비슷했고, ‘학점 계산기’ 32.84, ‘연말정산 계산기’ 11.12, ‘출산예정일 계산기’ 2.29였습니다. 상대 지수이며 절대 검색량은 아닙니다. 전역일은 수요가 확인됐지만 병역법 제18조는 육군 2년·해군 2년 2개월·공군 2년 3개월이고 현재 18·20·21개월은 제19조에 따른 국방부 조정입니다. 병무청·국방부 원문이 접근 불가여서 군별 현재 복무기간을 공식 원문으로 전수 확인하지 못해 보류합니다. 학점은 대학마다 만점과 환산 기준이 달라 공통 공식 기준이 없어 제외, 출산예정일은 상대 수요가 낮아 보류, 연말정산은 2026년 귀속 공식 안내 대조 전이라 보류를 유지합니다. 대신 기존 디데이 계산기에 두 날짜의 요일과, 지난 날을 1일째로 센 날수(예: D+99는 100일째)를 함께 표시했습니다. Google Trends는 HTTP 429였습니다. 앞선 12월 2일 19:13 KST 점검: " + eveningFeatureReview.reason,
+  reason: "네이버 데이터랩 2026-11-01~12-02 국내 일간 비교에서 ‘전역일 계산기’는 32일 모두 양의 상대 지수(평균 27.46)로 이미 제공 중인 BMI 계산기(31.26)와 비슷했고, ‘학점 계산기’ 32.84, ‘연말정산 계산기’ 11.12, ‘출산예정일 계산기’ 2.29였습니다. 상대 지수이며 절대 검색량은 아닙니다. 전역일은 수요가 확인됐지만 병역법 제18조는 육군 2년·해군 2년 2개월·공군 2년 3개월이고 현재 18·20·21개월은 제19조에 따른 국방부 조정입니다. 병무청·국방부 원문이 접근 불가여서 군별 현재 복무기간을 공식 원문으로 전수 확인하지 못해 보류합니다. 학점은 대학마다 만점과 환산 기준이 달라 공통 공식 기준이 없어 제외, 출산예정일은 상대 수요가 낮아 보류, 연말정산은 2026년 귀속 공식 안내 대조 전이라 보류를 유지합니다. 대신 기존 디데이 계산기에 두 날짜의 요일과, 지난 날을 1일째로 센 날수(예: D+99는 100일째)를 함께 표시했습니다. Google Trends는 HTTP 429였습니다. 커밋 9457233의 필수 5개 브라우저 감사와 Pages 배포가 성공했습니다. 09:47 KST 기준 최근 성공 뉴스 예약(12월 2일 22:48 KST)은 직전 30분 밖이어서 수동 보완을 실행했고 기사 112건·피드 실패 0건이었습니다. 수동 실행은 예약 성공으로 세지 않습니다. 앞선 12월 2일 19:13 KST 점검: " + eveningFeatureReview.reason,
   sources: [
     decThirdDemand, militaryServiceAct, militaryServiceDecree, socialServicePolicy, mmaDuration, dateDifferenceTool,
+    { label: "디데이 개선 · 필수 5개 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47004022542" },
+    { label: "뉴스 · 09:47 KST 수동 보완 성공 (기사 112건·피드 실패 0건, Actions 주석)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47006179994" },
     { label: "Google Trends · 한국 최근 1개월 (HTTP 429)", url: "https://trends.google.com/trends/explore?date=today%201-m&geo=KR&q=BMI%20%EA%B3%84%EC%82%B0%EA%B8%B0" },
     ...eveningFeatureReview.sources,
   ],
