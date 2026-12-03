@@ -159,7 +159,8 @@ const textCompareTool = { label: "텍스트 비교 도구", url: "https://everyh
 export const latestFeatureReview = {
   reviewedAt: "2026-12-03 14:13",
   outcome: "추가 없음",
-  reason: "한국 2026-11-02~12-02의 QR 코드 리더·PDF 페이지 번호 넣기를 기존 온라인 타이머·글자 수 세기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱·모바일 접근 불가로 최근 수요 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 일치 검색어가 없었지만 수요가 없다는 뜻은 아닙니다. 네이버 검색에서 ZXing 등 QR 읽기 사례는 찾았지만 검색량 근거가 아니며 ISO·덴소웨이브 표준 자료와 Adobe PDF 도구는 접근 불가였습니다. 2027년 확정 예산의 서민금융 확대는 세부 적용 요건 확인 전 보류하고, 전기차·핵심부품 생산세액공제 추진안은 특정 제조 기업 대상이라 너무 좁음으로 기존 제외를 유지합니다. 국세청 2026년 개정세법 요약·서식과 귀속연도 신고안내 전체는 구분해 연말정산 계산기도 보류합니다. 대신 기존 텍스트 비교에서 다른 줄이 100개를 넘으면 결과와 복사 내용에 처음 100개만 표시한다고 안내합니다. 필수 감사·Pages 배포·운영 반영 및 뉴스 예약 결과는 확인 전입니다. 이전 12월 3일 " + decThirdMorningReview.reviewedAt.slice(-5) + " KST: " + decThirdMorningReview.reason,
+  reason: "한국 2026-11-02~12-02의 QR 코드 리더·PDF 페이지 번호 넣기를 기존 온라인 타이머·글자 수 세기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱·모바일 접근 불가로 최근 수요 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 일치 검색어가 없었지만 수요가 없다는 뜻은 아닙니다. 네이버 검색에서 ZXing 등 QR 읽기 사례는 찾았지만 검색량 근거가 아니며 ISO·덴소웨이브 표준 자료와 Adobe PDF 도구는 접근 불가였습니다. 2027년 확정 예산의 서민금융 확대는 세부 적용 요건 확인 전 보류하고, 전기차·핵심부품 생산세액공제 추진안은 특정 제조 기업 대상이라 너무 좁음으로 기존 제외를 유지합니다. 국세청 2026년 개정세법 요약·서식과 귀속연도 신고안내 전체는 구분해 연말정산 계산기도 보류합니다. 대신 기존 텍스트 비교에서 다른 줄이 100개를 넘으면 결과와 복사 내용에 처음 100개만 표시한다고 안내합니다. 입력을 고치면 이전 결과는 지워집니다. " +
+    "커밋 f159b67에서 npm test 130건과 로컬 필수 5개 프로필이 통과했고 Pages 감사·배포와 운영 390·1440px 동작을 확인했습니다. 14:37 KST 기준 최신 성공 뉴스 예약은 전날 22:48 KST로 직전 30분 밖이었습니다. 14:37 KST 수동 보완은 빌드·Chromium 뉴스 감사·Pages 배포 성공이며, 원본 로그는 접근 불가였으나 Actions 빌드 주석은 기사 112건·피드 실패 0건이고 운영 스냅샷은 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다. 이전 12월 3일 " + decThirdMorningReview.reviewedAt.slice(-5) + " KST: " + decThirdMorningReview.reason,
   sources: [
     decThirdAfternoonDemand, retryDatalab,
     { label: "모바일 네이버 데이터랩 (접근 불가)", url: "https://m.datalab.naver.com/keyword/trendSearch.naver" },
@@ -169,6 +170,11 @@ export const latestFeatureReview = {
     { label: "덴소웨이브 · QR 코드 소개 (접근 불가)", url: "https://www.qrcode.com/en/" },
     { label: "Adobe Acrobat · PDF 페이지 번호 넣기 (접근 불가)", url: "https://www.adobe.com/acrobat/online/add-page-numbers-to-pdf.html" },
     confirmedBudget, decEvPolicy, taxGuide, textCompareTool,
+    { label: "텍스트 비교 개선 · 필수 5개 브라우저 감사와 Pages 배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47042519968" },
+    { label: "최신 성공 뉴스 예약 · 12월 2일 22:48 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/46895448099" },
+    { label: "뉴스 · 14:37 KST 수동 보완 빌드·배포 성공 (기사 112건·피드 실패 0건, Actions 주석)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47043975071" },
+    { label: "W3C · High Resolution Time (재조회 접근 불가)", url: "https://www.w3.org/TR/hr-time-3/" },
+    { label: "정책브리핑 · 12월 시행법령 (재조회 접근 불가)", url: "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658" },
     ...decThirdMorningReview.sources,
   ],
 };

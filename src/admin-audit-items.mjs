@@ -552,8 +552,12 @@ export const auditItems = {
   'daily-feature-review-2026-12-03-afternoon': [
     open('최근 국내 검색 수요 집계', '한국 2026-11-02~12-02의 온라인 타이머·QR 코드 리더·PDF 페이지 번호 넣기·글자 수 세기를 비교하려 했으나 Google Trends HTTP 429와 네이버 데이터랩 데스크톱·모바일 접근 불가로 수요는 미확인입니다. 급상승 RSS 10건에 일치 항목이 없지만 수요 없음으로 해석하지 않습니다.', '미확인', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://trends.google.com/trending/rss?geo=KR']),
     open('후보 공식 근거와 추가 여부', '추가 없음. 정책브리핑의 2027년 확정 예산은 개별 대출 요건 확인 전 보류, 전기차·핵심부품 생산세액공제 추진안은 특정 제조 기업 대상이라 너무 좁음으로 기존 제외를 유지합니다. QR 표준·덴소웨이브·Adobe는 접근 불가였습니다.', '부분', ['https://www.korea.kr/news/policyNewsView.do?newsId=148977090', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977008', 'https://www.iso.org/standard/83389.html', 'https://www.qrcode.com/en/']),
-    open('텍스트 비교 안내 감사·배포·운영 확인', '100개를 넘는 다른 줄의 결과에 표시 한도를 안내하도록 구현했으며 필수 감사·배포·운영 결과는 확인 전입니다.', '미확인', ['https://everyhub.github.io/tools/text-compare/']),
-    open('뉴스 예약 및 보완 확인', '이번 실행의 Pages 배포가 끝난 뒤 최신 뉴스 예약을 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    open('기타 출처 재조회', 'W3C High Resolution Time은 DNS 조회 실패, 12월 시행법령 브리핑은 연결 시간 초과로 접근 불가입니다. 공식 기준 변경에 사용하지 않았습니다.', '접근 불가', ['https://www.w3.org/TR/hr-time-3/', 'https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658']),
+    verified('텍스트 비교 로컬 감사와 Pages 배포', repo + '/actions/runs/47042519968', '커밋 f159b67의 npm test 130건과 CI=true npm run audit 필수 5개 프로필 문제 0건, Pages의 Browser audit (5 required profiles)와 deploy 성공을 확인했습니다.'),
+    verified('운영 텍스트 비교 안내와 외부 전송 없음', '/tools/text-compare/', '운영 390·1440px에서 100줄과 101줄 표시, Tab·Enter 제출, 편집 후 이전 결과 복사 차단, 안내가 들어간 결과 복사와 초기화를 확인했습니다. 가로 넘침·콘솔 오류·외부 요청은 0건이며 홈·관리 두 탭·사이트맵도 HTTP 200입니다.'),
+    verified('최근 뉴스 예약 조회', repo + '/actions/runs/46895448099', '14:37 KST 기준 최신 성공 예약이 12월 2일 22:48 KST에 시작해 직전 30분 밖이었으며 진행 중인 뉴스·Pages 작업이 없었습니다.'),
+    verified('수동 뉴스 보완 빌드·Chromium 감사·Pages 배포', repo + '/actions/runs/47043975071', '14:37 KST 수동 보완은 뉴스 내용이 변경되어 빌드·Chromium 뉴스 감사·Pages 배포에 성공했습니다. Actions 빌드 주석은 기사 112건·피드 실패 0건이고 운영 뉴스와 스냅샷은 HTTP 200이며 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa10.blob.core.windows.net)는 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 빌드 주석으로 대조했습니다.', '접근 불가', [repo + '/actions/runs/47043975071']),
   ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
