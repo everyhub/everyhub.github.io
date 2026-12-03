@@ -266,7 +266,9 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
   }
   assert.match(html, /최근 점검: 추가 없음/);
   const latest = html.match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
-  assert.match(latest, /19:13 KST<\/time> · 한국 2026-11-02~12-01[^]*?30년은 360개월/);
+  assert.match(latest, /09:13 KST<\/time> · 네이버 데이터랩 2026-11-01~12-02[^]*?전역일 계산기[^]*?접근 불가[^]*?100일째[^]*?앞선 12월 2일 19:13 KST 점검: 한국 2026-11-02~12-01[^]*?30년은 360개월/);
+  assert.match(html, /id="proposal-military-discharge-date"[^]*?보류[^]*?병무청·국방부 원문 접근 불가/);
+  assert.match(latest, /hashKey=N_933ff0341606d2d072cee3df8ed01e98/);
   assert.match(latest, /19:44 KST 기준 최근 성공 뉴스 예약[^]*?19:45 KST 수동 보완[^]*?기사 112건·피드 실패 0건/);
   assert.match(latest, /actions\/runs\/46864320110/);
   assert.match(latest, /14:13 KST 점검: 한국 2026-11-02~12-01[^]*?전각 숫자·쉼표·하이픈/);

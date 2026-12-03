@@ -36,10 +36,10 @@
 
 ## 로컬 실행과 검증
 
-Node.js 22 이상(운영 CI는 24)을 사용합니다. 빌드·단위 테스트에는 설치가 필요하지 않으며 브라우저 감사에만 Playwright를 사용합니다. 현재 작업 환경의 Node가 기본 PATH에 없으면 `~/.nvm/versions/node/v24.22.2/bin`을 PATH에 추가합니다.
+Node.js 22 이상(운영 CI는 24)을 사용합니다. 빌드·단위 테스트에는 설치가 필요하지 않으며 브라우저 감사에만 Playwright를 사용합니다. 현재 작업 환경의 Node가 기본 PATH에 없으면 `~/.nvm/versions/node/v24.22.3/bin`을 PATH에 추가합니다.
 
 ```sh
-export PATH="$HOME/.nvm/versions/node/v24.22.2/bin:$PATH"
+export PATH="$HOME/.nvm/versions/node/v24.22.3/bin:$PATH"
 npm test
 npm run build
 npm ci
@@ -176,6 +176,9 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 - [AI 프롬프트 포춘쿠키](https://everyhub.github.io/play/prompt-fortune-cookie/)는 6개 주제의 한국어 질문 102개를 브라우저 난수로 뽑습니다. 현재 탭에서 최근에 뽑은 질문 12개를 피해 뽑고 새로고침하면 기록이 지워집니다. 질문을 복사한 뒤 ChatGPT·Gemini·Claude를 새 탭에서 열어 직접 붙여 넣을 수 있습니다. 뽑기와 복사 중 외부 요청은 발생하지 않으며, 질문을 외부 서비스에 자동으로 보내지 않습니다.
 
 ## 다음에 확인할 일
+
+- **2026-12-03 09:13 KST 자동 기능 점검 — 추가 없음.** [네이버 데이터랩 11월 1일~12월 2일 국내 일간 비교](https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_933ff0341606d2d072cee3df8ed01e98)의 평균 상대 지수(절대 검색량 아님)는 학점 계산기 32.84, 기존 BMI 계산기 31.26, 전역일 계산기 27.46, 연말정산 계산기 11.12, 출산예정일 계산기 2.29였습니다. 전역일은 수요가 있지만 [병역법](https://www.law.go.kr/법령/병역법) 제18조의 법정 기간과 현재 국방부 조정 기간(제19조)이 다르고 병무청·국방부 원문이 접근 불가여서 보류합니다. [정책브리핑](https://www.korea.kr/news/policyNewsView.do?newsId=148966925)에서는 사회복무요원 21개월만 확인했습니다. 학점은 대학별 기준이 달라 공식 근거 없음으로 제외, 출산예정일은 낮은 수요로 보류합니다. Google Trends는 HTTP 429였습니다. [디데이 계산기](https://everyhub.github.io/tools/date-difference/)에 두 날짜의 요일과 지난 날을 1일째로 센 날수(D+99는 100일째)를 추가했습니다.
+  - **다음 확인:** 병무청 복무기간 안내 원문에 접근할 수 있으면 전역일 계산기를 다시 검토합니다.
 
 - **2026-12-02 19:13 KST 자동 기능 점검 — 추가 없음.** [Google Trends 한국 11월 2일~12월 1일 비교](https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=K%ED%8C%A8%EC%8A%A4%20%ED%99%98%EA%B8%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0)는 HTTP 429, [네이버 데이터랩](https://datalab.naver.com/keyword/trendSearch.naver)은 접근 불가로 원본 집계를 확인하지 못했습니다. 기존 글자 수 세기는 중복이며, [네이버 PDF 쪽 번호 도구 검색](https://search.naver.com/search.naver?query=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0)에서 Adobe·iLovePDF·PDF24는 검색됐지만 업체 사이트·ISO는 접근 불가였고 검색 결과는 수요 집계가 아닙니다. 모바일 데이터랩·AnyHelp·K-패스 공식 사이트도 접근 불가였습니다. [모두의카드 청소년 확대](https://www.korea.kr/news/policyNewsView.do?newsId=148976499)는 세부 환급 조건과 수요 확인 전 보류, [전기차·핵심부품 생산세액공제 추진안](https://www.korea.kr/news/policyNewsView.do?newsId=148977008)은 특정 제조 기업 대상이라 너무 좁음으로 제외했습니다. [기존 스트레스 DSR 계산기](https://everyhub.github.io/tools/stress-dsr/)에 상환 기간 입력 예시(30년은 360개월)를 넣었습니다. 계산 기준·브라우저 내 처리 방식은 유지합니다.
   - **검수·운영:** 커밋 `8b60346`의 `npm test` 130건, 로컬 필수 5개 브라우저 프로필 문제 0건, [Pages 감사·배포](https://github.com/everyhub/everyhub.github.io/actions/runs/46862549141) 성공을 확인했습니다. 운영 390·1440px에서 상환 기간 예시, Enter 제출, 정상·경계·오류 입력, 복사·초기화, 가로 넘침·콘솔 오류·외부 요청 0건과 관리 두 탭의 반영을 확인했습니다. Playwright 화면 캡처를 감사에 동시에 켜면 WebKit이 캡처용 스타일을 삽입해 CSP 콘솔 오류가 발생하므로 캡처와 필수 감사를 분리했습니다. 계산 기준을 바꾸지 않았으며 [금융위원회 후속 자료](https://www.fsc.go.kr/no010101/85432)와 [한국주택금융공사 상환방식 안내](https://www.hf.go.kr/ko/sub01/sub01_01_01.do)의 재조회는 접근 불가였습니다.

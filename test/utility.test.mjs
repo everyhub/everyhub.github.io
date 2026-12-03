@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { ageAt, characterLimit, convertArea, countText, difference, fitImage } from '../src/utility.mjs';
+import { ageAt, characterLimit, convertArea, countText, difference, fitImage, weekday } from '../src/utility.mjs';
 import { lunarToSolar, solarToLunar } from '../src/lunar-calendar.mjs';
 import { utilityPages } from '../src/utility-pages.mjs';
 import { utilityGroups, utilitySections } from '../src/utility-config.mjs';
@@ -32,6 +32,8 @@ test('날짜 차이는 윤일과 역방향을 반영하며 존재하지 않는 �
   assert.throws(() => difference('2026-02-29', '2026-03-01'), /존재하지 않는/);
   assert.equal(difference('1900-01-01', '1900-01-02'), 1);
   assert.equal(difference('2100-12-30', '2100-12-31'), 1);
+  assert.deepEqual(['2026-12-03', '1900-01-01', '2100-12-31', '2024-02-29'].map(weekday), ['목', '월', '금', '목']);
+  assert.throws(() => weekday('2026-02-29'), /존재하지 않는/);
   for (const date of ['', '123456-01-01', '1899-12-31', '2101-01-01']) {
     assert.throws(() => ageAt(date, '2026-03-01'), /네 자리 연도/);
     assert.throws(() => worldTime(date, '12:00'), /네 자리 연도/);

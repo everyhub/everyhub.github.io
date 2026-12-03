@@ -166,6 +166,13 @@ const requests = [
     reason: "커밋 8b60346의 필수 5개 브라우저 감사와 Pages 배포를 완료하고 운영 390·1440px 동작과 관리 두 탭 반영을 확인했습니다. 19:44 KST 기준 최신 성공 뉴스 예약(00:54 KST)은 직전 30분 밖이었습니다. 19:45 KST 수동 보완은 빌드·Chromium 뉴스 감사·Pages 배포에 성공했습니다. 원본 로그 저장소는 접근 불가였으나 Actions 주석 기사 112건·피드 실패 0건과 운영 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
     links: ["https://www.korea.kr/news/policyNewsView.do?newsId=148976499", "https://www.korea.kr/news/policyNewsView.do?newsId=148977008", "https://everyhub.github.io/tools/stress-dsr/", "https://github.com/everyhub/everyhub.github.io/actions/runs/46862549141", "https://github.com/everyhub/everyhub.github.io/actions/runs/46684786360", "https://github.com/everyhub/everyhub.github.io/actions/runs/46864320110"],
   },
+  {
+    time: "2026-12-03 09:13", id: "daily-feature-review-2026-12-03-morning",
+    request: "자동 기능 점검(12월 3일 09:13 예약)", status: "부분",
+    reflection: "추가 없음. 네이버 데이터랩 11월 1일~12월 2일 비교에서 전역일 계산기 수요(평균 27.46, 기존 BMI 31.26)는 확인했지만 병무청·국방부 원문 접근 불가로 군별 현재 복무기간을 공식 원문으로 확인하지 못해 보류했습니다. 학점 계산기는 공통 공식 기준 없음으로 제외, 출산예정일은 낮은 상대 수요로 보류했습니다. 기존 디데이 계산기에 두 날짜의 요일과 지난 날을 1일째로 센 날수를 추가했습니다.",
+    reason: "배포·운영 확인과 뉴스 예약 점검 결과는 관리 감사 항목에 기록합니다.",
+    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_933ff0341606d2d072cee3df8ed01e98", "https://www.law.go.kr/법령/병역법", "https://www.korea.kr/news/policyNewsView.do?newsId=148966925", "https://everyhub.github.io/tools/date-difference/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

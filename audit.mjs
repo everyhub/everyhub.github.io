@@ -1140,6 +1140,17 @@ async function auditViewport(origin) {
           if (!/2028-06-23/.test(await form.locator('output').textContent())) issue('Wrong leap lunar to solar result');
           cases += 2;
         }
+        if (route === '/tools/date-difference/') {
+          const output = form.locator('output');
+          await form.locator('[name="reference"]').fill('2026-12-03');
+          await form.locator('[name="target"]').fill('2026-08-26');
+          await form.locator('[type="submit"]').click();
+          if (!/D\+99 · 99일 지남\n목표일을 1일째로 세면 기준일은 100일째\n기준일 2026-12-03\(목\) · 목표일 2026-08-26\(수\)/.test(await output.textContent())) issue('D-day past result is missing the 1st-day count or weekdays');
+          await form.locator('[name="target"]').fill('2026-12-25');
+          await form.locator('[type="submit"]').click();
+          if (!/^D-22 · 22일 남음\n기준일 2026-12-03\(목\) · 목표일 2026-12-25\(금\)$/.test((await output.textContent()).trim())) issue('D-day future result is wrong');
+          cases += 2;
+        }
         if (route === '/tools/energy-requirement/') {
           const start = requests.length;
           const output = form.locator('output');

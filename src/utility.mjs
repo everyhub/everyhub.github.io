@@ -35,6 +35,10 @@ export function difference(start, end) {
   return (parseDate(end) - parseDate(start)) / DAY;
 }
 
+export function weekday(value) {
+  return '일월화수목금토'[parseDate(value).getUTCDay()];
+}
+
 export function ageAt(birth, date) {
   if (difference(birth, date) < 0) throw new Error('기준일은 생년월일보다 빠를 수 없습니다.');
   return Number(date.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(date.slice(5) < birth.slice(5));

@@ -541,6 +541,11 @@ export const auditItems = {
     verified('수동 뉴스 보완 빌드·Chromium 감사·배포', repo + '/actions/runs/46864320110', '19:45 KST 수동 보완에서 빌드·Chromium 뉴스 감사·Pages 배포가 성공했습니다. Actions 주석 기사 112건·피드 실패 0건, 운영 뉴스 스냅샷 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa16.blob.core.windows.net)는 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 빌드 주석에서 확인했습니다.', '접근 불가', [repo + '/actions/runs/46864320110']),
   ],
+  'daily-feature-review-2026-12-03-morning': [
+    verified('최근 국내 검색 수요 집계', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_933ff0341606d2d072cee3df8ed01e98', '네이버 데이터랩 2026-11-01~12-02 일간 상대 지수(전체 기기·성별·연령)에서 학점 계산기 32.84, BMI 계산기 31.26(기존 도구), 전역일 계산기 27.46, 연말정산 계산기 11.12, 출산예정일 계산기 2.29의 평균을 확인했습니다. 절대 검색량이 아닙니다. Google Trends는 HTTP 429였습니다.'),
+    open('전역일 계산기 공식 복무기간', '병역법 제18조(육군 2년·해군 2년 2개월·공군 2년 3개월)와 제19조 조정 근거, 시행령 제27조(입영한 날부터 기산)는 확인했습니다. 현재 18·20·21개월의 국방부·병무청 원문은 접근 불가여서 기능을 추가하지 않았습니다.', '접근 불가', ['https://www.law.go.kr/법령/병역법', 'https://www.mma.go.kr/minwon/contents.do?mc=mma0000728']),
+    verified('디데이 계산기 요일·1일째 표시 로컬 검사', '/tools/date-difference/', 'npm test와 CI=true npm run audit 필수 5개 프로필에서 2026-12-03 기준 2026-08-26은 D+99·100일째, 2026-12-25는 D-22와 각 요일 표시를 검사했습니다.'),
+  ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
     open('새 검사와 뉴스 예약의 장기 안정성', '전체 Pages 감사와 운영 동작, 뉴스 수동 실행을 확인하더라도 이후 자동 예약의 반복 안정성은 별도 확인이 필요합니다.', '미확인', [repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),

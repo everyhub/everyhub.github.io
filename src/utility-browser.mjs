@@ -1,4 +1,4 @@
-import { ageAt, characterLimit, convertArea, countText, difference, fitImage } from './utility.mjs';
+import { ageAt, characterLimit, convertArea, countText, difference, fitImage, weekday } from './utility.mjs';
 import * as extra from './utility-extra.mjs';
 import { cropWindow, drawQR, makePDF, passportSize } from './utility-files.mjs';
 import { lunarToSolar, solarToLunar } from './lunar-calendar.mjs';
@@ -49,7 +49,9 @@ const calculate = {
   age: () => `만 ${ageAt(fields.birth.value, fields.reference.value)}세`,
   'date-difference'() {
     const days = difference(fields.reference.value, fields.target.value);
-    return days === 0 ? 'D-day · 기준일과 같은 날' : days > 0 ? `D-${number(days)} · ${number(days)}일 남음` : `D+${number(-days)} · ${number(-days)}일 지남`;
+    const result = days === 0 ? 'D-day · 기준일과 같은 날' : days > 0 ? `D-${number(days)} · ${number(days)}일 남음` : `D+${number(-days)} · ${number(-days)}일 지남`;
+    const dates = `기준일 ${fields.reference.value}(${weekday(fields.reference.value)}) · 목표일 ${fields.target.value}(${weekday(fields.target.value)})`;
+    return `${result}${days < 0 ? `\n목표일을 1일째로 세면 기준일은 ${number(1 - days)}일째` : ''}\n${dates}`;
   },
   'area-converter'() {
     return `${number(convertArea(fields.area.valueAsNumber, fields.unit.value))} ${fields.unit.value === 'm2' ? '평' : '㎡'}`;

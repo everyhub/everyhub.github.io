@@ -110,7 +110,7 @@ const afternoonFeatureReview = {
 const decEveningComparison = { label: "Google Trends · 한국 11월 2일~12월 1일 후보 비교 (HTTP 429)", url: "https://trends.google.com/trends/explore?date=2026-11-02%202026-12-01&geo=KR&q=K%ED%8C%A8%EC%8A%A4%20%ED%99%98%EA%B8%89%20%EA%B3%84%EC%82%B0%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,%EA%B8%80%EC%9E%90%20%EC%88%98%20%EC%84%B8%EA%B8%B0" };
 const decEvPolicy = { label: "정책브리핑 · 전기차·핵심부품 생산세액공제 추진", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977008" };
 
-export const latestFeatureReview = {
+const eveningFeatureReview = {
   reviewedAt: "2026-12-02 19:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-02~12-01의 K패스 환급 계산기·PDF 페이지 번호 넣기·QR 코드 리더를 기존 글자 수 세기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 접근 불가(오류 화면)로 원본 집계를 확보하지 못했습니다. 한국 급상승 검색 10건에는 후보와 정확히 일치하는 제목이 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 Adobe·iLovePDF·PDF24 PDF 쪽 번호 도구는 검색됐지만 개별 사이트와 ISO 표준은 접근 불가이며 검색 결과는 수요 집계가 아닙니다. 모바일 데이터랩·AnyHelp·K-패스 공식 사이트도 접근 불가였습니다. 모두의카드 청소년 확대 공식 발표는 확인했지만 세부 환급 조건과 최근 수요가 미확인이라 보류합니다. 전기차·핵심부품 생산세액공제는 특정 제조 기업 대상이고 아직 추진 중이라 너무 좁음으로 제외합니다. 기존 스트레스 DSR 계산기의 상환 기간 입력에 30년은 360개월이라는 예시를 넣었습니다. 계산식·요율·전송 방식은 그대로입니다. 운영 390·1440px에서 정상·경계·오류 입력, 키보드 제출·복사·초기화와 외부 요청 0건을 확인했습니다. 19:44 KST 기준 최근 성공 뉴스 예약은 당일 00:54 KST 시작으로 직전 30분 밖이었습니다. 19:45 KST 수동 보완은 빌드·Chromium 뉴스 감사·Pages 배포에 성공했습니다. 원본 로그 저장소는 접근 불가였으나 Actions 주석은 기사 112건·피드 실패 0건이며 운영 스냅샷에서도 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 앞선 14:13 KST 점검: " + afternoonFeatureReview.reason,
@@ -130,7 +130,61 @@ export const latestFeatureReview = {
   ],
 };
 
+const decThirdDemand = { label: "네이버 데이터랩 · 5개 후보 일간 비교 (2026-11-01~12-02, 상대 지수)", url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_933ff0341606d2d072cee3df8ed01e98" };
+const militaryServiceAct = { label: "국가법령정보센터 · 병역법 제18조·제19조 (현역병 복무기간과 조정)", url: "https://www.law.go.kr/법령/병역법" };
+const militaryServiceDecree = { label: "국가법령정보센터 · 병역법 시행령 제27조 (입영한 날부터 기산)", url: "https://www.law.go.kr/법령/병역법시행령" };
+const socialServicePolicy = { label: "대한민국 정책브리핑 · 사회복무요원 21개월 복무기간 언급", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148966925" };
+const mmaDuration = { label: "병무청 · 입영신청 절차 및 복무기간 (접근 불가)", url: "https://www.mma.go.kr/minwon/contents.do?mc=mma0000728" };
+const dateDifferenceTool = { label: "디데이·날짜 차이 계산기", url: "https://everyhub.github.io/tools/date-difference/" };
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-03 09:13",
+  outcome: "추가 없음",
+  reason: "네이버 데이터랩 2026-11-01~12-02 국내 일간 비교에서 ‘전역일 계산기’는 32일 모두 양의 상대 지수(평균 27.46)로 이미 제공 중인 BMI 계산기(31.26)와 비슷했고, ‘학점 계산기’ 32.84, ‘연말정산 계산기’ 11.12, ‘출산예정일 계산기’ 2.29였습니다. 상대 지수이며 절대 검색량은 아닙니다. 전역일은 수요가 확인됐지만 병역법 제18조는 육군 2년·해군 2년 2개월·공군 2년 3개월이고 현재 18·20·21개월은 제19조에 따른 국방부 조정입니다. 병무청·국방부 원문이 접근 불가여서 군별 현재 복무기간을 공식 원문으로 전수 확인하지 못해 보류합니다. 학점은 대학마다 만점과 환산 기준이 달라 공통 공식 기준이 없어 제외, 출산예정일은 상대 수요가 낮아 보류, 연말정산은 2026년 귀속 공식 안내 대조 전이라 보류를 유지합니다. 대신 기존 디데이 계산기에 두 날짜의 요일과, 지난 날을 1일째로 센 날수(예: D+99는 100일째)를 함께 표시했습니다. Google Trends는 HTTP 429였습니다. 앞선 12월 2일 19:13 KST 점검: " + eveningFeatureReview.reason,
+  sources: [
+    decThirdDemand, militaryServiceAct, militaryServiceDecree, socialServicePolicy, mmaDuration, dateDifferenceTool,
+    { label: "Google Trends · 한국 최근 1개월 (HTTP 429)", url: "https://trends.google.com/trends/explore?date=today%201-m&geo=KR&q=BMI%20%EA%B3%84%EC%82%B0%EA%B8%B0" },
+    ...eveningFeatureReview.sources,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "military-discharge-date",
+    title: "전역일 계산기",
+    what: "입영일과 복무 형태로 전역 예정일과 남은 날을 계산하는 후보입니다.",
+    why: { text: "네이버 데이터랩 2026-11-01~12-02 국내 일간 비교에서 32일 모두 양의 상대 지수(평균 27.46)로, 이미 제공하는 BMI 계산기(31.26)와 비슷한 수준이었습니다. 절대 검색량은 아닙니다.", sources: [decThirdDemand] },
+    officialSources: [militaryServiceAct, militaryServiceDecree, socialServicePolicy, mmaDuration],
+    scope: "현역병(육군·해군·해병대·공군)과 사회복무요원의 정상 복무 만료일만 다루고 전역 보류·복무기간 불산입은 제외할 예정입니다.",
+    risks: "법률상 기간과 국방부 조정 기간이 다르므로 현재 군별 복무기간을 병무청·국방부 원문으로 확인해야 합니다. 사회복무요원 21개월만 정책브리핑에서 확인했습니다.",
+    createdAt: "2026-12-03 09:13",
+    status: "보류",
+    decision: "추가 없음: 수요는 확인했지만 병무청·국방부 원문 접근 불가로 군별 현재 복무기간을 공식 원문으로 확인하지 못해 보류합니다.",
+  },
+  {
+    id: "gpa-calculator",
+    title: "학점(평점) 계산기",
+    what: "과목별 학점과 성적으로 평균 평점을 계산하는 후보입니다.",
+    why: { text: "같은 비교에서 32일 모두 양의 상대 지수(평균 32.84)였습니다.", sources: [decThirdDemand] },
+    officialSources: [],
+    scope: "대학별 4.5·4.3 만점, 등급 환산, P/F 처리 기준이 서로 다릅니다.",
+    risks: "공통 공식 기준이 없어 특정 학교 규정을 일반 기준처럼 보이게 할 위험이 있습니다.",
+    createdAt: "2026-12-03 09:13",
+    status: "제외",
+    decision: "공식 근거 없음: 수요는 있으나 전국 공통 공식 기준이 없어 추가하지 않습니다.",
+  },
+  {
+    id: "due-date-calculator",
+    title: "출산예정일 계산기",
+    what: "마지막 생리 시작일로 출산 예정일과 임신 주수를 계산하는 후보입니다.",
+    why: { text: "같은 비교에서 평균 상대 지수 2.29로 다른 후보보다 크게 낮았습니다.", sources: [decThirdDemand] },
+    officialSources: [],
+    scope: "임신 중인 사람과 가족에 해당합니다.",
+    risks: "의료 판단으로 오해될 수 있고 공식 산식 원문을 확인하지 않았습니다.",
+    createdAt: "2026-12-03 09:13",
+    status: "보류",
+    decision: "추가 없음: 최근 상대 수요가 낮고 공식 산식 원문을 확인하지 않아 보류합니다.",
+  },
   {
     id: "ev-manufacturing-tax-credit",
     title: "전기차·핵심부품 생산세액공제 계산",
