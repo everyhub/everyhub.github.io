@@ -61,8 +61,11 @@ const calculate = {
   }),
   'text-compare'() {
     const rows = extra.compareLines(fields.first.value, fields.second.value);
-    return rows.length ? `다른 줄 ${number(rows.length)}개\n${rows.slice(0, 100).map(([i, a, b]) =>
-      `${i}행 · 원본: ${a ?? '(줄 없음)'}\n${i}행 · 비교: ${b ?? '(줄 없음)'}`).join('\n')}` : '두 텍스트가 같습니다.';
+    if (!rows.length) return '두 텍스트가 같습니다.';
+    const limit = 100;
+    const summary = `다른 줄 ${number(rows.length)}개${rows.length > limit ? ` · 처음 ${limit}개만 표시` : ''}`;
+    return `${summary}\n${rows.slice(0, limit).map(([i, a, b]) =>
+      `${i}행 · 원본: ${a ?? '(줄 없음)'}\n${i}행 · 비교: ${b ?? '(줄 없음)'}`).join('\n')}`;
   },
   workdays() {
     const { work, weekends, holidays, length } = extra.workdays(fields.start.value, fields.end.value);
@@ -701,9 +704,9 @@ if (tool === 'timer-stopwatch') {
   fields.vehicleType.addEventListener('change', syncVehicle);
   syncVehicle();
   result.value = calculate[tool]();
-} else if (tool === 'stress-dsr' || tool === 'electricity-bill' || tool === 'energy-requirement') {
+} else if (tool === 'stress-dsr' || tool === 'electricity-bill' || tool === 'energy-requirement' || tool === 'text-compare') {
   const clearResult = () => { result.value = ''; };
   form.addEventListener('input', clearResult);
   form.addEventListener('invalid', clearResult, true);
-  if (tool !== 'stress-dsr') result.value = calculate[tool]();
+  if (tool === 'electricity-bill' || tool === 'energy-requirement') result.value = calculate[tool]();
 } else if (tool === 'area-converter') result.value = calculate[tool]();

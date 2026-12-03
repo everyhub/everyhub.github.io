@@ -1151,6 +1151,34 @@ async function auditViewport(origin) {
           if (!/^D-22 · 22일 남음\n기준일 2026-12-03\(목\) · 목표일 2026-12-25\(금\)$/.test((await output.textContent()).trim())) issue('D-day future result is wrong');
           cases += 2;
         }
+        if (route === '/tools/text-compare/') {
+          const start = requests.length;
+          const [first, second] = await form.locator('textarea').all();
+          const output = form.locator('output');
+          const copy = form.locator('.convenience-copy');
+          const submit = form.getByRole('button', { name: '줄 비교', exact: true });
+          await first.fill('원본');
+          await second.fill('비교');
+          await submit.focus();
+          await submit.press('Enter');
+          if ((await output.textContent()).trim() !== '다른 줄 1개\n1행 · 원본: 원본\n1행 · 비교: 비교') issue('Single-line comparison is wrong');
+          await first.fill(Array(100).fill('원본').join('\n'));
+          await second.fill(Array(100).fill('비교').join('\n'));
+          await submit.click();
+          if (!(await output.textContent()).startsWith('다른 줄 100개\n')) issue('Complete 100-line comparison indicates truncation');
+          await second.fill(Array(101).fill('비교').join('\n'));
+          if (await output.textContent() || !await copy.isDisabled()) issue('Editing comparison left an old copyable result');
+          await submit.click();
+          const truncated = (await output.textContent()).trim();
+          if (!truncated.startsWith('다른 줄 101개 · 처음 100개만 표시\n') ||
+              !truncated.endsWith('100행 · 비교: 비교') || truncated.includes('101행')) issue('Truncated comparison is not clearly labeled');
+          await copy.click();
+          if (await page.evaluate(() => navigator.clipboard.readText()) !== truncated) issue('Copy did not include the comparison limit');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          if (await first.inputValue() || await second.inputValue() || await output.textContent() || !await copy.isDisabled()) issue('Text comparison reset left a copyable result');
+          if (requests.length !== start) issue('Text comparison made a network request');
+          cases += 5;
+        }
         if (route === '/tools/energy-requirement/') {
           const start = requests.length;
           const output = form.locator('output');

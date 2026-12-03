@@ -137,7 +137,7 @@ const socialServicePolicy = { label: "대한민국 정책브리핑 · 사회복�
 const mmaDuration = { label: "병무청 · 입영신청 절차 및 복무기간 (접근 불가)", url: "https://www.mma.go.kr/minwon/contents.do?mc=mma0000728" };
 const dateDifferenceTool = { label: "디데이·날짜 차이 계산기", url: "https://everyhub.github.io/tools/date-difference/" };
 
-export const latestFeatureReview = {
+const decThirdMorningReview = {
   reviewedAt: "2026-12-03 09:13",
   outcome: "추가 없음",
   reason: "네이버 데이터랩 2026-11-01~12-02 국내 일간 비교에서 ‘전역일 계산기’는 32일 모두 양의 상대 지수(평균 27.46)로 이미 제공 중인 BMI 계산기(31.26)와 비슷했고, ‘학점 계산기’ 32.84, ‘연말정산 계산기’ 11.12, ‘출산예정일 계산기’ 2.29였습니다. 상대 지수이며 절대 검색량은 아닙니다. 전역일은 수요가 확인됐지만 병역법 제18조는 육군 2년·해군 2년 2개월·공군 2년 3개월이고 현재 18·20·21개월은 제19조에 따른 국방부 조정입니다. 병무청·국방부 원문이 접근 불가여서 군별 현재 복무기간을 공식 원문으로 전수 확인하지 못해 보류합니다. 학점은 대학마다 만점과 환산 기준이 달라 공통 공식 기준이 없어 제외, 출산예정일은 상대 수요가 낮아 보류, 연말정산은 2026년 귀속 공식 안내 대조 전이라 보류를 유지합니다. 대신 기존 디데이 계산기에 두 날짜의 요일과, 지난 날을 1일째로 센 날수(예: D+99는 100일째)를 함께 표시했습니다. Google Trends는 HTTP 429였습니다. 커밋 9457233의 필수 5개 브라우저 감사와 Pages 배포가 성공했습니다. 09:47 KST 기준 최근 성공 뉴스 예약(12월 2일 22:48 KST)은 직전 30분 밖이어서 수동 보완을 실행했고 기사 112건·피드 실패 0건이었습니다. 수동 실행은 예약 성공으로 세지 않습니다. 앞선 12월 2일 19:13 KST 점검: " + eveningFeatureReview.reason,
@@ -150,7 +150,42 @@ export const latestFeatureReview = {
   ],
 };
 
+const decThirdAfternoonDemand = { label: "Google Trends · 한국 11월 2일~12월 2일 일간 비교 (HTTP 429)", url: "https://trends.google.com/trends/explore?date=2026-11-02%202026-12-02&geo=KR&q=" + ["온라인 타이머", "QR 코드 리더", "PDF 페이지 번호 넣기", "글자 수 세기"].map(encodeURIComponent).join(",") };
+const qrToolSearch = { label: "네이버 · 온라인 QR 코드 읽기 도구 검색 (수요 집계 아님)", url: "https://search.naver.com/search.naver?query=" + encodeURIComponent("온라인 QR 코드 리더 이미지 읽기") };
+const confirmedBudget = { label: "정책브리핑 · 2027년 예산 확정", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977090" };
+const taxGuide = { label: "국세청 · 연말정산 종합 안내", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2304&cntntsId=238938" };
+const textCompareTool = { label: "텍스트 비교 도구", url: "https://everyhub.github.io/tools/text-compare/" };
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-03 14:13",
+  outcome: "추가 없음",
+  reason: "한국 2026-11-02~12-02의 QR 코드 리더·PDF 페이지 번호 넣기를 기존 온라인 타이머·글자 수 세기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱·모바일 접근 불가로 최근 수요 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 일치 검색어가 없었지만 수요가 없다는 뜻은 아닙니다. 네이버 검색에서 ZXing 등 QR 읽기 사례는 찾았지만 검색량 근거가 아니며 ISO·덴소웨이브 표준 자료와 Adobe PDF 도구는 접근 불가였습니다. 2027년 확정 예산의 서민금융 확대는 세부 적용 요건 확인 전 보류하고, 전기차·핵심부품 생산세액공제 추진안은 특정 제조 기업 대상이라 너무 좁음으로 기존 제외를 유지합니다. 국세청 2026년 개정세법 요약·서식과 귀속연도 신고안내 전체는 구분해 연말정산 계산기도 보류합니다. 대신 기존 텍스트 비교에서 다른 줄이 100개를 넘으면 결과와 복사 내용에 처음 100개만 표시한다고 안내합니다. 필수 감사·Pages 배포·운영 반영 및 뉴스 예약 결과는 확인 전입니다. 이전 12월 3일 " + decThirdMorningReview.reviewedAt.slice(-5) + " KST: " + decThirdMorningReview.reason,
+  sources: [
+    decThirdAfternoonDemand, retryDatalab,
+    { label: "모바일 네이버 데이터랩 (접근 불가)", url: "https://m.datalab.naver.com/keyword/trendSearch.naver" },
+    { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    qrToolSearch,
+    { label: "QR 코드 ISO/IEC 18004 표준 (접근 불가)", url: "https://www.iso.org/standard/83389.html" },
+    { label: "덴소웨이브 · QR 코드 소개 (접근 불가)", url: "https://www.qrcode.com/en/" },
+    { label: "Adobe Acrobat · PDF 페이지 번호 넣기 (접근 불가)", url: "https://www.adobe.com/acrobat/online/add-page-numbers-to-pdf.html" },
+    confirmedBudget, decEvPolicy, taxGuide, textCompareTool,
+    ...decThirdMorningReview.sources,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "policy-loan-2027",
+    title: "2027년 정책대출 금리 비교",
+    what: "취약차주 정책대출의 변경 전후 금리를 비교하는 후보입니다.",
+    why: { text: "2027년 확정 예산에 서민금융 지원 확대와 취약차주 정책대출 금리 인하가 담겼습니다. 기능 자체에 대한 최근 국내 검색 수요는 확인하지 못했습니다.", sources: [confirmedBudget] },
+    officialSources: [confirmedBudget],
+    scope: "정책대출별 공식 요건·적용 시기·금리 안내 범위에 한정합니다.",
+    risks: "확정 예산의 요약만으로 개인별 상품 적용 요건이나 금리를 정할 수 없습니다.",
+    createdAt: "2026-12-03 14:13",
+    status: "보류",
+    decision: "추가 없음: 개별 상품의 적용 요건·시기와 최근 검색 수요를 모두 확인할 때까지 보류합니다.",
+  },
   {
     id: "military-discharge-date",
     title: "전역일 계산기",
@@ -209,7 +244,7 @@ export const adminProposals = [
         { label: "Google Trends · 국내 후보어 비교 (2026-10-29~11-28)", url: "https://trends.google.com/trends/explore?date=2026-10-29%202026-11-28&geo=KR&q=QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,%EB%8B%A8%EC%9C%84%20%EB%B3%80%ED%99%98" },
         { label: "Google · 대한민국 인기 검색어 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
         { label: "AnyHelp · 온라인 도구 목록", url: "https://anyhelp.me/ko/" },
-        decSecondDemand,
+        decSecondDemand, decThirdAfternoonDemand, qrToolSearch,
       ]
     },
     officialSources: [{ label: "ISO/IEC 18004 · QR 코드 표준", url: "https://www.iso.org/standard/83389.html" }],
@@ -217,7 +252,7 @@ export const adminProposals = [
     risks: "표준 원문에 따른 지원 범위와 브라우저 호환성을 확인해야 합니다.",
     createdAt: "2026-11-29 14:14",
     status: "보류",
-    decision: "추가 없음: 12월 2일 재조회에서도 최근 국내 검색 수요를 확인하지 못해 보류합니다."
+    decision: "추가 없음: 12월 3일 재조회에서 최근 국내 검색 수요를 확인하지 못했고 ISO·덴소웨이브는 접근 불가여서 보류합니다."
   },
   {
     id: "shift-roster",
@@ -390,7 +425,7 @@ export const adminProposals = [
       sources: [
         { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
         { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
-        toolDemand, decSecondDemand
+        toolDemand, decSecondDemand, decThirdAfternoonDemand
       ]
     },
     officialSources: [{ label: "PDF Association · PDF 표준", url: "https://pdfa.org/pdf-standards/" }],
@@ -398,7 +433,7 @@ export const adminProposals = [
     risks: "전자서명과 일부 문서 기능의 보존 여부는 구현 전 별도로 검증해야 합니다.",
     createdAt: "2026-11-30 09:43",
     status: "보류",
-    decision: "12월 2일 비교에서도 최근 한국 검색 수요 집계를 확보하지 못했고 이번에 표준 원문도 접근 불가여서 보류합니다."
+    decision: "12월 3일 비교에서도 최근 한국 검색 수요 집계를 확보하지 못했고 Adobe 도구에 접근할 수 없어 보류합니다."
   },
   {
     id: "fertility-treatment-paid-leave",

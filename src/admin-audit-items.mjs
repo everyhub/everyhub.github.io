@@ -549,6 +549,12 @@ export const auditItems = {
     verified('최근 뉴스 예약 조회', repo + '/actions/runs/46895448099', '09:47 KST 기준 최신 성공 예약은 12월 2일 22:48 KST에 시작하여 직전 30분 밖이었습니다.'),
     verified('수동 뉴스 보완', repo + '/actions/runs/47006179994', '09:47 KST 수동 보완이 성공했습니다. Actions 주석은 기사 112건·피드 실패 0건이며 내용이 같아 배포는 생략됐고 운영 뉴스 데이터는 14개 피드입니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
   ],
+  'daily-feature-review-2026-12-03-afternoon': [
+    open('최근 국내 검색 수요 집계', '한국 2026-11-02~12-02의 온라인 타이머·QR 코드 리더·PDF 페이지 번호 넣기·글자 수 세기를 비교하려 했으나 Google Trends HTTP 429와 네이버 데이터랩 데스크톱·모바일 접근 불가로 수요는 미확인입니다. 급상승 RSS 10건에 일치 항목이 없지만 수요 없음으로 해석하지 않습니다.', '미확인', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://trends.google.com/trending/rss?geo=KR']),
+    open('후보 공식 근거와 추가 여부', '추가 없음. 정책브리핑의 2027년 확정 예산은 개별 대출 요건 확인 전 보류, 전기차·핵심부품 생산세액공제 추진안은 특정 제조 기업 대상이라 너무 좁음으로 기존 제외를 유지합니다. QR 표준·덴소웨이브·Adobe는 접근 불가였습니다.', '부분', ['https://www.korea.kr/news/policyNewsView.do?newsId=148977090', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977008', 'https://www.iso.org/standard/83389.html', 'https://www.qrcode.com/en/']),
+    open('텍스트 비교 안내 감사·배포·운영 확인', '100개를 넘는 다른 줄의 결과에 표시 한도를 안내하도록 구현했으며 필수 감사·배포·운영 결과는 확인 전입니다.', '미확인', ['https://everyhub.github.io/tools/text-compare/']),
+    open('뉴스 예약 및 보완 확인', '이번 실행의 Pages 배포가 끝난 뒤 최신 뉴스 예약을 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
     open('새 검사와 뉴스 예약의 장기 안정성', '전체 Pages 감사와 운영 동작, 뉴스 수동 실행을 확인하더라도 이후 자동 예약의 반복 안정성은 별도 확인이 필요합니다.', '미확인', [repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),

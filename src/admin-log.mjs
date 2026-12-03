@@ -173,6 +173,13 @@ const requests = [
     reason: "커밋 9457233의 npm test 130건, 로컬 필수 5개 브라우저 감사 문제 0건, Pages 빌드·배포 성공과 운영 412·1440px 결과·외부 요청 0건을 확인했습니다. 09:47 KST 기준 최신 성공 뉴스 예약(12월 2일 22:48 KST)은 직전 30분 밖이어서 수동 보완을 실행했고 기사 112건·피드 실패 0건, 변경 없음으로 배포는 생략됐습니다. 수동 실행은 예약 성공으로 세지 않으며 전역일 공식 복무기간은 접근 불가로 남습니다.",
     links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_933ff0341606d2d072cee3df8ed01e98", "https://www.law.go.kr/법령/병역법", "https://www.korea.kr/news/policyNewsView.do?newsId=148966925", "https://everyhub.github.io/tools/date-difference/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47004022542", "https://github.com/everyhub/everyhub.github.io/actions/runs/46895448099", "https://github.com/everyhub/everyhub.github.io/actions/runs/47006179994"],
   },
+  {
+    time: "2026-12-03 14:13", id: "daily-feature-review-2026-12-03-afternoon",
+    request: "자동 기능 점검(12월 3일 14:13 예약)", status: "부분",
+    reflection: "추가 없음. Google Trends HTTP 429, 네이버 데이터랩 접근 불가로 최근 국내 수요 집계를 확인하지 못했습니다. QR 읽기·PDF 쪽 번호 넣기와 2027년 정책대출 비교는 보류하고, 전기차·핵심부품 생산세액공제는 특정 제조 기업 대상이라 너무 좁음으로 기존 제외를 유지합니다. 기존 텍스트 비교 결과와 복사 내용에 100줄 표시 한도를 명시했습니다.",
+    reason: "필수 감사·Pages 배포·운영 반영과 뉴스 예약 실행 결과는 확인 전입니다.",
+    links: ["https://datalab.naver.com/keyword/trendSearch.naver", "https://www.korea.kr/news/policyNewsView.do?newsId=148977090", "https://www.korea.kr/news/policyNewsView.do?newsId=148977008", "https://everyhub.github.io/tools/text-compare/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {
