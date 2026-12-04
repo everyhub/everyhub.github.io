@@ -1093,6 +1093,18 @@ async function auditViewport(origin) {
           await submit();
           await download.waitFor({ timeout: 10000 });
           cases++;
+          if (route === '/tools/pdf-merge/') {
+            const count = form.locator('[data-pdf-file-count]');
+            const list = form.locator('.utility-file-list li');
+            if (await count.textContent() !== '선택한 PDF: 2개' || await list.count() !== 2) issue('PDF merge did not show two selected files');
+            await file.setInputFiles(fixture);
+            if (await count.textContent() !== '선택한 PDF: 1개' || await list.count() !== 1 || await download.isVisible()) issue('PDF merge did not update the selection or clear the download');
+            await submit();
+            await form.getByText('PDF를 두 개 이상 선택해 주세요.', { exact: true }).waitFor();
+            await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+            if (await count.textContent() !== '선택한 PDF: 0개' || await list.count() || await download.isVisible()) issue('PDF merge reset did not clear the selection');
+            cases += 3;
+          }
           if (route === '/tools/pdf-split/') {
             const pages = form.locator('[name="pages"]');
             await pages.fill('１，１－１');

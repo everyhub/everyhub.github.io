@@ -17,7 +17,7 @@ import { examplePages, medianPages, navigationGroups } from '../src/navigation.m
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
 import { adminTimeline, auditEvidenceLabel, auditRequest, hasCompletionEvidence, renderRequirementsAudit, sortAdminTimeline } from '../src/admin-log.mjs';
-import { adminProposals, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
+import { adminProposals, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
@@ -438,12 +438,18 @@ test('12월 3일 저녁 뉴스 수동 보완은 감사·배포 성공을 예약 
 });
 
 test('12월 4일 추천과 타임라인은 추가 없음과 좁은 후보, 접근 불가 근거를 표시한다', () => {
-  const html = adminProposalsPage(config);
+  const html = adminProposalsPage(config, adminProposals, decFourthMorningReview);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-04 09:13 KST[^]*?HTTP 429[^]*?원본 집계를 확보하지 못했습니다/);
   assert.match(html, /id="proposal-chemical-facility-check"[^]*?156792288[^]*?너무 좁음/);
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-04-morning');
   assert.notEqual(row.status, '완료');
   assert.ok(row.items.some(({ status, links }) => status === '접근 불가' && links.includes('https://datalab.naver.com/keyword/trendSearch.naver')));
+});
+
+test('12월 4일 오후 추천은 추가 없음과 제조 AI 후보 제외를 표시한다', () => {
+  const html = adminProposalsPage(config);
+  assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-04 14:13 KST[^]*?HTTP 429[^]*?원본 집계를 확보하지 못했습니다/);
+  assert.match(html, /id="proposal-manufacturing-ai-training-check"[^]*?148977121[^]*?너무 좁음/);
 });
 
 test('11월 28일 후속 검증은 추가 없음, 브라우저 감사 및 뉴스 예약 로그를 기록한다', () => {

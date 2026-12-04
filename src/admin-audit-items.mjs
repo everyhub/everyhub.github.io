@@ -571,6 +571,13 @@ export const auditItems = {
     verified('20:12 KST 수동 뉴스 보완', 'https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547', '직전 30분에 성공한 예약이 없어 수동 실행했습니다. 뉴스 Chromium 감사와 Pages 배포가 성공했고, Actions 주석 기준 기사 112건·피드 실패 0건입니다. 운영 뉴스 HTTP 200과 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('20:12 KST 수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa16.blob.core.windows.net)에 연결할 수 없어 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 주석에서 확인했습니다.', '접근 불가', ['https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547']),
   ],
+  'daily-feature-review-2026-12-04-afternoon': [
+    verified('최근 국내 검색·웹 도구·공식 정책 조사 및 선정 판단', 'https://trends.google.com/trending/rss?geo=KR', '추가 없음. 한국 급상승 RSS 10건과 네이버 검색의 도구 사례는 최근 반복 수요 근거가 아닙니다. PDF 합치기는 기존 도구와 중복입니다.'),
+    verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/news/policyNewsList.do', '제조 AI 전문인력 양성 관련 대상 확인은 특정 직군에 한정되어 너무 좁음으로 제외했습니다.'),
+    open('검색 수요 원본 및 일부 도구·정책 원문', '2026-11-04~12-03 한국 Google Trends 비교는 HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 접근 불가였습니다. Adobe·PDF24·iLovePDF, ISO·덴소웨이브 및 제조 AI 발표 상세 본문도 접근 불가였습니다.', '접근 불가', ['https://trends.google.com/trends/explore?date=2026-11-04%202026-12-03&geo=KR&q=' + ['PDF 페이지 번호 넣기', 'QR 코드 리더', 'PDF 합치기'].map(encodeURIComponent).join(','), 'https://datalab.naver.com/keyword/trendSearch.naver', 'https://m.datalab.naver.com/', 'https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html', 'https://tools.pdf24.org/ko/add-page-numbers', 'https://www.ilovepdf.com/ko/add_pdf_page_number', 'https://www.iso.org/standard/83389.html', 'https://www.qrcode.com/en/', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977121']),
+    open('PDF 합치기 개선 검수 및 운영 적용', '배포와 운영 페이지 동작은 아직 미확인입니다.', '미확인', [site + '/tools/pdf-merge/']),
+    open('배포 후 뉴스 예약 재확인 및 보완', '배포 후 최근 예약과 보완 필요 여부를 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
   'daily-feature-review-2026-12-04-morning': [
     verified('최근 국내 검색·웹 도구·공식 정책 점검과 선정 판단', 'https://trends.google.com/trending/rss?geo=KR', '추가 없음. 급상승 RSS 10건과 네이버 검색의 PDF24·iLovePDF는 최근 반복 수요 근거가 아닙니다. 모두의카드 청소년 확대는 세부 기준과 수요가 미확인이고, 학점 계산은 전국 공통 기준이 없어 기존 제외를 유지합니다.'),
     verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792288', '취급시설 기준 자체 점검은 유해화학물질 취급 사업장 대상이라 너무 좁음으로 제외했습니다.'),

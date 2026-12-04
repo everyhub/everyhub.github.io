@@ -207,7 +207,7 @@ const chemicalFacilityPolicy = { label: "화학물질안전원 · 개정 취급�
 const worldTimeTool = { label: "세계 시간·시차 변환기", url: "https://everyhub.github.io/tools/world-time/" };
 const timeZoneData = { label: "IANA 시간대 데이터 저장소 · 서울(Asia/Seoul)", url: "https://github.com/eggert/tz/blob/main/asia" };
 const decFourthSchedule = { label: "최신 성공 뉴스 예약 · 12월 4일 01:29 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47151248696" };
-export const latestFeatureReview = {
+export const decFourthMorningReview = {
   reviewedAt: "2026-12-04 09:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-03~12-03의 ‘PDF 페이지 번호 넣기’, ‘학점 계산기’, ‘QR 코드 리더’를 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류 및 모바일 DNS 조회 실패로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에 세 검색어가 없었다는 사실만으로 수요가 없다고 판단하지 않습니다. 네이버 검색에서 PDF24·iLovePDF를 확인했으나 이용 사례일 뿐이며 Adobe·PDF24·iLovePDF 원문은 접근 불가였습니다. QR 읽기는 수요와 ISO·덴소웨이브 표준 원문 접근 불가로 보류하고, 학점 계산은 전국 공통 공식 기준이 없어 기존 제외를 유지합니다. 정책브리핑의 모두의카드 청소년 확대는 지역별 환급 세부 기준과 수요 확인 전까지 보류(K-패스 원문 접근 불가), 개정 유해화학물질 취급시설 자체 점검 도구는 특정 사업장 대상이라 너무 좁음으로 제외했습니다. 12월 시행법령 브리핑도 응답 시간 초과로 접근 불가였습니다. " +
@@ -232,7 +232,45 @@ export const latestFeatureReview = {
   ],
 };
 
+const decFourthAfternoonDemand = {
+  label: "Google Trends · 한국 11월 4일~12월 3일 비교 (접근 불가: HTTP 429)",
+  url: "https://trends.google.com/trends/explore?date=2026-11-04%202026-12-03&geo=KR&q=" + ["PDF 페이지 번호 넣기", "QR 코드 리더", "PDF 합치기"].map(encodeURIComponent).join(","),
+};
+const factoryAiPolicy = { label: "정책브리핑 · 제조 AI 전문인력 양성", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977121" };
+const policyNewsList = { label: "정책브리핑 · 정책뉴스 목록", url: "https://www.korea.kr/news/policyNewsList.do" };
+const pdfMergeTool = { label: "기존 PDF 합치기", url: "https://everyhub.github.io/tools/pdf-merge/" };
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-04 14:13",
+  outcome: "추가 없음",
+  reason: "한국 2026-11-04~12-03의 ‘PDF 페이지 번호 넣기’와 ‘QR 코드 리더’를 기존 ‘PDF 합치기’와 비교하려 했으나 Google Trends HTTP 429 및 네이버 데이터랩 데스크톱 접근 오류·모바일 접근 불가로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에도 세 검색어와 일치하는 항목은 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 Adobe·PDF24·iLovePDF 도구 사례를 확인했으나 방문·검색 수요를 보여 주지는 않습니다. 도구 원문과 QR 코드 표준 자료는 접근 불가여서 보류합니다. PDF 합치기는 기존 기능으로 중복입니다. 정책브리핑에서 제조 AI 전문인력 양성 발표를 확인했고, 관련 자격 확인 도구는 특정 직군 대상이라 너무 좁음으로 제외했습니다(세부 본문 접근 불가). 기존 PDF 합치기에 최소 파일 수와 현재 선택 개수를 표시해 합치기 전에 확인할 수 있게 했습니다. 파일 처리와 전송 방식은 변경하지 않았습니다. 배포·운영 확인 및 배포 후 뉴스 점검은 아직 미확인입니다. 이전 12월 4일 09:13 KST: " + decFourthMorningReview.reason,
+  sources: [
+    decFourthAfternoonDemand, retryDatalab, pdfPageNumberSearch,
+    { label: "한국 Google Trends 급상승 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    { label: "모바일 네이버 데이터랩 (접근 불가)", url: "https://m.datalab.naver.com/" },
+    { label: "Adobe PDF 쪽 번호 도구 (접근 불가)", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
+    { label: "iLovePDF 쪽 번호 도구 (접근 불가)", url: "https://www.ilovepdf.com/ko/add_pdf_page_number" },
+    { label: "PDF24 쪽 번호 도구 (접근 불가)", url: "https://tools.pdf24.org/ko/add-page-numbers" },
+    { label: "QR 코드 ISO/IEC 18004 (접근 불가)", url: "https://www.iso.org/standard/83389.html" },
+    { label: "덴소웨이브 QR 안내 (접근 불가)", url: "https://www.qrcode.com/en/" },
+    policyNewsList, factoryAiPolicy, pdfMergeTool, decFourthSchedule,
+    ...decFourthMorningReview.sources,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "manufacturing-ai-training-check",
+    title: "제조 AI 전문인력 양성 대상 확인",
+    what: "제조 현장 AI 전문인력 양성 사업의 참여 대상을 확인하는 안내 후보입니다.",
+    why: { text: "정책브리핑의 정책뉴스 목록에서 제조 AI 전문인력 양성 발표를 확인했습니다. 세부 본문은 접근 불가입니다.", sources: [policyNewsList] },
+    officialSources: [factoryAiPolicy],
+    scope: "제조 현장의 AI 전문인력 양성에 관심 있는 직군을 대상으로 합니다.",
+    risks: "확인하지 못한 교육 과정이나 참여 요건은 안내하지 않습니다.",
+    createdAt: "2026-12-04 14:13",
+    status: "제외",
+    decision: "너무 좁음: 제조 현장의 AI 전문인력 양성이라는 특정 직군의 필요에 한정됩니다.",
+  },
   {
     id: "chemical-facility-check",
     title: "유해화학물질 취급시설 기준 확인",

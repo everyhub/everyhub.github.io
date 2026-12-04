@@ -619,6 +619,7 @@ function resetUtility() {
     bitmap = undefined;
     if (preview) preview.hidden = true;
     form.querySelector('.utility-file-list')?.replaceChildren();
+    updatePdfFileCount(0);
   }
   setTimeout(() => {
     if (tool === 'character-count') fields.preset.dispatchEvent(new Event('input', { bubbles: true }));
@@ -637,6 +638,11 @@ function resetUtility() {
     else if (tool === 'passport-photo') fields.format.dispatchEvent(new Event('change'));
     else result.value = tool === 'area-converter' ? calculate[tool]() : '';
   });
+}
+
+function updatePdfFileCount(count) {
+  const status = form.querySelector('[data-pdf-file-count]');
+  if (status) status.textContent = `선택한 PDF: ${number(count)}개`;
 }
 if (tool !== 'timer-stopwatch') {
   form.addEventListener('submit', submitUtility);
@@ -674,11 +680,15 @@ if (tool === 'timer-stopwatch') {
     for (const key of ['x', 'y', 'zoom', 'width', 'height']) fields[key].addEventListener('input', paintPassport);
   }
   const list = form.querySelector('.utility-file-list');
-  if (list) fields.file.addEventListener('change', () => list.replaceChildren(...Array.from(fields.file.files, (file) => {
-    const item = document.createElement('li');
-    item.textContent = file.name;
-    return item;
-  })));
+  if (list) fields.file.addEventListener('change', () => {
+    const { files } = fields.file;
+    list.replaceChildren(...Array.from(files, (file) => {
+      const item = document.createElement('li');
+      item.textContent = file.name;
+      return item;
+    }));
+    updatePdfFileCount(files.length);
+  });
 } else if (tool === 'deposit-interest') {
   const amountLabel = form.querySelector('[data-amount-label]');
   const syncProduct = () => {

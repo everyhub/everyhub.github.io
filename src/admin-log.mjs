@@ -194,6 +194,13 @@ const requests = [
     reason: "필수 5개 브라우저 감사·Pages 배포 및 운영 세계 시간 동작을 확인했습니다. 최신 성공 예약은 12월 4일 01:29 KST 시작으로 직전 30분 밖이어서 09:45 KST에 수동 보완했고 빌드·배포에 성공했습니다. 두 실행의 Actions 주석은 각각 기사 112건·피드 실패 0건입니다. 검색 수요 원본 집계와 두 뉴스 실행의 원본 빌드 로그 저장소는 접근 불가였습니다.",
     links: ["https://trends.google.com/trending/rss?geo=KR", "https://datalab.naver.com/keyword/trendSearch.naver", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792288", "https://github.com/eggert/tz/blob/main/asia", "https://everyhub.github.io/tools/world-time/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47236791761", "https://github.com/everyhub/everyhub.github.io/actions/runs/47151248696", "https://github.com/everyhub/everyhub.github.io/actions/runs/47238403504"],
   },
+  {
+    time: "2026-12-04 14:13", id: "daily-feature-review-2026-12-04-afternoon",
+    request: "자동 기능 점검(12월 4일 14:13 예약)", status: "부분",
+    reflection: "추가 없음. Google Trends HTTP 429·네이버 데이터랩 접근 불가로 최근 수요 집계를 확보하지 못했습니다. 제조 AI 전문인력 양성 대상 확인은 특정 직군 대상이라 너무 좁음으로 제외했습니다. 기존 PDF 합치기에 최소 파일 수와 현재 선택한 PDF 개수를 표시합니다.",
+    reason: "배포·운영 확인과 배포 후 뉴스 점검은 아직 미확인입니다.",
+    links: ["https://datalab.naver.com/keyword/trendSearch.naver", "https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsList.do", "https://www.korea.kr/news/policyNewsView.do?newsId=148977121", "https://everyhub.github.io/tools/pdf-merge/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {
