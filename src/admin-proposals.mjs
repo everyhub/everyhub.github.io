@@ -211,7 +211,7 @@ export const latestFeatureReview = {
   reviewedAt: "2026-12-04 09:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-03~12-03의 ‘PDF 페이지 번호 넣기’, ‘학점 계산기’, ‘QR 코드 리더’를 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류 및 모바일 DNS 조회 실패로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에 세 검색어가 없었다는 사실만으로 수요가 없다고 판단하지 않습니다. 네이버 검색에서 PDF24·iLovePDF를 확인했으나 이용 사례일 뿐이며 Adobe·PDF24·iLovePDF 원문은 접근 불가였습니다. QR 읽기는 수요와 ISO·덴소웨이브 표준 원문 접근 불가로 보류하고, 학점 계산은 전국 공통 공식 기준이 없어 기존 제외를 유지합니다. 정책브리핑의 모두의카드 청소년 확대는 지역별 환급 세부 기준과 수요 확인 전까지 보류(K-패스 원문 접근 불가), 개정 유해화학물질 취급시설 자체 점검 도구는 특정 사업장 대상이라 너무 좁음으로 제외했습니다. 12월 시행법령 브리핑도 응답 시간 초과로 접근 불가였습니다. " +
-    "기존 세계 시간·시차 변환기의 결과 및 복사문에 서울 기준 전날·다음 날 표시를 추가하고 입력을 수정하면 이전 결과를 지웁니다. 시간대와 서머타임 계산은 그대로입니다. IANA 웹사이트와 ECMA-402 원문은 접근 불가였지만 IANA 시간대 데이터 저장소에서 서울 기준을 확인했습니다. 착수 시 최신 성공 뉴스 예약은 12월 4일 01:29 KST로 직전 30분 밖이었습니다. Actions 주석 기준 기사 112건·피드 실패 0건, 원본 빌드 로그는 접근 불가입니다. 이번 변경의 Pages 배포와 운영 적용 및 배포 후 뉴스 보완은 미확인입니다. " +
+    "기존 세계 시간·시차 변환기의 결과 및 복사문에 서울 기준 전날·다음 날 표시를 추가하고 입력을 수정하면 이전 결과를 지웁니다. 시간대와 서머타임 계산은 그대로입니다. IANA 웹사이트와 ECMA-402 원문은 접근 불가였지만 IANA 시간대 데이터 저장소에서 서울 기준을 확인했습니다. 필수 5개 브라우저 감사와 Pages 배포가 성공했으며 운영 390·1440px에서 변경을 확인했습니다. 배포 후에도 최신 성공 뉴스 예약은 12월 4일 01:29 KST 시작으로 직전 30분 밖이었습니다. 09:45 KST 수동 보완이 빌드·배포에 성공했고 운영 뉴스는 14개 피드·112건입니다. 두 실행의 Actions 주석은 각각 기사 112건·피드 실패 0건이며 원본 빌드 로그는 접근 불가입니다. 수동 보완은 예약 성공으로 세지 않습니다. " +
     "이전 12월 3일 19:13 KST: " + decThirdEveningReview.reason,
   sources: [
     decFourthDemand, retryDatalab, pdfPageNumberSearch,
@@ -223,6 +223,8 @@ export const latestFeatureReview = {
     { label: "QR 코드 ISO/IEC 18004 (접근 불가)", url: "https://www.iso.org/standard/83389.html" },
     { label: "덴소웨이브 QR 코드 안내 (접근 불가)", url: "https://www.qrcode.com/en/" },
     modooCardPolicy, chemicalFacilityPolicy, decLawsBriefing, worldTimeTool, timeZoneData, decFourthSchedule,
+    { label: "세계 시간 개선 Pages 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47236791761" },
+    { label: "뉴스 수동 보완 · 12월 4일 09:45 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47238403504" },
     { label: "IANA 시간대 데이터베이스 (접근 불가)", url: "https://www.iana.org/time-zones" },
     { label: "ECMA-402 날짜·시간 표시 표준 (접근 불가)", url: "https://tc39.es/ecma402/#sec-intl-datetimeformat-prototype-formattoparts" },
     { label: "K-패스 (접근 불가)", url: "https://korea-pass.kr/" },
