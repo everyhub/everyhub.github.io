@@ -239,11 +239,15 @@ const decFourthAfternoonDemand = {
 const factoryAiPolicy = { label: "정책브리핑 · 제조 AI 전문인력 양성", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977121" };
 const policyNewsList = { label: "정책브리핑 · 정책뉴스 목록", url: "https://www.korea.kr/news/policyNewsList.do" };
 const pdfMergeTool = { label: "기존 PDF 합치기", url: "https://everyhub.github.io/tools/pdf-merge/" };
+const pdfMergeDeployment = { label: "PDF 합치기 · 필수 5개 브라우저 감사 및 Pages 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47275519712" };
+const decFourthAfternoonNews = { label: "뉴스 수동 보완 · 12월 4일 14:50 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47276836192" };
 
 export const latestFeatureReview = {
   reviewedAt: "2026-12-04 14:13",
   outcome: "추가 없음",
-  reason: "한국 2026-11-04~12-03의 ‘PDF 페이지 번호 넣기’와 ‘QR 코드 리더’를 기존 ‘PDF 합치기’와 비교하려 했으나 Google Trends HTTP 429 및 네이버 데이터랩 데스크톱 접근 오류·모바일 접근 불가로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에도 세 검색어와 일치하는 항목은 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 Adobe·PDF24·iLovePDF 도구 사례를 확인했으나 방문·검색 수요를 보여 주지는 않습니다. 도구 원문과 QR 코드 표준 자료는 접근 불가여서 보류합니다. PDF 합치기는 기존 기능으로 중복입니다. 정책브리핑에서 제조 AI 전문인력 양성 발표를 확인했고, 관련 자격 확인 도구는 특정 직군 대상이라 너무 좁음으로 제외했습니다(세부 본문 접근 불가). 기존 PDF 합치기에 최소 파일 수와 현재 선택 개수를 표시해 합치기 전에 확인할 수 있게 했습니다. 파일 처리와 전송 방식은 변경하지 않았습니다. 배포·운영 확인 및 배포 후 뉴스 점검은 아직 미확인입니다. 이전 12월 4일 09:13 KST: " + decFourthMorningReview.reason,
+  reason: "한국 2026-11-04~12-03의 ‘PDF 페이지 번호 넣기’와 ‘QR 코드 리더’를 기존 ‘PDF 합치기’와 비교하려 했으나 Google Trends HTTP 429 및 네이버 데이터랩 데스크톱 접근 오류·모바일 접근 불가로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에도 세 검색어와 일치하는 항목은 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 Adobe·PDF24·iLovePDF 도구 사례를 확인했으나 방문·검색 수요를 보여 주지는 않습니다. 도구 원문과 QR 코드 표준 자료는 접근 불가여서 보류합니다. PDF 합치기는 기존 기능으로 중복입니다. 정책브리핑에서 제조 AI 전문인력 양성 발표를 확인했고, 관련 자격 확인 도구는 특정 직군 대상이라 너무 좁음으로 제외했습니다(세부 본문 접근 불가). " +
+    "기존 PDF 합치기에 최소 파일 수와 현재 선택 개수를 표시합니다. 파일 처리와 전송 방식은 그대로입니다. 커밋 6195cb4의 로컬 테스트 134건·필수 5개 브라우저 감사·Pages 배포가 성공했고, 운영 390·1440px에서 표시·한 파일 오류·결과 저장·복사·초기화와 외부 요청 0건을 확인했습니다. " +
+    "14:50 KST에 확인한 최신 성공 뉴스 예약(12월 4일 01:29 KST)은 직전 30분 밖이었습니다. 14:50 KST 수동 보완은 빌드 성공, 내용·커밋 동일로 뉴스 감사·배포 생략입니다. Actions 주석 기준 예약은 기사 112건·피드 실패 0건, 수동은 기사 112건·피드 실패 1건으로 운영 뉴스는 14개 피드·112건입니다. 원본 로그 저장소는 접근 불가이며 피드 실패 상세 원인은 미확인입니다. 수동 실행은 예약 성공으로 세지 않습니다. 이전 12월 4일 09:13 KST: " + decFourthMorningReview.reason,
   sources: [
     decFourthAfternoonDemand, retryDatalab, pdfPageNumberSearch,
     { label: "한국 Google Trends 급상승 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
@@ -253,7 +257,7 @@ export const latestFeatureReview = {
     { label: "PDF24 쪽 번호 도구 (접근 불가)", url: "https://tools.pdf24.org/ko/add-page-numbers" },
     { label: "QR 코드 ISO/IEC 18004 (접근 불가)", url: "https://www.iso.org/standard/83389.html" },
     { label: "덴소웨이브 QR 안내 (접근 불가)", url: "https://www.qrcode.com/en/" },
-    policyNewsList, factoryAiPolicy, pdfMergeTool, decFourthSchedule,
+    policyNewsList, factoryAiPolicy, pdfMergeTool, pdfMergeDeployment, decFourthSchedule, decFourthAfternoonNews,
     ...decFourthMorningReview.sources,
   ],
 };

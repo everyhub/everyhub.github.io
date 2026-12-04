@@ -198,8 +198,8 @@ const requests = [
     time: "2026-12-04 14:13", id: "daily-feature-review-2026-12-04-afternoon",
     request: "자동 기능 점검(12월 4일 14:13 예약)", status: "부분",
     reflection: "추가 없음. Google Trends HTTP 429·네이버 데이터랩 접근 불가로 최근 수요 집계를 확보하지 못했습니다. 제조 AI 전문인력 양성 대상 확인은 특정 직군 대상이라 너무 좁음으로 제외했습니다. 기존 PDF 합치기에 최소 파일 수와 현재 선택한 PDF 개수를 표시합니다.",
-    reason: "배포·운영 확인과 배포 후 뉴스 점검은 아직 미확인입니다.",
-    links: ["https://datalab.naver.com/keyword/trendSearch.naver", "https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsList.do", "https://www.korea.kr/news/policyNewsView.do?newsId=148977121", "https://everyhub.github.io/tools/pdf-merge/"],
+    reason: "커밋 6195cb4의 로컬 테스트 134건·필수 5개 브라우저 감사·Pages 배포에 성공했고, 운영 390·1440px에서 선택 개수, 한 파일 오류, 키보드, 저장 순서, 복사·초기화 및 외부 요청 0건을 확인했습니다. 14:50 KST 기준 최신 성공 뉴스 예약은 12월 4일 01:29 KST로 직전 30분 밖이었습니다. 14:50 KST 수동 보완은 빌드에 성공했으며 내용·커밋 동일로 뉴스 감사와 배포를 생략했습니다. Actions 주석에서 예약은 기사 112건·피드 실패 0건, 수동은 기사 112건·피드 실패 1건을 확인했습니다. 운영 뉴스는 14개 피드·112건입니다. 검색 수요 원본과 뉴스 빌드 원본 로그는 접근 불가이며 실패한 피드의 상세 원인은 미확인입니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    links: ["https://datalab.naver.com/keyword/trendSearch.naver", "https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsList.do", "https://www.korea.kr/news/policyNewsView.do?newsId=148977121", "https://everyhub.github.io/tools/pdf-merge/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47275519712", "https://github.com/everyhub/everyhub.github.io/actions/runs/47151248696", "https://github.com/everyhub/everyhub.github.io/actions/runs/47276836192", "https://everyhub.github.io/news/"],
   },
 ];
 
