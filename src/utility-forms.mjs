@@ -100,7 +100,7 @@ export const extraUtilityForms = {
     [calendar.calendar2026, calendar.calendar2027, calendar.holidayLaw]),
   'world-time': form(
     grid(dateInput('reference', '서울 날짜', worldTimeRange), input('time', '서울 시각', 'type="time" value="12:00" required')) + button('현지 시각 보기'),
-    '서머타임을 반영하나요?', '브라우저가 제공하는 IANA 시간대 데이터의 날짜별 시차와 서머타임을 반영합니다. 출발 시각인 서울은 UTC+9를 적용하는 1989년 이후 날짜를 지원합니다.',
+    '서머타임을 반영하나요?', '브라우저가 제공하는 IANA 시간대 데이터의 날짜별 시차와 서머타임을 반영합니다. 현지 날짜가 서울과 다르면 전날 또는 다음 날로 표시합니다. 출발 시각인 서울은 UTC+9를 적용하는 1989년 이후 날짜를 지원합니다.',
     [source('IANA · Time Zone Database', 'https://www.iana.org/time-zones')]),
   'lunar-calendar': form(
     select('mode', '변환 방향', [['solar', '양력 → 음력'], ['lunar', '음력 → 양력']]) +

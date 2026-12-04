@@ -1169,6 +1169,37 @@ async function auditViewport(origin) {
           if (requests.length !== requestCount) issue('Workday interaction made a network request');
           cases += 5;
         }
+        if (route === '/tools/world-time/') {
+          const requestCount = requests.length;
+          const date = form.locator('[name="reference"]');
+          const defaultDate = await date.inputValue();
+          const time = form.locator('[name="time"]');
+          const submit = form.locator('[type="submit"]');
+          const output = form.locator('output');
+          const copy = form.locator('.convenience-copy');
+          await date.fill('1989-01-01');
+          await time.fill('00:00');
+          await submit.focus();
+          await submit.press('Enter');
+          const previous = (await output.textContent()).trim();
+          if (!/뉴욕 · [^\n]+\(서울 기준 전날\)/.test(previous) ||
+              !/^서울 · [^(\n]+$/m.test(previous)) issue('World time did not distinguish the previous day from the Seoul date');
+          await copy.click();
+          if (await page.evaluate(() => navigator.clipboard.readText()) !== previous) issue('Copy did not include the world time day change');
+          await date.fill('2100-12-31');
+          await time.fill('23:59');
+          if (await output.textContent() || !await copy.isDisabled()) issue('Editing world time left an old copyable result');
+          await submit.click();
+          if (!/시드니 · [^\n]+\(서울 기준 다음 날\)/.test(await output.textContent())) issue('World time is missing the next-day label');
+          await time.fill('');
+          await submit.click();
+          if (await time.evaluate((input) => input.validity.valid) || await output.textContent() || !await copy.isDisabled()) issue('Blank time left a copyable result');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          if (await date.inputValue() !== defaultDate || await time.inputValue() !== '12:00' ||
+              await output.textContent() || !await copy.isDisabled()) issue('World time reset did not restore the default inputs');
+          if (requests.length !== requestCount) issue('World time interaction made a network request');
+          cases += 5;
+        }
         if (route === '/tools/date-difference/') {
           const output = form.locator('output');
           await form.locator('[name="reference"]').fill('2026-12-03');

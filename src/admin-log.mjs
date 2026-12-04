@@ -187,6 +187,13 @@ const requests = [
     reason: "커밋 37863cf의 npm test 130건과 필수 5개 브라우저 감사 문제 0건, Pages 배포 성공 및 운영 390·1440px 기간 표시·복사·입력 검증을 확인했습니다. 19:50·20:12 KST 기준 최근 성공 뉴스 예약은 12월 2일 22:48 KST로 직전 30분 밖이었습니다. 19:51 KST 수동 보완은 빌드에 성공했고 내용이 같아 배포를 생략했습니다. 20:12 KST 수동 보완은 뉴스 Chromium 감사와 Pages 배포에 성공했습니다. 두 실행 모두 Actions 주석 기준 기사 112건·피드 실패 0건이며 원본 빌드 로그는 접근 불가입니다. 수동 실행은 예약 성공으로 세지 않습니다.",
     links: ["https://datalab.naver.com/keyword/trendSearch.naver", "https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsView.do?newsId=148977008", "https://astro.kasi.re.kr/life/post/almanac?year=2027", "https://everyhub.github.io/tools/workdays/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47087922555", "https://github.com/everyhub/everyhub.github.io/actions/runs/46895448099", "https://github.com/everyhub/everyhub.github.io/actions/runs/47090193620", "https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547"],
   },
+  {
+    time: "2026-12-04 09:13", id: "daily-feature-review-2026-12-04-morning",
+    request: "자동 기능 점검(12월 4일 09:13 예약)", status: "부분",
+    reflection: "추가 없음. Google Trends HTTP 429·네이버 데이터랩 접근 불가로 최근 수요 집계를 확보하지 못했습니다. 개정 유해화학물질 취급시설 자체 점검은 특정 사업장 대상이라 너무 좁음으로 제외했습니다. 기존 세계 시간 변환의 결과와 복사문에 서울 기준 전날·다음 날을 표시하고 입력 수정 시 이전 결과를 지웁니다.",
+    reason: "이번 변경의 Pages 배포와 운영 적용, 배포 후 뉴스 보완은 미확인입니다. 착수 시 최신 성공 예약은 12월 4일 01:29 KST로 직전 30분 밖이었고 Actions 주석 기준 기사 112건·피드 실패 0건입니다. 원본 빌드 로그 저장소는 접근 불가였습니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://datalab.naver.com/keyword/trendSearch.naver", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792288", "https://github.com/eggert/tz/blob/main/asia", "https://everyhub.github.io/tools/world-time/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47151248696"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

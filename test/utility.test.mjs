@@ -176,6 +176,14 @@ test('workdays count both ends; time zone conversion observes summer time', () =
   assert.match(worldTime('1989-01-01', '12:00')[0][1], /12:00/);
 });
 
+test('world time distinguishes the previous, same, and next day across year boundaries', () => {
+  const shifts = (date, time) => Object.fromEntries(worldTime(date, time).map(([city, , shift]) => [city, shift]));
+  assert.equal(shifts('1989-01-01', '00:00')['뉴욕'], -1);
+  assert.equal(shifts('2100-12-31', '23:59')['서울'], 0);
+  assert.equal(shifts('2100-12-31', '23:59')['시드니'], 1);
+  assert.throws(() => worldTime('2026-12-04', '24:00'), /시각/);
+});
+
 test('everyday calculators handle exact thresholds and remainders', () => {
   assert.equal(bmi(200, 100).category, '1단계 비만');
   assert.equal(bmi(200, 92).category, '비만 전단계');

@@ -571,6 +571,16 @@ export const auditItems = {
     verified('20:12 KST 수동 뉴스 보완', 'https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547', '직전 30분에 성공한 예약이 없어 수동 실행했습니다. 뉴스 Chromium 감사와 Pages 배포가 성공했고, Actions 주석 기준 기사 112건·피드 실패 0건입니다. 운영 뉴스 HTTP 200과 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('20:12 KST 수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa16.blob.core.windows.net)에 연결할 수 없어 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 주석에서 확인했습니다.', '접근 불가', ['https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547']),
   ],
+  'daily-feature-review-2026-12-04-morning': [
+    verified('최근 국내 검색·웹 도구·공식 정책 점검과 선정 판단', 'https://trends.google.com/trending/rss?geo=KR', '추가 없음. 급상승 RSS 10건과 네이버 검색의 PDF24·iLovePDF는 최근 반복 수요 근거가 아닙니다. 모두의카드 청소년 확대는 세부 기준과 수요가 미확인이고, 학점 계산은 전국 공통 기준이 없어 기존 제외를 유지합니다.'),
+    verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792288', '취급시설 기준 자체 점검은 유해화학물질 취급 사업장 대상이라 너무 좁음으로 제외했습니다.'),
+    open('최근 검색 수요 원본 집계', 'PDF 페이지 번호 넣기·학점 계산기·QR 코드 리더의 한국 11월 3일~12월 3일 Google Trends 비교는 HTTP 429, 네이버 데이터랩 데스크톱 접근 오류 및 모바일 DNS 조회 실패입니다.', '접근 불가', ['https://trends.google.com/trends/explore?date=2026-11-03%202026-12-03&geo=KR&q=' + ['PDF 페이지 번호 넣기', '학점 계산기', 'QR 코드 리더'].map(encodeURIComponent).join(','), 'https://datalab.naver.com/keyword/trendSearch.naver', 'https://m.datalab.naver.com/keyword/trendSearch.naver']),
+    open('일부 도구·공식 원문 조회', 'Adobe·PDF24·iLovePDF, QR ISO·덴소웨이브, K-패스, IANA 웹사이트 및 ECMA-402는 DNS 조회 실패이고 12월 시행법령 브리핑은 응답 시간 초과입니다. 미확인 기준은 사용하지 않았습니다.', '접근 불가', ['https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html', 'https://tools.pdf24.org/ko/add-page-numbers', 'https://www.ilovepdf.com/ko/add_pdf_page_number', 'https://www.iso.org/standard/83389.html', 'https://www.qrcode.com/en/', 'https://korea-pass.kr/', 'https://www.iana.org/time-zones', 'https://tc39.es/ecma402/', 'https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658']),
+    open('세계 시간 사용성 개선 검수 및 운영 적용', '서울 기준 전날·다음 날 표시, 복사, 수정 후 이전 결과 제거, 모바일 줄바꿈과 로컬 감사·Pages 배포를 확인한 뒤 갱신합니다.', '미확인', [site + '/tools/world-time/', 'https://github.com/eggert/tz/blob/main/asia']),
+    verified('작업 시작 시 뉴스 예약 조회', repo + '/actions/runs/47151248696', '최신 성공 예약은 12월 4일 01:29 KST로 직전 30분 밖입니다. 빌드·배포 성공 및 Actions 주석 기사 112건·피드 실패 0건을 확인했습니다.'),
+    open('뉴스 원본 빌드 로그', '최신 성공 예약의 원본 로그 저장소(productionresultssa31.blob.core.windows.net) 연결 불가로 기사·피드 실패 수는 Actions 주석으로 확인했습니다.', '접근 불가', [repo + '/actions/runs/47151248696']),
+    open('배포 후 뉴스 예약 재확인 및 보완', 'Pages 배포 후 직전 30분 내 예약 성공과 진행 중인 작업이 없는지 확인할 예정입니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
   'pages-audit-reliability': [
     verified('알림을 발생시킨 실패 실행 식별', repo + '/actions/runs/46404539709', 'Pages 두 건과 뉴스 한 건은 브라우저 감사 실패 후 배포를 생략했습니다. Firefox에서 유효하지 않은 급여 입력 직후 마우스 초기화 클릭이 양식에 도달하지 않는 경우를 재현했습니다.'),
     open('새 검사와 뉴스 예약의 장기 안정성', '전체 Pages 감사와 운영 동작, 뉴스 수동 실행을 확인하더라도 이후 자동 예약의 반복 안정성은 별도 확인이 필요합니다.', '미확인', [repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),

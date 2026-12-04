@@ -73,7 +73,8 @@ const calculate = {
     const { work, weekends, holidays, length } = extra.workdays(start, end);
     return `근무일 ${number(work)}일 · 총 ${number(length)}일\n토·일요일 ${number(weekends)}일 · 평일 공휴일 ${number(holidays)}일\n기간: ${start} ~ ${end} (시작일·종료일 포함)`;
   },
-  'world-time': () => extra.worldTime(fields.reference.value, fields.time.value).map(([city, time]) => `${city} · ${time}`).join('\n'),
+  'world-time': () => extra.worldTime(fields.reference.value, fields.time.value).map(([city, time, dayChange]) =>
+    `${city} · ${time}${dayChange < 0 ? ' (서울 기준 전날)' : dayChange > 0 ? ' (서울 기준 다음 날)' : ''}`).join('\n'),
   'lunar-calendar'() {
     if (fields.mode.value === 'lunar') {
       return `양력 ${lunarToSolar(fields.year.valueAsNumber, fields.month.valueAsNumber, fields.day.valueAsNumber, fields.leap.checked)}`;
@@ -706,7 +707,7 @@ if (tool === 'timer-stopwatch') {
   fields.vehicleType.addEventListener('change', syncVehicle);
   syncVehicle();
   result.value = calculate[tool]();
-} else if (tool === 'stress-dsr' || tool === 'electricity-bill' || tool === 'energy-requirement' || tool === 'text-compare') {
+} else if (tool === 'stress-dsr' || tool === 'electricity-bill' || tool === 'energy-requirement' || tool === 'text-compare' || tool === 'world-time') {
   const clearResult = () => { result.value = ''; };
   form.addEventListener('input', clearResult);
   form.addEventListener('invalid', clearResult, true);

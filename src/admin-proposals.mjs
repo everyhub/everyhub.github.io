@@ -183,7 +183,7 @@ const decThirdEveningDemand = { label: "Google Trends · 한국 11월 3일~12월
 const pdfPageNumberSearch = { label: "네이버 검색 · PDF 페이지 번호 도구 사례", url: "https://search.naver.com/search.naver?query=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8" };
 const workdaysTool = { label: "근무일수·영업일 계산기", url: "https://everyhub.github.io/tools/workdays/" };
 
-export const latestFeatureReview = {
+export const decThirdEveningReview = {
   reviewedAt: "2026-12-03 19:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-03~12-03의 ‘PDF 페이지 번호 넣기’, ‘온라인 타이머’, ‘학점 계산기’를 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱·모바일 접근 불가로 최근 수요 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 세 검색어와 일치하는 항목이 없었지만 수요 없음으로 해석하지 않습니다. 네이버 검색의 PDF24·iLovePDF는 도구 사례일 뿐이며 Adobe·iLovePDF·Smallpdf 도구 페이지는 직접 조회 시 접근 불가였습니다. 온라인 타이머는 기존 기능이고 학점 계산기는 전국 공통 공식 기준이 없어 기존 제외를 유지합니다. 정책브리핑의 전기차·핵심부품 생산세액공제는 특정 제조 기업에만 해당하는 추진안이라 너무 좁음으로 제외를 유지하고, 2027년 확정 예산 브리핑 재조회는 접근 불가였습니다. 기존 근무일수 계산의 결과와 복사문에 시작일·종료일을 포함한 기간을 표시합니다. 계산 기준과 공식 공휴일 값은 바꾸지 않았습니다. " +
@@ -199,7 +199,50 @@ export const latestFeatureReview = {
   ],
 };
 
+const decFourthDemand = {
+  label: "Google Trends · 한국 11월 3일~12월 3일 일간 비교 (HTTP 429)",
+  url: "https://trends.google.com/trends/explore?date=2026-11-03%202026-12-03&geo=KR&q=" + ["PDF 페이지 번호 넣기", "학점 계산기", "QR 코드 리더"].map(encodeURIComponent).join(","),
+};
+const chemicalFacilityPolicy = { label: "화학물질안전원 · 개정 취급시설 기준 해설서 보도자료", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792288" };
+const worldTimeTool = { label: "세계 시간·시차 변환기", url: "https://everyhub.github.io/tools/world-time/" };
+const timeZoneData = { label: "IANA 시간대 데이터 저장소 · 서울(Asia/Seoul)", url: "https://github.com/eggert/tz/blob/main/asia" };
+const decFourthSchedule = { label: "최신 성공 뉴스 예약 · 12월 4일 01:29 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47151248696" };
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-04 09:13",
+  outcome: "추가 없음",
+  reason: "한국 2026-11-03~12-03의 ‘PDF 페이지 번호 넣기’, ‘학점 계산기’, ‘QR 코드 리더’를 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류 및 모바일 DNS 조회 실패로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에 세 검색어가 없었다는 사실만으로 수요가 없다고 판단하지 않습니다. 네이버 검색에서 PDF24·iLovePDF를 확인했으나 이용 사례일 뿐이며 Adobe·PDF24·iLovePDF 원문은 접근 불가였습니다. QR 읽기는 수요와 ISO·덴소웨이브 표준 원문 접근 불가로 보류하고, 학점 계산은 전국 공통 공식 기준이 없어 기존 제외를 유지합니다. 정책브리핑의 모두의카드 청소년 확대는 지역별 환급 세부 기준과 수요 확인 전까지 보류(K-패스 원문 접근 불가), 개정 유해화학물질 취급시설 자체 점검 도구는 특정 사업장 대상이라 너무 좁음으로 제외했습니다. 12월 시행법령 브리핑도 응답 시간 초과로 접근 불가였습니다. " +
+    "기존 세계 시간·시차 변환기의 결과 및 복사문에 서울 기준 전날·다음 날 표시를 추가하고 입력을 수정하면 이전 결과를 지웁니다. 시간대와 서머타임 계산은 그대로입니다. IANA 웹사이트와 ECMA-402 원문은 접근 불가였지만 IANA 시간대 데이터 저장소에서 서울 기준을 확인했습니다. 착수 시 최신 성공 뉴스 예약은 12월 4일 01:29 KST로 직전 30분 밖이었습니다. Actions 주석 기준 기사 112건·피드 실패 0건, 원본 빌드 로그는 접근 불가입니다. 이번 변경의 Pages 배포와 운영 적용 및 배포 후 뉴스 보완은 미확인입니다. " +
+    "이전 12월 3일 19:13 KST: " + decThirdEveningReview.reason,
+  sources: [
+    decFourthDemand, retryDatalab, pdfPageNumberSearch,
+    { label: "한국 Google Trends 급상승 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    { label: "모바일 네이버 데이터랩 (접근 불가)", url: "https://m.datalab.naver.com/keyword/trendSearch.naver" },
+    { label: "Adobe PDF 쪽 번호 넣기 (접근 불가)", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
+    { label: "PDF24 쪽 번호 도구 (접근 불가)", url: "https://tools.pdf24.org/ko/add-page-numbers" },
+    { label: "iLovePDF 쪽 번호 도구 (접근 불가)", url: "https://www.ilovepdf.com/ko/add_pdf_page_number" },
+    { label: "QR 코드 ISO/IEC 18004 (접근 불가)", url: "https://www.iso.org/standard/83389.html" },
+    { label: "덴소웨이브 QR 코드 안내 (접근 불가)", url: "https://www.qrcode.com/en/" },
+    modooCardPolicy, chemicalFacilityPolicy, decLawsBriefing, worldTimeTool, timeZoneData, decFourthSchedule,
+    { label: "IANA 시간대 데이터베이스 (접근 불가)", url: "https://www.iana.org/time-zones" },
+    { label: "ECMA-402 날짜·시간 표시 표준 (접근 불가)", url: "https://tc39.es/ecma402/#sec-intl-datetimeformat-prototype-formattoparts" },
+    { label: "K-패스 (접근 불가)", url: "https://korea-pass.kr/" },
+    ...decThirdEveningReview.sources,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "chemical-facility-check",
+    title: "유해화학물질 취급시설 기준 확인",
+    what: "개정 취급시설 기준을 시설 운영자가 확인하는 체크리스트 후보입니다.",
+    why: { text: "화학물질안전원이 개정사항과 현장 적용 사례를 담은 해설서를 발표했습니다.", sources: [chemicalFacilityPolicy] },
+    officialSources: [chemicalFacilityPolicy],
+    scope: "유해화학물질 취급시설을 운영하는 사업장에 해당합니다.",
+    risks: "시설별 법적 적용 여부를 일반 안내만으로 판단할 수 없습니다.",
+    createdAt: "2026-12-04 09:13",
+    status: "제외",
+    decision: "너무 좁음: 개정 기준은 유해화학물질 취급시설을 운영하는 특정 사업장에 적용됩니다.",
+  },
   {
     id: "policy-loan-2027",
     title: "2027년 정책대출 금리 비교",

@@ -64,9 +64,15 @@ export function worldTime(date, time) {
   if (date < worldTimeRange[0]) throw new Error('서울 시각에 UTC+9를 적용하는 1989년 이후 날짜만 계산합니다.');
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error('시각을 정확히 입력해 주세요.');
   const instant = new Date(date + 'T' + time + ':00+09:00');
-  return worldCities.map(([city, timeZone]) => [city, new Intl.DateTimeFormat('ko-KR', {
-    timeZone, dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23',
-  }).format(instant)]);
+  const seoulDay = Number(date.replaceAll('-', ''));
+  return worldCities.map(([city, timeZone]) => {
+    const parts = new Intl.DateTimeFormat('ko-KR', {
+      timeZone, dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23',
+    }).formatToParts(instant);
+    const { year, month, day } = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    const localDay = Number(year) * 10000 + Number(month) * 100 + Number(day);
+    return [city, parts.map(({ value }) => value).join(''), Math.sign(localDay - seoulDay)];
+  });
 }
 
 export function bmi(cm, kg) {
