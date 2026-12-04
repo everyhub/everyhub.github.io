@@ -203,10 +203,10 @@ const requests = [
   },
   {
     time: "2026-12-04 19:13", id: "daily-feature-review-2026-12-04-evening",
-    request: "자동 기능 점검(12월 4일 19:13 예약)", status: "진행중",
-    reflection: "증여세 계산기 선정·구현. 네이버 데이터랩 2026-11-03~12-03(31일) 정확 일치 비교에서 ‘증여세 계산기’가 31일 모두 양의 상대 지수(평균 45.20, 신규 후보 1위)를 기록했고 상속세 및 증여세법·국세청 원문을 대조해 /tools/gift-tax/ 1건을 구현했습니다.",
-    reason: "로컬 단위 테스트와 필수 5개 브라우저 감사 후 Pages 배포·운영 검증 및 뉴스 예약 점검을 진행합니다.",
-    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_13dd16644993948793c294de8e849aea", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2340&cntntsId=7728", "https://everyhub.github.io/tools/gift-tax/"],
+    request: "자동 기능 점검(12월 4일 19:13 예약)", status: "부분",
+    reflection: "증여세 계산기 선정·구현 및 운영 배포 완료. 네이버 데이터랩 2026-11-03~12-03(31일) 정확 일치 비교에서 ‘증여세 계산기’가 31일 모두 양의 상대 지수(평균 45.20, 신규 후보 1위)를 기록했고 상속세 및 증여세법·국세청 원문을 대조해 /tools/gift-tax/ 1건을 구현했습니다. 커밋 2431b51의 로컬 테스트 136건, 필수 5개 브라우저 감사 문제 0건과 Pages 배포(#47319526990) 성공 및 운영 390·1440px 동작(가로 넘침·콘솔 오류·외부 요청 0건)을 확인했습니다. 배포 후 20:00 KST 기준 최신 뉴스 예약 성공(#47302328399, 17:59 KST)이 직전 30분 밖이어서 수동 보완(#47321235533)을 실행해 빌드·배포 성공을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    reason: "일부 외부 출처(Google Trends 비교 HTTP 429, 정책브리핑 목록 연결 시간 초과)는 접근 불가였고, 뉴스 30분 예약 반복 주기는 수동 실행으로 대체 확인하지 않습니다.",
+    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_13dd16644993948793c294de8e849aea", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2340&cntntsId=7728", "https://everyhub.github.io/tools/gift-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47319526990", "https://github.com/everyhub/everyhub.github.io/actions/runs/47302328399", "https://github.com/everyhub/everyhub.github.io/actions/runs/47321235533"],
   },
 ];
 

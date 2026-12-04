@@ -575,7 +575,10 @@ export const auditItems = {
     verified('최근 국내 검색 수요 집계(네이버 데이터랩 31일)', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99', '2026-11-03~12-03(31일, 전체) 비교에서 증여세 계산기가 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 1위였습니다(기존 자동차세 계산기 75.51, 퇴직소득세 계산기 24.66, 상속세 계산기 21.80, 월세 세액공제 계산기 0일). 1차 비교에서 PDF 페이지 번호 넣기는 5일 양수(평균 0.43)로 낮았습니다.'),
     verified('증여세 계산기 공식 법령·국세청 원문 대조', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2340&cntntsId=7728', '상속세 및 증여세법 제26·53·55·56·57·69조(기본 공제, 과세최저한 50만 원 미만, 10~50% 누진세율, 세대생략 30%/40% 할증, 신고세액공제 3%)와 국세청 증여세 세액계산 흐름도, 국고금 관리법 제47조(10원 미만 절사)를 대조했습니다.'),
     open('일부 외부 출처 조회', 'Google Trends 비교는 HTTP 429, 정책브리핑 목록 일부는 연결 시간 초과(접근 불가)였습니다.', '접근 불가', ['https://trends.google.com/trending/rss?geo=KR', 'https://www.korea.kr/news/policyNewsList.do']),
-    open('Pages 배포·운영 증여세 계산기 및 뉴스 예약 확인', '로컬 감사 후 Pages 배포와 운영 390·1440px 동작 및 뉴스 예약 기록을 확인합니다.', '진행중', [site + '/tools/gift-tax/', repo + '/actions/workflows/pages.yml', repo + '/actions/workflows/news.yml']),
+    verified('증여세 계산기 로컬 감사와 Pages 배포', repo + '/actions/runs/47319526990', '커밋 2431b51의 npm test 136건 통과, CI=true npm run audit 필수 5개 프로필(chromium·firefox·webkit·iphone·pixel) 문제 0건 및 Pages build·deploy 성공을 확인했습니다.'),
+    tool('운영 증여세 계산기 동작·외부 전송 없음 확인', 'gift-tax', '운영 390·1440px에서 기본 1억 원(4,850,000원)과 미성년·21억 원·세대생략(912,576,000원) 계산, 가로 넘침·콘솔 오류·외부 요청 0건 및 홈·사이트맵·관리 두 탭 HTTP 200을 확인했습니다.'),
+    verified('배포 후 뉴스 예약 조회', repo + '/actions/runs/47302328399', '20:00 KST 기준 최신 성공 예약은 12월 4일 17:59 KST 시작으로 직전 30분 밖이었습니다.'),
+    verified('수동 뉴스 보완 빌드·배포 확인', repo + '/actions/runs/47321235533', '20:00 KST 수동 실행의 refresh / build와 refresh / deploy가 성공했고, 이후 /news/와 /tools/gift-tax/ HTTP 200을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
   ],
   'daily-feature-review-2026-12-04-afternoon': [
     verified('최근 국내 검색·웹 도구·공식 정책 조사 및 선정 판단', 'https://trends.google.com/trending/rss?geo=KR', '추가 없음. 한국 급상승 RSS 10건과 네이버 검색의 도구 사례는 최근 반복 수요 근거가 아닙니다. PDF 합치기는 기존 도구와 중복입니다.'),

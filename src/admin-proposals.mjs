@@ -281,12 +281,26 @@ const giftTaxSources = [
   { label: "국가법령정보센터 · 국고금 관리법 제47조 (10원 미만 절사)", url: "https://www.law.go.kr/법령/국고금관리법/제47조" },
 ];
 
+const giftTaxDeployment = {
+  label: "Pages 배포 성공 (커밋 2431b51, 필수 5개 브라우저 감사 포함)",
+  url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47319526990",
+};
+const decFourthEveningSchedule = {
+  label: "Refresh news 예약 성공 (2026-12-04 17:59 KST 시작)",
+  url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47302328399",
+};
+const decFourthEveningNews = {
+  label: "Refresh news 수동 보완 성공 (2026-12-04 20:00 KST, 빌드·배포)",
+  url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47321235533",
+};
+
 export const latestFeatureReview = {
   reviewedAt: "2026-12-04 19:13",
   outcome: "증여세 계산기 선정·구현",
-  reason: "네이버 데이터랩 2026-11-03~12-03(31일, 전체) 정확 일치 도구 검색어 비교에서 ‘증여세 계산기’가 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 가장 높았습니다(비교 기준 기존 자동차세 계산기 75.51, 퇴직소득세 계산기 24.66, 상속세 계산기 21.80, 월세 세액공제 계산기 0일). 상대 지수이며 절대 검색량은 아닙니다. 1차 비교에서 ‘PDF 페이지 번호 넣기’는 5일만 양수(평균 0.43)로 낮았고, QR 코드 리더는 표준 원문 접근 불가로 보류를 유지합니다. Google Trends 비교는 HTTP 429, 정책브리핑 정책뉴스 목록·보도자료 상세 일부는 연결 시간 초과(접근 불가)였습니다. 기존 증여재산공제 한도 계산기는 공제 한도만 확인하므로, 상속세 및 증여세법 제26·53·55·56·57·69조와 국세청 증여세 세액계산 흐름도, 국고금 관리법 제47조 원문을 대조해 /tools/gift-tax/ 증여세 계산기 1건을 구현했습니다. 국내 거주자 일반 증여의 기본 공제·과세최저한(50만 원 미만 비과세)·누진세율(10~50%)·세대생략 할증(30%·미성년 20억 원 초과 40%)·기한 내 신고세액공제(3%)와 10원 미만 절사만 브라우저 안에서 계산하며 외부 전송은 0건입니다. 혼인·출산 추가 공제, 종전 증여 합산, 부담부증여, 특례세율·가산세는 제외합니다. 이전 12월 4일 14:13 KST: " + decFourthAfternoonReview.reason,
+  reason: "네이버 데이터랩 2026-11-03~12-03(31일, 전체) 정확 일치 도구 검색어 비교에서 ‘증여세 계산기’가 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 가장 높았습니다(비교 기준 기존 자동차세 계산기 75.51, 퇴직소득세 계산기 24.66, 상속세 계산기 21.80, 월세 세액공제 계산기 0일). 상대 지수이며 절대 검색량은 아닙니다. 1차 비교에서 ‘PDF 페이지 번호 넣기’는 5일만 양수(평균 0.43)로 낮았고, QR 코드 리더는 표준 원문 접근 불가로 보류를 유지합니다. Google Trends 비교는 HTTP 429, 정책브리핑 정책뉴스 목록·보도자료 상세 일부는 연결 시간 초과(접근 불가)였습니다. 기존 증여재산공제 한도 계산기는 공제 한도만 확인하므로, 상속세 및 증여세법 제26·53·55·56·57·69조와 국세청 증여세 세액계산 흐름도, 국고금 관리법 제47조 원문을 대조해 /tools/gift-tax/ 증여세 계산기 1건을 구현했습니다. 국내 거주자 일반 증여의 기본 공제·과세최저한(50만 원 미만 비과세)·누진세율(10~50%)·세대생략 할증(30%·미성년 20억 원 초과 40%)·기한 내 신고세액공제(3%)와 10원 미만 절사만 브라우저 안에서 계산하며 외부 전송은 0건입니다. 혼인·출산 추가 공제, 종전 증여 합산, 부담부증여, 특례세율·가산세는 제외합니다. 커밋 2431b51의 로컬 테스트 136건·필수 5개 브라우저 감사 문제 0건과 Pages 배포(#47319526990) 성공, 운영 390·1440px 동작·외부 요청 0건을 확인했습니다. 20:00 KST 기준 최신 성공 뉴스 예약(17:59 KST)이 직전 30분 밖이어서 수동 보완(#47321235533)을 실행해 빌드·배포 성공을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 이전 12월 4일 14:13 KST: " + decFourthAfternoonReview.reason,
   sources: [
-    decFourthEveningDemand, decFourthEveningDemandFirst, giftTaxTool,
+    decFourthEveningDemand, decFourthEveningDemandFirst, giftTaxTool, giftTaxDeployment,
+    decFourthEveningSchedule, decFourthEveningNews,
     ...giftTaxSources,
     ...decFourthAfternoonReview.sources,
   ],
