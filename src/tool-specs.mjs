@@ -28,6 +28,7 @@ export const shortcutKeywords = {
   'income-tax': ['세금', '종소세', '소득세'],
   'vat-calculator': ['세금', '부가세', 'VAT'],
   'gift-allowance': ['세금', '증여세', '증여 공제'],
+  'gift-tax': ['세금', '증여세', '증여', '증여세율', '세대생략', '신고세액공제', '부모 자식 증여'],
   'median-income': ['복지', '수급자', '소득 기준'],
   'rent-conversion': ['집', '방', '주거', '전월세', '반전세', '보증금 월세'],
   'public-rent-conversion': ['집', '방', '주거', '공공임대', '임대아파트', '전월세'],
@@ -80,7 +81,7 @@ export const categories = [
   { id: 'hours', title: '시급·근로시간', description: '최저임금과 주휴수당을 확인하고 근로시간에 따른 급여를 계산하세요.' },
   { id: 'separation', title: '퇴직·실업', description: '퇴직금과 퇴사 후 받을 수 있는 구직급여를 비교하세요.' },
   { id: 'leave', title: '육아·휴가', description: '육아휴직·출산전후휴가의 급여와 근속에 따른 연차 일수를 확인하세요.' },
-  { id: 'tax', title: '프리랜서·세금', description: '프리랜서 원천징수, 종합소득세 기본세율, 부가가치세와 증여재산공제 기준을 확인하세요.' },
+  { id: 'tax', title: '프리랜서·세금', description: '프리랜서 원천징수, 종합소득세 기본세율, 부가가치세, 증여재산공제와 증여세를 확인하세요.' },
   { id: 'living', title: '복지·소득', description: '가구원 수별 기준 중위소득과 기초생활보장 선정 기준을 확인하세요.' },
   { id: 'housing', title: '주거·전월세', description: 'LH·SH 전환보증금, 전월세 전환 한도, 전세보증보험, 전세대출, 중개보수와 청약을 공식 기준으로 확인하세요.' },
 ];

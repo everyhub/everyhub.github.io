@@ -55,6 +55,30 @@ export function giftAllowance({ relation, used, gift }) {
   return { limit, left, deducted: Math.min(gift, left), remainder: Math.max(0, gift - left) };
 }
 
+export function giftTax({ relation, gift, used, generationSkip, onTimeFiling }) {
+  const { deducted, remainder: taxBase } = giftAllowance({ relation, used, gift });
+  const skipApplicable = generationSkip === 'yes' && (relation === 'ancestor' || relation === 'minor');
+  const skipIgnored = generationSkip === 'yes' && !skipApplicable;
+  if (taxBase < r.giftTax.minTaxBase) {
+    const note = taxBase === 0
+      ? '기본 증여재산공제 한도 이내여서 과세표준과 납부할 증여세가 0원입니다.'
+      : '과세표준이 50만 원 미만이어서 상속세 및 증여세법 제55조 제2항에 따라 증여세를 부과하지 않습니다.';
+    return { deducted, taxBase, rate: 0, calculatedTax: 0, surcharge: 0, filingCredit: 0, payableTax: 0, note };
+  }
+  const [, rate, progressive] = r.giftTax.bands.find(([upper]) => taxBase <= upper);
+  const calculatedTax = Math.floor(taxBase * rate / 100) - progressive;
+  const surchargeRate = !skipApplicable ? 0
+    : (relation === 'minor' && gift > r.giftTax.minorSurchargeThreshold ? r.giftTax.minorSurchargeRate : r.giftTax.surchargeRate);
+  const surcharge = Math.floor(calculatedTax * surchargeRate / 100);
+  const taxWithSurcharge = calculatedTax + surcharge;
+  const filingCredit = onTimeFiling === 'yes' ? Math.floor(taxWithSurcharge * r.giftTax.filingCreditRate / 100) : 0;
+  const payableTax = Math.floor((taxWithSurcharge - filingCredit) / 10) * 10;
+  const note = skipIgnored
+    ? '세대생략 할증은 증여자가 직계존속이고 수증자가 자녀가 아닌 직계비속일 때만 적용됩니다.'
+    : undefined;
+  return { deducted, taxBase, rate, calculatedTax, surcharge, filingCredit, payableTax, note };
+}
+
 export function medianIncome({ year, size, ratio }) {
   const row = r.median[year];
   const median = row[size - 1];

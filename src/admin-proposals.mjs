@@ -242,7 +242,7 @@ const pdfMergeTool = { label: "기존 PDF 합치기", url: "https://everyhub.git
 const pdfMergeDeployment = { label: "PDF 합치기 · 필수 5개 브라우저 감사 및 Pages 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47275519712" };
 const decFourthAfternoonNews = { label: "뉴스 수동 보완 · 12월 4일 14:50 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47276836192" };
 
-export const latestFeatureReview = {
+export const decFourthAfternoonReview = {
   reviewedAt: "2026-12-04 14:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-04~12-03의 ‘PDF 페이지 번호 넣기’와 ‘QR 코드 리더’를 기존 ‘PDF 합치기’와 비교하려 했으나 Google Trends HTTP 429 및 네이버 데이터랩 데스크톱 접근 오류·모바일 접근 불가로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에도 세 검색어와 일치하는 항목은 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 Adobe·PDF24·iLovePDF 도구 사례를 확인했으나 방문·검색 수요를 보여 주지는 않습니다. 도구 원문과 QR 코드 표준 자료는 접근 불가여서 보류합니다. PDF 합치기는 기존 기능으로 중복입니다. 정책브리핑에서 제조 AI 전문인력 양성 발표를 확인했고, 관련 자격 확인 도구는 특정 직군 대상이라 너무 좁음으로 제외했습니다(세부 본문 접근 불가). " +
@@ -262,7 +262,53 @@ export const latestFeatureReview = {
   ],
 };
 
+const decFourthEveningDemand = {
+  label: "네이버 데이터랩 · 계산기 5개 주제 일간 비교 (2026-11-03~12-03, 증여세 계산기 평균 45.20)",
+  url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99",
+};
+const decFourthEveningDemandFirst = {
+  label: "네이버 데이터랩 · 웹 도구·계산기 5개 주제 일간 비교 (2026-11-03~12-03, PDF 페이지 번호 넣기 평균 0.43)",
+  url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_13dd16644993948793c294de8e849aea",
+};
+const giftTaxTool = { label: "증여세 계산기", url: "https://everyhub.github.io/tools/gift-tax/" };
+const giftTaxSources = [
+  { label: "국가법령정보센터 · 상속세 및 증여세법 제53조 (증여재산 공제)", url: "https://www.law.go.kr/법령/상속세및증여세법/제53조" },
+  { label: "국가법령정보센터 · 상속세 및 증여세법 제55조 (과세표준·과세최저한 50만 원 미만)", url: "https://www.law.go.kr/법령/상속세및증여세법/제55조" },
+  { label: "국가법령정보센터 · 상속세 및 증여세법 제56조 (증여세 세율)", url: "https://www.law.go.kr/법령/상속세및증여세법/제56조" },
+  { label: "국가법령정보센터 · 상속세 및 증여세법 제57조 (세대생략 할증과세)", url: "https://www.law.go.kr/법령/상속세및증여세법/제57조" },
+  { label: "국가법령정보센터 · 상속세 및 증여세법 제69조 (신고세액 공제 3%)", url: "https://www.law.go.kr/법령/상속세및증여세법/제69조" },
+  { label: "국세청 · 증여세 세액계산 흐름도", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2340&cntntsId=7728" },
+  { label: "국가법령정보센터 · 국고금 관리법 제47조 (10원 미만 절사)", url: "https://www.law.go.kr/법령/국고금관리법/제47조" },
+];
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-04 19:13",
+  outcome: "증여세 계산기 선정·구현",
+  reason: "네이버 데이터랩 2026-11-03~12-03(31일, 전체) 정확 일치 도구 검색어 비교에서 ‘증여세 계산기’가 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 가장 높았습니다(비교 기준 기존 자동차세 계산기 75.51, 퇴직소득세 계산기 24.66, 상속세 계산기 21.80, 월세 세액공제 계산기 0일). 상대 지수이며 절대 검색량은 아닙니다. 1차 비교에서 ‘PDF 페이지 번호 넣기’는 5일만 양수(평균 0.43)로 낮았고, QR 코드 리더는 표준 원문 접근 불가로 보류를 유지합니다. Google Trends 비교는 HTTP 429, 정책브리핑 정책뉴스 목록·보도자료 상세 일부는 연결 시간 초과(접근 불가)였습니다. 기존 증여재산공제 한도 계산기는 공제 한도만 확인하므로, 상속세 및 증여세법 제26·53·55·56·57·69조와 국세청 증여세 세액계산 흐름도, 국고금 관리법 제47조 원문을 대조해 /tools/gift-tax/ 증여세 계산기 1건을 구현했습니다. 국내 거주자 일반 증여의 기본 공제·과세최저한(50만 원 미만 비과세)·누진세율(10~50%)·세대생략 할증(30%·미성년 20억 원 초과 40%)·기한 내 신고세액공제(3%)와 10원 미만 절사만 브라우저 안에서 계산하며 외부 전송은 0건입니다. 혼인·출산 추가 공제, 종전 증여 합산, 부담부증여, 특례세율·가산세는 제외합니다. 이전 12월 4일 14:13 KST: " + decFourthAfternoonReview.reason,
+  sources: [
+    decFourthEveningDemand, decFourthEveningDemandFirst, giftTaxTool,
+    ...giftTaxSources,
+    ...decFourthAfternoonReview.sources,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "gift-tax",
+    title: "증여세 계산기",
+    what: "증여자와의 관계, 증여재산가액, 10년간 사용한 공제액, 세대생략 여부와 기한 내 신고 공제를 입력해 과세표준·산출세액·할증세액·신고세액공제·납부할 예상 증여세를 계산합니다.",
+    why: {
+      text: "기존 증여재산공제 한도 계산기는 10년 기본 공제 한도와 잔여 금액만 보여 주고 실제 증여세를 계산하지 않습니다. 네이버 데이터랩 2026-11-03~12-03(31일, 한국 전체) 비교에서 ‘증여세 계산기’는 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 가장 높았습니다(상대 지수이며 절대 검색량은 아님).",
+      sources: [decFourthEveningDemand, decFourthEveningDemandFirst],
+    },
+    officialSources: giftTaxSources,
+    scope: "급여·세금 분야 /tools/gift-tax/ 1페이지. 국내 거주자 일반 증여의 기본 공제, 과세최저한(50만 원 미만 비과세), 5단계 누진세율(10~50%), 세대생략 할증(30%·미성년 20억 원 초과 40%), 기한 내 신고세액공제(3%)와 10원 미만 절사를 브라우저에서만 계산합니다.",
+    risks: "혼인·출산 추가 공제, 10년 이내 종전 증여 합산, 부담부증여, 감정평가수수료, 창업자금·가업승계 특례세율과 가산세는 제외합니다.",
+    createdAt: "2026-12-04 19:13",
+    status: "선정·구현",
+    decision: "범용성, 최근 31일 네이버 데이터랩 연속 수요(평균 45.20, 신규 후보 1위), 상속세 및 증여세법·국세청 공식 원문 근거를 모두 충족해 선정·구현했습니다.",
+    result: giftTaxTool,
+  },
   {
     id: "manufacturing-ai-training-check",
     title: "제조 AI 전문인력 양성 대상 확인",

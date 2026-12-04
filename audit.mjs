@@ -1405,6 +1405,35 @@ async function auditViewport(origin) {
           if (!/6,600,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not restore the valid maternity benefit result');
           cases += 4;
         }
+        if (route === '/tools/gift-tax/') {
+          const relation = form.locator('#field-relation');
+          const gift = form.locator('#field-gift');
+          const skip = form.locator('#field-generationSkip');
+          const copy = page.locator('.convenience-copy');
+          const payable = page.locator('[data-result="payableTax"]');
+          const status = page.locator('#tool-status');
+          await relation.selectOption('minor');
+          await gift.fill('2100000000');
+          await skip.selectOption('yes');
+          await gift.press('Enter');
+          if (!/912,576,000\s*원/.test(await payable.textContent()) || await copy.isDisabled()) issue('Generation-skipping gift tax calculation failed');
+          await relation.selectOption('ancestor');
+          await gift.fill('50499999');
+          await skip.selectOption('no');
+          await gift.press('Enter');
+          if (!/^0\s*원$/.test((await payable.textContent()).trim()) || !/50만 원 미만/.test(await status.textContent())) issue('Gift tax minimum threshold exemption failed');
+          await gift.fill('0');
+          await gift.press('Enter');
+          const validation = form.getByRole('alert');
+          if (!await copy.isDisabled() || !await validation.isVisible()) issue('Invalid gift amount did not disable copy or show inline validation');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          if (await gift.inputValue() !== '100000000' || await validation.isVisible()) issue('Reset did not restore default gift tax inputs');
+          await waitForCase(page, 'gift tax recalculation after reset', () =>
+            document.querySelector('[data-result="payableTax"]').textContent.includes('4,850,000') && !document.querySelector('.convenience-copy').disabled);
+          await copy.click();
+          if (!/4,850,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not write the restored gift tax result');
+          cases += 5;
+        }
         if (route === '/tools/salary-calculator/') {
           const children = form.locator('#children');
           const summary = page.locator('.net');

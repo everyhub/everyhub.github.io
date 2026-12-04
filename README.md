@@ -2,7 +2,7 @@
 
 [운영 사이트](https://everyhub.github.io/) · [저장소](https://github.com/everyhub/everyhub.github.io) · [배포 기록](https://github.com/everyhub/everyhub.github.io/actions/workflows/pages.yml)
 
-공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드만 보여 주며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 246개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
+공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드만 보여 주며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 248개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
 
 ## 새 작업에 착수할 때
 
@@ -89,6 +89,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 - 만 나이·디데이는 네 자리 연도 1900~2100년만 허용합니다. 세계 시간은 서울에 UTC+9를 적용하는 1989~2100년, 근무일수는 공식 자료가 있는 2026~2027년만 계산합니다.
 - [타이머·스톱워치](https://everyhub.github.io/tools/timer-stopwatch/)는 0~99시간 59분 59초 타이머(1·3·5·10·25분 빠른 설정, 일시정지·재개, 종료음·탭 제목 표시)와 100분의 1초 단위 스톱워치의 구간·누적 랩 기록·복사를 제공합니다. 입력과 랩은 저장·전송하지 않으며, 알림음은 사용자가 시작한 뒤 브라우저가 허용할 때만 재생됩니다. 기기 절전 시 알림이 늦어질 수 있어 정확한 알람을 보장하지 않습니다.
 - [기초대사량·하루 필요 칼로리 계산기](https://everyhub.github.io/tools/energy-requirement/)는 성별·만 나이(19~100세)·키(100~250cm)·체중(20~300kg)과 4개 신체활동 수준으로 2025 한국인 영양소 섭취기준의 BEE와 EER을 계산하고 활동 수준별 값을 함께 표시합니다. 계산 로직은 `energyRequirement()`(`src/utility-extra.mjs`)이며 결과는 kcal 정수로 반올림합니다.
+- [증여세 계산기](https://everyhub.github.io/tools/gift-tax/)는 국내 거주자 간 일반 증여의 기본 증여재산공제(상속세 및 증여세법 제53조), 과세최저한(제55조 제2항, 과세표준 50만 원 미만 비과세), 5단계 누진세율(제26·56조, 10~50%), 세대생략 할증(제57조, 30%·미성년 20억 원 초과 40%), 기한 내 신고세액공제(제69조, 3%)와 10원 미만 절사(국고금 관리법 제47조)를 브라우저에서만 계산합니다. 혼인·출산 추가 공제, 종전 증여 합산, 부담부증여, 창업자금·가업승계 특례와 가산세는 제외합니다.
 - ONNX 모델 3개와 Runtime/WASM은 기존 프로젝트 파일을 변경 없이 제공합니다. 가장 큰 파일은 약 44.3MB, 전체 편집기 자산은 약 93.4MB입니다(십진 단위). 모델은 기능을 실행할 때 필요한 것만 받습니다. GitHub Pages에서는 단일 스레드로 동작하며 PWA 설치·오프라인 캐시는 제공하지 않습니다.
 - 이미지 변환은 PNG·JPG·WebP로 저장할 수 있으며, HEIC·HEIF(HEVC) 입력은 같은 출처의 WASM 디코더로 읽습니다. 원본과 라이선스는 `src/utility-vendor/SOURCES.md`를 참고하세요. 새 모델의 출처와 재배포 라이선스를 확인하고 Git 파일당 100MB, Pages 사이트 1GB 한도를 지키세요.
 - 음양력 변환은 한국천문연구원 달력자료에 있는 음력 2026~2028년만 지원합니다. 글자 수 도구의 자소서 목표값은 예시이며, Bluesky의 게시글 규격은 글자 수와 UTF-8 바이트를 따로 검사합니다. 증명사진 크기는 제출처에 맞게 직접 입력합니다.
@@ -176,6 +177,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 - [AI 프롬프트 포춘쿠키](https://everyhub.github.io/play/prompt-fortune-cookie/)는 6개 주제의 한국어 질문 102개를 브라우저 난수로 뽑습니다. 현재 탭에서 최근에 뽑은 질문 12개를 피해 뽑고 새로고침하면 기록이 지워집니다. 질문을 복사한 뒤 ChatGPT·Gemini·Claude를 새 탭에서 열어 직접 붙여 넣을 수 있습니다. 뽑기와 복사 중 외부 요청은 발생하지 않으며, 질문을 외부 서비스에 자동으로 보내지 않습니다.
 
 ## 다음에 확인할 일
+
+- **2026-12-04 19:13 KST 자동 기능 점검 — 증여세 계산기 선정·구현.** [네이버 데이터랩 11월 3일~12월 3일(31일) 정확 일치 도구 비교](https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99)에서 ‘증여세 계산기’가 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 1위였습니다(비교 기준 기존 자동차세 계산기 75.51, 퇴직소득세 계산기 24.66, 상속세 계산기 21.80, 월세 세액공제 계산기 0일; 상대 지수이며 절대 검색량 아님). [1차 비교](https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_13dd16644993948793c294de8e849aea)에서 ‘PDF 페이지 번호 넣기’는 5일만 양수(평균 0.43)로 낮았고, QR 코드 리더는 표준 원문 접근 불가로 보류를 유지합니다. Google Trends 비교는 HTTP 429, 정책브리핑 목록 일부는 연결 시간 초과(접근 불가)였습니다. 상속세 및 증여세법 제26·53·55·56·57·69조, [국세청 증여세 세액계산 흐름도](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2340&cntntsId=7728), 국고금 관리법 제47조를 대조해 [증여세 계산기](https://everyhub.github.io/tools/gift-tax/) 1건을 추가했습니다.
 
 - **2026-12-04 14:13 KST 자동 기능 점검 — 추가 없음.** [Google Trends 한국 11월 4일~12월 3일 비교](https://trends.google.com/trends/explore?date=2026-11-04%202026-12-03&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94,PDF%20%ED%95%A9%EC%B9%98%EA%B8%B0)는 HTTP 429, [네이버 데이터랩](https://datalab.naver.com/keyword/trendSearch.naver)은 데스크톱·모바일 접근 불가였습니다. [한국 급상승 RSS](https://trends.google.com/trending/rss?geo=KR) 10건과 [네이버의 PDF 쪽 번호 도구 검색 결과](https://search.naver.com/search.naver?query=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8)는 수요 원본 집계가 아닙니다. Adobe·iLovePDF·덴소웨이브 원문은 접근 불가라 PDF 쪽 번호 넣기와 QR 코드 리더는 보류합니다. [정책브리핑](https://www.korea.kr/news/policyNewsList.do)의 제조 AI 전문인력 양성 대상 확인 도구는 특정 직군 대상이라 너무 좁음으로 제외했습니다([상세 본문](https://www.korea.kr/news/policyNewsView.do?newsId=148977121) 접근 불가).
   - [기존 PDF 합치기](https://everyhub.github.io/tools/pdf-merge/)에 최소 파일 수와 현재 선택한 PDF 개수를 표시합니다. 파일 처리와 전송 방식은 그대로입니다. 커밋 `6195cb4`의 로컬 테스트 134건, 필수 브라우저 5개 감사 및 [Pages 배포](https://github.com/everyhub/everyhub.github.io/actions/runs/47275519712)가 성공했습니다. 운영 390·1440px에서 선택 개수, 키보드 제출, 한 파일 오류, 저장 순서, 복사·초기화 및 외부 요청 0건을 확인했습니다.

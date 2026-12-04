@@ -55,6 +55,52 @@ test('증여재산공제는 관계와 10년간 사용액을 반영', () => {
   assert.equal(calc.giftAllowance({ relation: 'spouse', used: 0, gift: 1 }).limit, 600_000_000);
 });
 
+test('증여세 계산기: 공제·과세최저한·누진세율·세대생략 할증·신고세액공제·10원 미만 절사', () => {
+  // 기본 예시: 성년 자녀 1억 증여, 기한 내 신고
+  assert.deepEqual(
+    calc.giftTax({ relation: 'ancestor', gift: 100_000_000, used: 0, generationSkip: 'no', onTimeFiling: 'yes' }),
+    { deducted: 50_000_000, taxBase: 50_000_000, rate: 10, calculatedTax: 5_000_000, surcharge: 0, filingCredit: 150_000, payableTax: 4_850_000, note: undefined },
+  );
+  // 과세최저한 경계: 과세표준 499,999원은 비과세, 500,000원은 과세
+  const exempt = calc.giftTax({ relation: 'ancestor', gift: 50_499_999, used: 0, generationSkip: 'no', onTimeFiling: 'yes' });
+  assert.equal(exempt.taxBase, 499_999);
+  assert.equal(exempt.payableTax, 0);
+  assert.match(exempt.note, /50만 원 미만/);
+  const taxable = calc.giftTax({ relation: 'ancestor', gift: 50_500_000, used: 0, generationSkip: 'no', onTimeFiling: 'yes' });
+  assert.equal(taxable.calculatedTax, 50_000);
+  assert.equal(taxable.filingCredit, 1_500);
+  assert.equal(taxable.payableTax, 48_500);
+  // 20% 구간 (과세표준 2억) + 기한 내 미신고
+  const band20 = calc.giftTax({ relation: 'ancestor', gift: 250_000_000, used: 0, generationSkip: 'no', onTimeFiling: 'no' });
+  assert.equal(band20.rate, 20);
+  assert.equal(band20.calculatedTax, 30_000_000);
+  assert.equal(band20.filingCredit, 0);
+  assert.equal(band20.payableTax, 30_000_000);
+  // 세대생략 30% 할증 (조부모 → 성년 손자녀, 6억 증여, 과세표준 5.5억 -> 30% 구간 산출세액 1억 500만, 할증 3,150만)
+  const skip30 = calc.giftTax({ relation: 'ancestor', gift: 600_000_000, used: 0, generationSkip: 'yes', onTimeFiling: 'yes' });
+  assert.equal(skip30.rate, 30);
+  assert.equal(skip30.calculatedTax, 105_000_000);
+  assert.equal(skip30.surcharge, 31_500_000);
+  assert.equal(skip30.filingCredit, 4_095_000);
+  assert.equal(skip30.payableTax, 132_405_000);
+  // 미성년 세대생략 20억 초과 -> 40% 할증 (21억 증여, 공제 2,000만, 과세표준 20.8억 -> 40% 구간)
+  const skip40 = calc.giftTax({ relation: 'minor', gift: 2_100_000_000, used: 0, generationSkip: 'yes', onTimeFiling: 'yes' });
+  assert.equal(skip40.rate, 40);
+  assert.equal(skip40.calculatedTax, 672_000_000);
+  assert.equal(skip40.surcharge, 268_800_000);
+  assert.equal(skip40.filingCredit, 28_224_000);
+  assert.equal(skip40.payableTax, 912_576_000);
+  // 50% 최고세율 구간 (배우자 40억 증여, 과세표준 34억 -> 12억 4,000만) + 세대생략 선택 시 무시 안내
+  const topBand = calc.giftTax({ relation: 'spouse', gift: 4_000_000_000, used: 0, generationSkip: 'yes', onTimeFiling: 'no' });
+  assert.equal(topBand.rate, 50);
+  assert.equal(topBand.calculatedTax, 1_240_000_000);
+  assert.equal(topBand.surcharge, 0);
+  assert.match(topBand.note, /세대생략 할증/);
+  // 10원 미만 절사 확인 (과세표준 500,111 -> 산출 50,011 -> 3% 공제 1,500 -> 차감 48,511 -> 48,510원)
+  const rounded = calc.giftTax({ relation: 'other', gift: 500_111, used: 0, generationSkip: 'no', onTimeFiling: 'yes' });
+  assert.equal(rounded.payableTax, 48_510);
+});
+
 test('2026·2027년 기준 중위소득과 2027년 4인 가구 선정 기준', () => {
   assert.equal(calc.medianIncome({ year: 2026, size: 4, ratio: 100 }).median, 6_494_738);
   assert.deepEqual(calc.medianIncome({ year: 2027, size: 4, ratio: 150 }), {
