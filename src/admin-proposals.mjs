@@ -314,7 +314,7 @@ const ruralIncomePolicy = { label: "농림축산식품부 · 농어촌 기본소
 const giftDeadline = { label: "국세청 · 증여세 신고·납부기한", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730" };
 const retirementIncomeTax = { label: "국세청 · 퇴직소득 안내", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6443&cntntsId=7885" };
 
-export const latestFeatureReview = {
+export const decFifthMorningReview = {
   reviewedAt: "2026-12-05 09:13",
   outcome: "추가 없음",
   reason: "한국 2026-11-04~12-04 퇴직소득세 계산기·상속세 계산기·PDF 페이지 번호 넣기를 기존 증여세 계산기와 비교하려 했으나 Google Trends HTTP 429, 데스크톱 데이터랩 오류 화면과 모바일 DNS 오류로 원본 집계를 확인하지 못했습니다. 급상승 RSS 10건과 네이버에서 검색된 Adobe·iLovePDF 동종 도구는 반복 수요의 근거가 아닙니다. Adobe 도구·ISO 표준 원문과 국세청 퇴직소득세 계산방법 상세는 접근 불가였습니다. 정책브리핑의 농어촌 기본소득 시범사업 확대는 지정 군 주민만 해당해 너무 좁음으로 제외합니다. 청소년복지시설 퇴소 청소년 지원은 상세 원문 접근 불가입니다. 기존 증여세 계산기의 입력란에 국세청 법정 신고기한을 표시하며 계산식은 유지합니다. 커밋 71f1fbc의 로컬 테스트 138건, 필수 브라우저 5개 프로필 문제 0건, Pages 감사·배포와 운영 390·1440px에서 안내·입력 검증·조작 중 요청 0건을 확인했습니다. 09:36 KST에 본 최신 성공 뉴스 예약(02:53 KST 시작)은 직전 30분 밖이었고, 09:37 KST 수동 보완은 빌드·뉴스 감사·배포에 성공했습니다. 두 실행은 Actions 주석 기준 기사 112건·피드 실패 0건, 원본 빌드 로그는 접근 불가입니다. 운영 스냅샷은 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다.",
@@ -339,7 +339,67 @@ export const latestFeatureReview = {
   ],
 };
 
+const decFifthAfternoonDemandFirst = {
+  label: "네이버 데이터랩 · 세금·취등록세 5개 계산기 일간 비교 (2026-11-04~12-04, 퇴직소득세 계산기 평균 23.73)",
+  url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_094f892233a167ebad8899296d635c0a",
+};
+const decFifthAfternoonDemandSecond = {
+  label: "네이버 데이터랩 · 금융·세금 5개 계산기 일간 비교 (2026-11-04~12-04, 퇴직소득세 계산기 평균 21.31)",
+  url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_c351ac743ff2ce7b2484987345022f17",
+};
+const retirementTaxTool = { label: "퇴직소득세 계산기", url: "https://everyhub.github.io/tools/retirement-income-tax/" };
+const retirementTaxSources = [
+  { label: "국가법령정보센터 · 소득세법 제48조 (퇴직소득공제)", url: "https://www.law.go.kr/법령/소득세법/제48조" },
+  { label: "국가법령정보센터 · 소득세법 제55조 (세율)", url: "https://www.law.go.kr/법령/소득세법/제55조" },
+  { label: "국가법령정보센터 · 지방세법 제103조의13 (개인지방소득세 특별징수 10%)", url: "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1000226093" },
+  { label: "국세청 · 퇴직소득세 계산방법", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880" },
+  { label: "국가법령정보센터 · 국고금 관리법 제47조 (10원 미만 절사)", url: "https://www.law.go.kr/법령/국고금관리법/제47조" },
+  { label: "국가법령정보센터 · 지방세기본법 제59조 (지방세 끝수 계산)", url: "https://www.law.go.kr/법령/지방세기본법/제59조" },
+];
+const exportSupportPolicy = { label: "정책브리핑 · 관세청 '모두의 수출' 종합대책 추진", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977262" };
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-05 14:13",
+  outcome: "퇴직소득세 계산기 선정·구현",
+  reason: "네이버 데이터랩 2026-11-04~12-04(31일, 한국 전체) 정확 일치 도구 검색어 비교에서 ‘퇴직소득세 계산기’가 31일 모두 양의 상대 지수(1차 비교 평균 23.73, 최소 6.67·최대 34.66; 비교 기준 기존 증여세 계산기 43.22, 양도소득세 계산기 68.36, 상속세 계산기 20.84, 자동차 취등록세 계산기 19.88 / 2차 비교 평균 21.31)를 기록했습니다. 상대 지수이며 절대 검색량은 아닙니다. 양도소득세는 1세대 1주택 비과세·조정대상지역 중과·장기보유특별공제 등 개별 예외가 많아 보류했고, 중도상환수수료는 금융사별 요율이 달라 단일 공식 요율표가 없어 보류했습니다. 상속세·자동차 취등록세는 회당 1건 원칙으로 보류, 인지세 계산기는 31일 중 1일만 양수(0.53)로 낮아 보류했습니다. Google Trends API 비교는 HTTP 429(접근 불가), 급상승 RSS 10건은 도구 수요 근거가 아닙니다. 정책브리핑의 관세청 ‘모두의 수출’ 종합대책은 수출 유망기업 대상이라 너무 좁음으로 제외했습니다. 기존 퇴직금 계산기는 세전 퇴직금만 계산하므로, 소득세법 제48조·제55조, 지방세법 제103조의13, 국고금 관리법 제47조, 지방세기본법 제59조와 국세청 퇴직소득세 계산방법 원문(20년·1억 원 사례 산출세액 112만 원)을 대조해 /tools/retirement-income-tax/ 퇴직소득세 계산기 1건을 구현했습니다. 임원 퇴직소득 한도 초과분, 종전 퇴직소득 합산, 2015년 이전 경과규정, IRP 과세이연·연금수령 감면은 제외하며 입력값은 브라우저 안에서만 처리합니다.",
+  sources: [
+    decFifthAfternoonDemandFirst, decFifthAfternoonDemandSecond, retirementTaxTool,
+    ...retirementTaxSources,
+    exportSupportPolicy,
+    { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    ...decFifthMorningReview.sources,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "retirement-income-tax",
+    title: "퇴직소득세 계산기",
+    what: "퇴직급여액, 비과세 퇴직소득, 만 근속연수와 1년 미만 기간 여부를 입력해 근속연수공제, 환산급여공제, 퇴직소득 산출세액, 개인지방소득세(10%)와 세후 예상 실수령액을 계산합니다.",
+    why: {
+      text: "기존 퇴직금 계산기는 세전 퇴직금만 산출하며 퇴직소득세와 세후 실수령액을 계산하지 않습니다. 네이버 데이터랩 2026-11-04~12-04(31일, 한국 전체) 비교에서 ‘퇴직소득세 계산기’는 31일 모두 양의 상대 지수(1차 비교 평균 23.73, 최소 6.67·최대 34.66)를 기록했습니다(상대 지수이며 절대 검색량은 아님).",
+      sources: [decFifthAfternoonDemandFirst, decFifthAfternoonDemandSecond],
+    },
+    officialSources: retirementTaxSources,
+    scope: "퇴직·실업 분야 /tools/retirement-income-tax/ 1페이지. 2023년 개정 이후 현행 소득세법 제48조·제55조와 지방세법 제103조의13에 따른 근속연수공제(1년 미만 올림), 환산급여공제, 8단계 기본세율, 개인지방소득세 10%와 10원 미만 절사를 브라우저에서만 계산합니다.",
+    risks: "임원 퇴직소득 한도 초과분, 종전 퇴직소득 합산, 2015년 이전 퇴직 경과규정, IRP·연금계좌 과세이연과 연금수령 감면, 외국납부세액공제는 제외합니다.",
+    createdAt: "2026-12-05 14:13",
+    status: "선정·구현",
+    decision: "범용성, 최근 31일 네이버 데이터랩 연속 수요(평균 23.73, 31일 양수), 소득세법·지방세법·국세청 공식 원문 근거를 모두 충족해 선정·구현했습니다.",
+    result: retirementTaxTool,
+  },
+  {
+    id: "export-company-support-check",
+    title: "관세청 '모두의 수출' 유망기업 지원 대상 확인",
+    what: "수출 유망 중소·중견기업 발굴·지원 대책의 참여 대상을 확인하는 후보입니다.",
+    why: { text: "정책브리핑에서 관세청 '모두의 수출' 종합대책 발표를 확인했습니다.", sources: [exportSupportPolicy] },
+    officialSources: [exportSupportPolicy],
+    scope: "수출 유망기업 3,000곳 발굴·지원 대상 기업에 한정됩니다.",
+    risks: "일반 국민 다수의 반복 계산 수요가 아니며 기업별 심사 요건을 일반 도구로 판정할 수 없습니다.",
+    createdAt: "2026-12-05 14:13",
+    status: "제외",
+    decision: "너무 좁음: 수출 유망 중소·중견기업을 대상으로 한 지원 대책으로 일반 사용자 범용 기능에 해당하지 않습니다.",
+  },
   {
     id: "rural-basic-income-pilot-check",
     title: "농어촌 기본소득 시범사업 대상 지역 확인",

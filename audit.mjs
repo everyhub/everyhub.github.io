@@ -1442,6 +1442,39 @@ async function auditViewport(origin) {
           if (!/4,850,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not write the restored gift tax result');
           cases += 6;
         }
+        if (route === '/tools/retirement-income-tax/') {
+          const gross = form.locator('#field-grossPay');
+          const nonTaxable = form.locator('#field-nonTaxable');
+          const years = form.locator('#field-serviceYears');
+          const partial = form.locator('#field-partialYear');
+          const copy = page.locator('.convenience-copy');
+          const calcTax = page.locator('[data-result="calculatedTax"]');
+          const netPay = page.locator('[data-result="netPay"]');
+          const status = page.locator('#tool-status');
+          const partialHint = form.locator('#field-partialYear-hint');
+          if (await partial.getAttribute('aria-describedby') !== 'field-partialYear-hint' || !await partialHint.isVisible() ||
+              !/소득세법 제48조/.test(await partialHint.textContent())) issue('Retirement income tax partial-year guidance is missing');
+          await gross.fill('20000000');
+          await nonTaxable.fill('0');
+          await years.fill('3');
+          await partial.selectOption('yes');
+          await years.press('Enter');
+          if (!/380,000\s*원/.test(await calcTax.textContent()) || !/19,582,000\s*원/.test(await netPay.textContent()) || await copy.isDisabled()) issue('Partial-year rounded retirement income tax calculation failed');
+          await nonTaxable.fill('20000000');
+          await nonTaxable.press('Enter');
+          if (!/^0\s*원$/.test((await calcTax.textContent()).trim()) || !/비과세 퇴직소득/.test(await status.textContent())) issue('Non-taxable retirement income exemption failed');
+          await gross.fill('0');
+          await gross.press('Enter');
+          const validation = form.getByRole('alert');
+          if (!await copy.isDisabled() || !await validation.isVisible()) issue('Invalid retirement gross pay did not disable copy or show inline validation');
+          await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
+          if (await gross.inputValue() !== '100000000' || await validation.isVisible()) issue('Reset did not restore default retirement income tax inputs');
+          await waitForCase(page, 'retirement income tax recalculation after reset', () =>
+            document.querySelector('[data-result="calculatedTax"]').textContent.includes('1,120,000') && !document.querySelector('.convenience-copy').disabled);
+          await copy.click();
+          if (!/98,768,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not write the restored retirement income tax result');
+          cases += 5;
+        }
         if (route === '/tools/salary-calculator/') {
           const children = form.locator('#children');
           const summary = page.locator('.net');

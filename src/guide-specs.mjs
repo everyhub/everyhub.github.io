@@ -10,6 +10,7 @@ const select = (key, label, value, options) => ({ key, label, value, options });
 const out = (key, label, format = won) => ({ key, label, format });
 const pct = (value) => `${formatNumber(value)}%`;
 const hours = (value) => `${formatNumber(value)}시간`;
+const years = (value) => `${formatNumber(value)}년`;
 const year = () => select('year', '기준 연도', 2026, [[2026, '2026년'], [2027, '2027년']]);
 const entry = (category, name, description, scope, fields, outputs, calculate, sources, faq) =>
   ({ category, name, description, scope, fields, outputs, calculate, sources, faq });
@@ -41,6 +42,40 @@ export const guideTools = {
     [num('ordinary', '일급 통상임금 (원)', 100_000, 0, 10_000_000), select('applies', '30일 전 예고가 없고 법정 예외가 없나요?', 'yes', [['yes', '예'], ['no', '아니요']])],
     [out('minimum', '법정 최소 해고예고수당')], calc.dismissalPay, [s.dismissal],
     [['10일 전에 예고하면 나머지 20일분만 지급하나요?', '30일 전에 예고하지 않았고 예외에도 해당하지 않는다면 30일분 이상의 통상임금을 지급해야 합니다.']]),
+  'retirement-income-tax': { ...entry('separation', '퇴직소득세 계산기',
+    '퇴직급여액과 근속연수를 입력해 근속연수공제, 환산급여공제, 퇴직소득세, 지방소득세와 세후 예상 실수령액을 계산하세요.',
+    '2023년 개정 이후 현행 소득세법 제48조·제55조와 지방세법 제103조의13에 따라 국내 거주자의 일반 퇴직소득 산출세액·개인지방소득세(10%)와 10원 미만 절사를 브라우저에서만 계산합니다. 임원 퇴직소득 한도 초과분, 종전 퇴직소득 합산, 2015년 이전 퇴직 경과규정, IRP·연금계좌 과세이연과 연금수령 감면, 외국납부세액공제는 포함하지 않습니다.',
+    [
+      num('grossPay', '퇴직급여액 (원)', 100_000_000, 1, 100_000_000_000),
+      {
+        ...num('nonTaxable', '비과세 퇴직소득 (원)', 0, 0, 100_000_000_000),
+        hint: '장해보상금 등 법정 비과세 퇴직소득이 없으면 0을 입력하세요.',
+      },
+      num('serviceYears', '만 근속연수 (년)', 20, 0, 60),
+      {
+        ...select('partialYear', '1년 미만 근속기간 여부', 'no', [['no', '없음 (만 연수 그대로)'], ['yes', '있음 (+1년 올림)']]),
+        hint: '소득세법 제48조에 따라 1년 미만 기간이 있으면 1년으로 올림해 적용합니다.',
+      },
+    ],
+    [
+      out('effectiveYears', '적용 근속연수', years),
+      out('retirementIncome', '퇴직소득금액'),
+      out('serviceDeduction', '근속연수공제'),
+      out('convertedSalary', '환산급여'),
+      out('convertedDeduction', '환산급여공제'),
+      out('taxBase', '퇴직소득 과세표준'),
+      out('calculatedTax', '퇴직소득 산출세액'),
+      out('localTax', '개인지방소득세 (10%)'),
+      out('totalTax', '원천징수 세액 합계'),
+      out('netPay', '세후 예상 실수령액'),
+    ],
+    calc.retirementIncomeTax,
+    [s.retirementDeduction, s.income, s.local, s.retirementNts, s.treasuryRounding, s.localTaxRounding],
+    [
+      ['근속연수에 1년 미만 기간이 있으면 어떻게 계산하나요?', '소득세법 제48조에 따라 1년 미만의 기간이 있으면 1년으로 올림합니다. 예를 들어 3년 1개월 근속이면 4년을 적용합니다.'],
+      ['근속연수공제는 얼마인가요?', '현행 소득세법 제48조 기준 5년 이하는 연 100만 원, 10년 이하는 500만 원+(연수-5)×200만 원, 20년 이하는 1,500만 원+(연수-10)×250만 원, 20년 초과는 4,000만 원+(연수-20)×300만 원입니다.'],
+      ['IRP로 이체하면 퇴직소득세를 바로 내나요?', '개인형퇴직연금(IRP) 등 연금계좌로 이체해 과세이연을 적용받으면 즉시 원천징수되지 않고 추후 연금 또는 일시금 수령 시 과세됩니다. 이 계산기는 일시금 과세 기준의 예상 세액을 보여 줍니다.'],
+    ]), related: ['severance-pay'] },
   'shutdown-pay': entry('hours', '휴업수당 계산기',
     '사업주의 귀책사유로 하루 전체를 휴업했을 때 평균임금과 통상임금을 기준으로 휴업수당을 계산하세요.',
     '근로기준법 제46조가 적용되는 전일 휴업을 가정합니다. 일부 시간만 휴업하거나 노동위원회 승인을 받은 경우는 계산하지 않습니다.',

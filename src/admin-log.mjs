@@ -215,6 +215,13 @@ const requests = [
     reason: "일부 조사 출처와 뉴스 원본 빌드 로그 저장소는 접근 불가였습니다. 뉴스 건수와 실패 건수는 Actions 빌드 주석으로 확인했습니다. 이후 09:52 KST에 시작한 뉴스 예약은 10:00 KST에 빌드·Chromium 뉴스 감사·Pages 배포에 성공했습니다.",
     links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsView.do?newsId=148977281", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730", "https://everyhub.github.io/tools/gift-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47454399746", "https://github.com/everyhub/everyhub.github.io/actions/runs/47391786592", "https://github.com/everyhub/everyhub.github.io/actions/runs/47455673653", "https://github.com/everyhub/everyhub.github.io/actions/runs/47457450358"],
   },
+  {
+    time: "2026-12-05 14:13", id: "daily-feature-review-2026-12-05-afternoon",
+    request: "자동 기능 점검(12월 5일 14:13 예약)", status: "진행중",
+    reflection: "퇴직소득세 계산기 선정·구현. 네이버 데이터랩 2026-11-04~12-04(31일) 정확 일치 비교에서 ‘퇴직소득세 계산기’가 31일 모두 양의 상대 지수(1차 평균 23.73)를 기록했고 소득세법 제48조·제55조, 지방세법 제103조의13, 국고금 관리법 제47조, 지방세기본법 제59조와 국세청 퇴직소득세 계산방법 원문을 대조해 /tools/retirement-income-tax/ 1건을 구현했습니다. 관세청 ‘모두의 수출’ 종합대책은 수출 유망기업 대상이라 너무 좁음으로 제외했습니다.",
+    reason: "Pages 배포·운영 검증 및 배포 후 뉴스 예약 확인을 진행합니다.",
+    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_094f892233a167ebad8899296d635c0a", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_c351ac743ff2ce7b2484987345022f17", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880", "https://www.korea.kr/news/policyNewsView.do?newsId=148977262", "https://everyhub.github.io/tools/retirement-income-tax/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

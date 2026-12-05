@@ -17,7 +17,7 @@ import { examplePages, medianPages, navigationGroups } from '../src/navigation.m
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
 import { adminTimeline, auditEvidenceLabel, auditRequest, hasCompletionEvidence, renderRequirementsAudit, sortAdminTimeline } from '../src/admin-log.mjs';
-import { adminProposals, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
+import { adminProposals, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
@@ -459,12 +459,19 @@ test('12월 4일 저녁 추천은 증여세 계산기 선정·구현과 데이�
 });
 
 test('12월 5일 추천과 타임라인은 추가 없음과 기존 증여세 도구 개선을 기록한다', () => {
-  const html = adminProposalsPage(config);
+  const html = adminProposalsPage(config, adminProposals, decFifthMorningReview);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-05 09:13 KST[^]*?HTTP 429[^]*?7730/);
   const card = html.match(/id="proposal-rural-basic-income-pilot-check"[^]*?<\/article>/)?.[0];
   assert.match(card, /148977281[^]*?너무 좁음/);
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-05-morning');
   assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?신고세액공제/);
+});
+
+test('12월 5일 오후 추천은 퇴직소득세 계산기 선정·구현과 데이터랩·법령 근거를 표시한다', () => {
+  const html = adminProposalsPage(config);
+  assert.match(html, /최근 점검: 퇴직소득세 계산기 선정·구현[^]*?2026-12-05 14:13 KST[^]*?N_094f892233a167ebad8899296d635c0a/);
+  assert.match(html, /id="proposal-retirement-income-tax"[^]*?23\.73[^]*?선정·구현/);
+  assert.match(html, /id="proposal-export-company-support-check"[^]*?148977262[^]*?너무 좁음/);
 });
 
 test('증여세 계산기의 신고세액공제에 국세청 기한 안내를 연결한다', () => {
@@ -598,7 +605,7 @@ test('추천 탭은 진행 중인 작업과 선정 결과를 표시하고 이슈
 
 test('각 도구의 공식 출처, 캐노니컬·FAQ·계산기 구조화 데이터', () => {
   const pages = extraPages(config);
-  assert.equal(pages.length, 83);
+  assert.equal(pages.length, 84);
   assert.equal(new Set(pages.map(({ path }) => path)).size, pages.length);
   for (const [id, tool] of Object.entries(tools)) {
     const path = toolPath(id);

@@ -101,6 +101,65 @@ test('증여세 계산기: 공제·과세최저한·누진세율·세대생략 �
   assert.equal(rounded.payableTax, 48_510);
 });
 
+test('퇴직소득세 계산기: 국세청 공식 사례·근속연수공제·환산급여공제·1년 미만 올림·지방소득세·절사', () => {
+  // 국세청 공식 사례: 근속연수 20년, 퇴직급여 1억 원 -> 산출세액 1,120,000원, 지방소득세 112,000원
+  assert.deepEqual(
+    calc.retirementIncomeTax({ grossPay: 100_000_000, nonTaxable: 0, serviceYears: 20, partialYear: 'no' }),
+    {
+      effectiveYears: 20,
+      retirementIncome: 100_000_000,
+      serviceDeduction: 40_000_000,
+      convertedSalary: 36_000_000,
+      convertedDeduction: 24_800_000,
+      taxBase: 11_200_000,
+      calculatedTax: 1_120_000,
+      localTax: 112_000,
+      totalTax: 1_232_000,
+      netPay: 98_768_000,
+      note: undefined,
+    },
+  );
+  // 5년 이하 구간 + 1년 미만 올림: 만 3년 + 1년 미만 = 4년, 퇴직급여 2,000만 원
+  // 근속연수공제 400만, 환산급여 (1,600만*12/4)=4,800만, 환산급여공제 800만+4,000만*60%=3,200만, 과표 1,600만
+  // 환산산출세액 1,400만*6% + 200만*15% = 84만 + 30만 = 114만, 산출세액 114만*4/12 = 38만, 지방 3.8만
+  const y4 = calc.retirementIncomeTax({ grossPay: 20_000_000, nonTaxable: 0, serviceYears: 3, partialYear: 'yes' });
+  assert.equal(y4.effectiveYears, 4);
+  assert.equal(y4.serviceDeduction, 4_000_000);
+  assert.equal(y4.convertedSalary, 48_000_000);
+  assert.equal(y4.convertedDeduction, 32_000_000);
+  assert.equal(y4.taxBase, 16_000_000);
+  assert.equal(y4.calculatedTax, 380_000);
+  assert.equal(y4.localTax, 38_000);
+  assert.equal(y4.netPay, 19_582_000);
+  // 6~10년 구간(8년): 근속연수공제 500만 + 3*200만 = 1,100만, 환산급여 800만 이하 전액 공제 -> 세액 0원
+  const zeroTax = calc.retirementIncomeTax({ grossPay: 15_000_000, nonTaxable: 0, serviceYears: 8, partialYear: 'no' });
+  assert.equal(zeroTax.serviceDeduction, 11_000_000);
+  assert.equal(zeroTax.convertedSalary, 6_000_000);
+  assert.equal(zeroTax.taxBase, 0);
+  assert.equal(zeroTax.totalTax, 0);
+  assert.match(zeroTax.note, /과세표준이 0원/);
+  // 20년 초과 구간(25년): 근속연수공제 4,000만 + 5*300만 = 5,500만 + 고액(환산급여 3억 초과 구간)
+  const y25 = calc.retirementIncomeTax({ grossPay: 800_000_000, nonTaxable: 0, serviceYears: 25, partialYear: 'no' });
+  assert.equal(y25.serviceDeduction, 55_000_000);
+  assert.equal(y25.convertedSalary, 357_600_000);
+  assert.equal(y25.convertedDeduction, 171_860_000);
+  assert.equal(y25.taxBase, 185_740_000);
+  // 비과세 퇴직소득 차감 및 비과세 >= 퇴직급여 경계
+  const exemptAll = calc.retirementIncomeTax({ grossPay: 10_000_000, nonTaxable: 10_000_000, serviceYears: 5, partialYear: 'no' });
+  assert.equal(exemptAll.retirementIncome, 0);
+  assert.equal(exemptAll.totalTax, 0);
+  assert.equal(exemptAll.netPay, 10_000_000);
+  assert.match(exemptAll.note, /비과세 퇴직소득/);
+  // 0년 + partialYear 'no' -> 최소 1년 보정 안내
+  const zeroYear = calc.retirementIncomeTax({ grossPay: 10_000_000, nonTaxable: 0, serviceYears: 0, partialYear: 'no' });
+  assert.equal(zeroYear.effectiveYears, 1);
+  assert.match(zeroYear.note, /최소 1년/);
+  // 10원 미만 절사 확인
+  const trunc = calc.retirementIncomeTax({ grossPay: 50_000_123, nonTaxable: 0, serviceYears: 7, partialYear: 'no' });
+  assert.equal(trunc.calculatedTax % 10, 0);
+  assert.equal(trunc.localTax % 10, 0);
+});
+
 test('2026·2027년 기준 중위소득과 2027년 4인 가구 선정 기준', () => {
   assert.equal(calc.medianIncome({ year: 2026, size: 4, ratio: 100 }).median, 6_494_738);
   assert.deepEqual(calc.medianIncome({ year: 2027, size: 4, ratio: 150 }), {

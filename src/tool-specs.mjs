@@ -18,6 +18,7 @@ export const shortcutKeywords = {
   'shutdown-pay': ['휴업', '회사 휴업'],
   'weekly-hours': ['출퇴근', '근무시간', '52시간'],
   'severance-pay': ['퇴사', '퇴직', '퇴직수당'],
+  'retirement-income-tax': ['퇴사', '퇴직', '퇴직소득세', '퇴직금 세금', '퇴직금 실수령액', '근속연수공제', '환산급여'],
   'unemployment-pay': ['퇴사', '실직', '실업수당'],
   'average-wage': ['퇴사', '평균급여'],
   'dismissal-pay': ['퇴사', '해고', '권고사직'],
@@ -79,7 +80,7 @@ export const shortcutKeywords = {
 export const categories = [
   { id: 'pay', title: '급여·세금', description: '연봉 실수령액과 근로자·사업주의 보험료를 확인하세요.' },
   { id: 'hours', title: '시급·근로시간', description: '최저임금과 주휴수당을 확인하고 근로시간에 따른 급여를 계산하세요.' },
-  { id: 'separation', title: '퇴직·실업', description: '퇴직금과 퇴사 후 받을 수 있는 구직급여를 비교하세요.' },
+  { id: 'separation', title: '퇴직·실업', description: '퇴직금, 퇴직소득세와 퇴사 후 받을 수 있는 구직급여를 비교하세요.' },
   { id: 'leave', title: '육아·휴가', description: '육아휴직·출산전후휴가의 급여와 근속에 따른 연차 일수를 확인하세요.' },
   { id: 'tax', title: '프리랜서·세금', description: '프리랜서 원천징수, 종합소득세 기본세율, 부가가치세, 증여재산공제와 증여세를 확인하세요.' },
   { id: 'living', title: '복지·소득', description: '가구원 수별 기준 중위소득과 기초생활보장 선정 기준을 확인하세요.' },
