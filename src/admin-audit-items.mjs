@@ -571,6 +571,12 @@ export const auditItems = {
     verified('20:12 KST 수동 뉴스 보완', 'https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547', '직전 30분에 성공한 예약이 없어 수동 실행했습니다. 뉴스 Chromium 감사와 Pages 배포가 성공했고, Actions 주석 기준 기사 112건·피드 실패 0건입니다. 운영 뉴스 HTTP 200과 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('20:12 KST 수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa16.blob.core.windows.net)에 연결할 수 없어 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 주석에서 확인했습니다.', '접근 불가', ['https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547']),
   ],
+  'daily-feature-review-2026-12-05-evening': [
+    open('검색 집계와 동종 도구 원문', '한국 최근 1개월 PDF 페이지 번호 넣기·페이지 추출 비교는 Google Trends HTTP 429, 데이터랩 오류 화면·DNS 오류로 미확인입니다. Adobe·PDF24 원문에도 접근할 수 없었습니다.', '접근 불가', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html', 'https://tools.pdf24.org/ko/add-page-numbers']),
+    verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792401', '이민정책·행정 혁신 발표회 후속 도구는 행정 실무에 한정되어 너무 좁음으로 제외했습니다.'),
+    open('기존 퇴직소득세 입력 안내의 로컬 검사·Pages·운영 검증', '기존 근속연수 올림을 예시로 안내합니다. 로컬 필수 검사, Pages 배포, 운영 확인 전입니다.', '미확인', [site + '/tools/retirement-income-tax/']),
+    open('배포 후 최신 뉴스 예약과 보완 상태 확인', '착수 시 최신 성공 예약은 17:57 KST 시작으로 직전 30분 밖이었습니다. Pages 배포 후 다시 확인합니다.', '미확인', [repo + '/actions/runs/47501678203']),
+  ],
   'daily-feature-review-2026-12-05-afternoon': [
     verified('최근 국내 검색 수요 집계(네이버 데이터랩 31일)', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_094f892233a167ebad8899296d635c0a', '2026-11-04~12-04(31일, 한국 전체) 비교에서 퇴직소득세 계산기가 31일 모두 양의 상대 지수(1차 평균 23.73, 최소 6.67·최대 34.66; 2차 평균 21.31)를 기록했습니다(상대 지수이며 절대 검색량은 아님).'),
     verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977262', '관세청 모두의 수출 종합대책은 수출 유망기업 대상이라 너무 좁음으로 제외했습니다.'),

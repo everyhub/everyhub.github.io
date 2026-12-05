@@ -358,7 +358,7 @@ const retirementTaxSources = [
 ];
 const exportSupportPolicy = { label: "정책브리핑 · 관세청 '모두의 수출' 종합대책 추진", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977262" };
 
-export const latestFeatureReview = {
+export const decFifthAfternoonReview = {
   reviewedAt: "2026-12-05 14:13",
   outcome: "퇴직소득세 계산기 선정·구현",
   reason: "네이버 데이터랩 2026-11-04~12-04(31일, 한국 전체) 정확 일치 도구 검색어 비교에서 ‘퇴직소득세 계산기’가 31일 모두 양의 상대 지수(1차 비교 평균 23.73, 최소 6.67·최대 34.66; 비교 기준 기존 증여세 계산기 43.22, 양도소득세 계산기 68.36, 상속세 계산기 20.84, 자동차 취등록세 계산기 19.88 / 2차 비교 평균 21.31)를 기록했습니다. 상대 지수이며 절대 검색량은 아닙니다. 양도소득세는 1세대 1주택 비과세·조정대상지역 중과·장기보유특별공제 등 개별 예외가 많아 보류했고, 중도상환수수료는 금융사별 요율이 달라 단일 공식 요율표가 없어 보류했습니다. 상속세·자동차 취등록세는 회당 1건 원칙으로 보류, 인지세 계산기는 31일 중 1일만 양수(0.53)로 낮아 보류했습니다. Google Trends API 비교는 HTTP 429(접근 불가), 급상승 RSS 10건은 도구 수요 근거가 아닙니다. 정책브리핑의 관세청 ‘모두의 수출’ 종합대책은 수출 유망기업 대상이라 너무 좁음으로 제외했습니다. 기존 퇴직금 계산기는 세전 퇴직금만 계산하므로, 소득세법 제48조·제55조, 지방세법 제103조의13, 국고금 관리법 제47조, 지방세기본법 제59조와 국세청 퇴직소득세 계산방법 원문(20년·1억 원 사례 산출세액 112만 원)을 대조해 /tools/retirement-income-tax/ 퇴직소득세 계산기 1건을 구현했습니다. 임원 퇴직소득 한도 초과분, 종전 퇴직소득 합산, 2015년 이전 경과규정, IRP 과세이연·연금수령 감면은 제외하며 입력값은 브라우저 안에서만 처리합니다. 커밋 fe48dcf의 로컬 테스트 140건, 필수 5개 브라우저 프로필 감사 문제 0건, Pages 배포(#47485027461) 성공 및 운영 390·1440px 동작(가로 넘침·콘솔 오류·외부 요청 0건, 사이트맵 반영)을 확인했습니다. 14:50 KST 기준 최신 성공 뉴스 예약(#47457450358, 09:52 KST 시작)이 직전 30분 밖이어서 14:51 KST 수동 보완(#47485922770)을 실행해 빌드·배포 성공(Actions 주석 기준 기사 112건·피드 실패 0건, 원본 빌드 로그 접근 불가)과 운영 뉴스 HTTP 200을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
@@ -375,7 +375,45 @@ export const latestFeatureReview = {
   ],
 };
 
+const decFifthEveningDemand = {
+  label: "Google Trends · 최근 1개월 한국 PDF 페이지 번호 넣기·페이지 추출 비교 (접근 불가)",
+  url: "https://trends.google.com/trends/explore?date=today%201-m&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%B6%94%EC%B6%9C",
+};
+const immigrationInnovation = {
+  label: "정책브리핑 · 법무부 이민정책·행정 혁신 발표회",
+  url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792401",
+};
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-05 19:13",
+  outcome: "추가 없음",
+  reason: "한국 최근 1개월의 PDF 페이지 번호 넣기와 기존 PDF 페이지 추출을 비교했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 일치 항목이 없었고 네이버에서 찾은 Adobe 동종 도구는 검색 수요 집계가 아닙니다. Adobe·PDF24 원문은 접근 불가였습니다. 법무부 이민정책·행정 혁신 발표회 후속 도구는 행정 실무에 한정되어 너무 좁음으로 제외했습니다. 대신 기존 퇴직소득세 계산기의 1년 미만 근속기간 선택란에 입력 예시를 추가합니다. 계산식과 외부 전송 정책은 그대로입니다. 착수 시 최신 성공 뉴스 예약은 17:57 KST 시작으로 직전 30분 밖이었습니다. 배포와 뉴스 보완은 확인 전입니다.",
+  sources: [
+    decFifthEveningDemand,
+    { label: "네이버 데이터랩 데스크톱 (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
+    { label: "네이버 데이터랩 모바일 (접근 불가)", url: "https://m.datalab.naver.com/" },
+    { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    { label: "네이버 · PDF 쪽 번호 도구 검색 (수요 집계 아님)", url: "https://search.naver.com/search.naver?query=" + encodeURIComponent("PDF 쪽 번호 넣기") },
+    { label: "Adobe PDF 쪽 번호 도구 (접근 불가)", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
+    { label: "PDF24 쪽 번호 도구 (접근 불가)", url: "https://tools.pdf24.org/ko/add-page-numbers" },
+    immigrationInnovation, retirementTaxTool, retirementTaxSources[0],
+    { label: "착수 시 최신 성공 뉴스 예약 · 17:57 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47501678203" },
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "immigration-administration-innovation",
+    title: "이민 행정 혁신 발표회 후속 도구",
+    what: "발표회에서 다룬 이민 행정 개선 사례를 업무에 적용할 수 있는지 확인하는 도구 후보입니다.",
+    why: { text: "법무부가 이민정책·행정 혁신 발표회 본선 심사와 시상식 개최를 발표했습니다.", sources: [immigrationInnovation] },
+    officialSources: [immigrationInnovation],
+    scope: "발표회에서 다룬 이민 행정 실무 사례에 한정됩니다.",
+    risks: "발표회 개최는 일반 이용자에게 적용되는 새 제도의 시행 공고가 아닙니다.",
+    createdAt: "2026-12-05 19:13",
+    status: "제외",
+    decision: "너무 좁음: 이민 행정 실무를 위한 후보이며 일반 사용자가 자주 찾는 범용 도구가 아닙니다.",
+  },
   {
     id: "retirement-income-tax",
     title: "퇴직소득세 계산기",

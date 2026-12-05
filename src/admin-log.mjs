@@ -222,6 +222,13 @@ const requests = [
     reason: "Google Trends API 비교(HTTP 429)와 뉴스 원본 빌드 로그 저장소(DNS 조회 실패)는 접근 불가였으며, 뉴스 30분 예약 반복 주기는 수동 실행으로 대체 확인하지 않습니다.",
     links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_094f892233a167ebad8899296d635c0a", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_c351ac743ff2ce7b2484987345022f17", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880", "https://www.korea.kr/news/policyNewsView.do?newsId=148977262", "https://everyhub.github.io/tools/retirement-income-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47485027461", "https://github.com/everyhub/everyhub.github.io/actions/runs/47457450358", "https://github.com/everyhub/everyhub.github.io/actions/runs/47485922770"],
   },
+  {
+    time: "2026-12-05 19:13", id: "daily-feature-review-2026-12-05-evening",
+    request: "자동 기능 점검(12월 5일 19:13 예약)", status: "부분",
+    reflection: "추가 없음. PDF 페이지 번호 넣기의 최근 국내 검색 집계를 확인하지 못했고 이민 행정 혁신 발표회 후속 도구는 너무 좁음으로 제외했습니다. 기존 퇴직소득세 계산기에 3년 1개월 근속 시 만 근속연수 3, ‘있음’ 선택, 적용 근속연수 4년을 보여 주는 입력 안내를 추가합니다. 계산식과 브라우저 내 처리 방식은 그대로입니다.",
+    reason: "Google Trends는 HTTP 429, 네이버 데이터랩 데스크톱은 접근 오류, 모바일 데이터랩·Adobe·PDF24는 DNS 조회 실패로 접근 불가였습니다. 착수 시 최근 성공 뉴스 예약은 17:57 KST 시작으로 직전 30분 밖이었으며 배포·보완 실행은 확인 전입니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792401", "https://www.law.go.kr/법령/소득세법/제48조", "https://everyhub.github.io/tools/retirement-income-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47501678203"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

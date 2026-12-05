@@ -17,7 +17,7 @@ import { examplePages, medianPages, navigationGroups } from '../src/navigation.m
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
 import { adminTimeline, auditEvidenceLabel, auditRequest, hasCompletionEvidence, renderRequirementsAudit, sortAdminTimeline } from '../src/admin-log.mjs';
-import { adminProposals, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
+import { adminProposals, decFifthAfternoonReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
@@ -468,10 +468,21 @@ test('12월 5일 추천과 타임라인은 추가 없음과 기존 증여세 도
 });
 
 test('12월 5일 오후 추천은 퇴직소득세 계산기 선정·구현과 데이터랩·법령 근거를 표시한다', () => {
-  const html = adminProposalsPage(config);
+  const html = adminProposalsPage(config, adminProposals, decFifthAfternoonReview);
   assert.match(html, /최근 점검: 퇴직소득세 계산기 선정·구현[^]*?2026-12-05 14:13 KST[^]*?N_094f892233a167ebad8899296d635c0a/);
   assert.match(html, /id="proposal-retirement-income-tax"[^]*?23\.73[^]*?선정·구현/);
   assert.match(html, /id="proposal-export-company-support-check"[^]*?148977262[^]*?너무 좁음/);
+});
+
+test('12월 5일 저녁 추천은 추가 없음과 좁은 후보의 제외 근거를 표시한다', () => {
+  const html = adminProposalsPage(config);
+  assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-05 19:13 KST[^]*?HTTP 429/);
+  assert.match(html, /id="proposal-immigration-administration-innovation"[^]*?156792401[^]*?너무 좁음/);
+});
+
+test('퇴직소득세 계산기의 1년 미만 기간 선택에 근속연수 입력 예시를 연결한다', () => {
+  const html = extraPages(config).find(({ path }) => path === 'tools/retirement-income-tax/').html;
+  assert.match(html, /id="field-partialYear" aria-describedby="field-partialYear-hint"[^]*?id="field-partialYear-hint"[^>]*>예: 3년 1개월[^]*?3을 입력하고[^]*?소득세법 제48조에 따라 4년/);
 });
 
 test('증여세 계산기의 신고세액공제에 국세청 기한 안내를 연결한다', () => {
