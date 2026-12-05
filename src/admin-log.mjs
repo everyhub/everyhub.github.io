@@ -211,9 +211,9 @@ const requests = [
   {
     time: "2026-12-05 09:13", id: "daily-feature-review-2026-12-05-morning",
     request: "자동 기능 점검(12월 5일 09:13 예약)", status: "부분",
-    reflection: "추가 없음. 최근 국내 원본 검색 집계를 확보하지 못해 후보를 보류하고, 농어촌 기본소득 시범사업 대상 확인은 지정 군 주민에 한정되어 너무 좁음으로 제외했습니다. 기존 증여세 계산기에서 신고세액공제 선택란 바로 아래에 국세청의 법정 신고기한을 표시합니다. 계산식은 유지합니다.",
-    reason: "일부 조사 출처 접근 불가. 배포·운영 반영 및 배포 후 뉴스 예약 상태는 아직 미확인입니다.",
-    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsView.do?newsId=148977281", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730", "https://everyhub.github.io/tools/gift-tax/"],
+    reflection: "추가 없음. 최근 국내 원본 검색 집계를 확보하지 못해 후보를 보류하고, 농어촌 기본소득 시범사업 대상 확인은 지정 군 주민에 한정되어 너무 좁음으로 제외했습니다. 기존 증여세 계산기에서 신고세액공제 선택란 바로 아래에 국세청의 법정 신고기한을 표시합니다. 계산식은 유지합니다. 커밋 71f1fbc 로컬 테스트 138건·필수 브라우저 5개 프로필 문제 0건, Pages 감사·배포와 운영 390·1440px 동작을 확인했습니다. 09:36 KST 확인 당시 직전 30분에 성공한 뉴스 예약은 없었으며, 09:37 KST 수동 보완의 뉴스 감사·배포와 운영 뉴스 응답을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    reason: "일부 조사 출처와 뉴스 원본 빌드 로그 저장소는 접근 불가였습니다. 뉴스 건수와 실패 건수는 Actions 빌드 주석으로 확인했습니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsView.do?newsId=148977281", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730", "https://everyhub.github.io/tools/gift-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47454399746", "https://github.com/everyhub/everyhub.github.io/actions/runs/47391786592", "https://github.com/everyhub/everyhub.github.io/actions/runs/47455673653"],
   },
 ];
 

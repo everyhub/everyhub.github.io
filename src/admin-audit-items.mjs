@@ -576,8 +576,11 @@ export const auditItems = {
     verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977281', '농어촌 기본소득 시범사업 확대는 지정된 36개 군 주민만 해당해 너무 좁음으로 제외했습니다.'),
     open('검색 집계 및 일부 공식 원문', 'Google Trends는 HTTP 429, 데스크톱 데이터랩은 오류 화면, 모바일 데이터랩·Adobe·ISO는 DNS 조회 실패, 국세청 퇴직소득세 계산방법 상세와 청소년복지시설 퇴소 지원 상세는 응답 시간 초과로 접근 불가였습니다.', '접근 불가', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://m.datalab.naver.com/', 'https://www.iso.org/standard/75839.html', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977196']),
     verified('증여세 공식 신고·납부기한 확인', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730', '증여일이 속한 달의 말일부터 3개월 및 토요일·공휴일·근로자의 날의 기한 연장을 국세청 안내와 대조했습니다.'),
-    open('증여세 입력 안내 검사·배포·운영 반영', '필수 검사 후에만 배포하며, Actions 감사·배포와 운영 확인 전에는 완료하지 않습니다.', '미확인', [site + '/tools/gift-tax/']),
-    open('배포 후 뉴스 예약 및 필요 시 수동 보완', '배포 후 최근 예약 및 진행 중인 뉴스·Pages 작업을 다시 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('증여세 입력 안내 로컬 검사와 Pages 배포', repo + '/actions/runs/47454399746', '커밋 71f1fbc의 npm test 138건 통과, CI=true npm run audit 필수 5개 프로필 문제 0건 및 Pages의 Browser audit (5 required profiles)와 deploy 성공을 확인했습니다.'),
+    tool('운영 증여세 입력 안내와 외부 전송 없음', 'gift-tax', '390·1440px에서 신고기한·휴일 예외와 키보드 제출, 공제 선택, 과세표준 50만 원 경계, 입력 오류, 결과 복사·초기화가 정상이며 가로 넘침·콘솔 오류·조작 중 요청은 0건입니다. 홈·대표 계산기·사이트맵·관리 두 탭은 HTTP 200입니다.'),
+    verified('배포 후 뉴스 예약 확인', repo + '/actions/runs/47391786592', '09:36 KST 기준 최신 성공 예약은 12월 5일 02:53 KST 시작으로 직전 30분 밖입니다. 진행 중인 뉴스·Pages 작업은 없었으며 예약의 빌드·배포와 주석의 기사 112건·피드 실패 0건을 확인했습니다.'),
+    verified('수동 뉴스 보완과 운영 반영', repo + '/actions/runs/47455673653', '09:37 KST 수동 보완의 빌드·Chromium 뉴스 감사·Pages 배포 성공 및 빌드 주석의 기사 112건·피드 실패 0건을 확인했습니다. 운영 /news/·/news/korea/는 HTTP 200, 스냅샷은 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('뉴스 예약·수동 보완 원본 빌드 로그', '원본 로그 저장소에 연결할 수 없어 접근 불가입니다. 기사 건수와 피드 실패 수는 두 실행의 Actions 빌드 주석에서 확인했습니다.', '접근 불가', [repo + '/actions/runs/47391786592', repo + '/actions/runs/47455673653']),
   ],
   'daily-feature-review-2026-12-04-evening': [
     verified('최근 국내 검색 수요 집계(네이버 데이터랩 31일)', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99', '2026-11-03~12-03(31일, 전체) 비교에서 증여세 계산기가 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 1위였습니다(기존 자동차세 계산기 75.51, 퇴직소득세 계산기 24.66, 상속세 계산기 21.80, 월세 세액공제 계산기 0일). 1차 비교에서 PDF 페이지 번호 넣기는 5일 양수(평균 0.43)로 낮았습니다.'),
