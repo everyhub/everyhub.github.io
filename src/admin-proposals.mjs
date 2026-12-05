@@ -387,7 +387,7 @@ const immigrationInnovation = {
 export const latestFeatureReview = {
   reviewedAt: "2026-12-05 19:13",
   outcome: "추가 없음",
-  reason: "한국 최근 1개월의 PDF 페이지 번호 넣기와 기존 PDF 페이지 추출을 비교했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 일치 항목이 없었고 네이버에서 찾은 Adobe 동종 도구는 검색 수요 집계가 아닙니다. Adobe·PDF24 원문은 접근 불가였습니다. 법무부 이민정책·행정 혁신 발표회 후속 도구는 행정 실무에 한정되어 너무 좁음으로 제외했습니다. 대신 기존 퇴직소득세 계산기의 1년 미만 근속기간 선택란에 입력 예시를 추가합니다. 계산식과 외부 전송 정책은 그대로입니다. 착수 시 최신 성공 뉴스 예약은 17:57 KST 시작으로 직전 30분 밖이었습니다. 배포와 뉴스 보완은 확인 전입니다.",
+  reason: "한국 최근 1개월의 PDF 페이지 번호 넣기와 기존 PDF 페이지 추출을 비교했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 일치 항목이 없었고 네이버에서 찾은 Adobe 동종 도구는 검색 수요 집계가 아닙니다. Adobe·PDF24 원문은 접근 불가였습니다. 법무부 이민정책·행정 혁신 발표회 후속 도구는 행정 실무에 한정되어 너무 좁음으로 제외했습니다. 대신 기존 퇴직소득세 계산기의 1년 미만 근속기간 선택란에 입력 예시를 추가했습니다. 계산식은 유지했으며 로컬 테스트 142건, 필수 브라우저 5개 감사·Pages 배포 및 운영 390·1440px 동작(조작 중 요청 0건)을 확인했습니다. 19:46 KST 기준 최신 성공 뉴스 예약은 17:57 KST 시작으로 직전 30분 밖이었습니다. 19:46 KST 수동 보완의 빌드·뉴스 감사·배포는 성공했습니다(기사 112건·피드 실패 0건, Actions 주석). 원본 로그는 접근 불가였으며 수동 실행은 예약 성공으로 세지 않습니다.",
   sources: [
     decFifthEveningDemand,
     { label: "네이버 데이터랩 데스크톱 (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
@@ -397,7 +397,10 @@ export const latestFeatureReview = {
     { label: "Adobe PDF 쪽 번호 도구 (접근 불가)", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
     { label: "PDF24 쪽 번호 도구 (접근 불가)", url: "https://tools.pdf24.org/ko/add-page-numbers" },
     immigrationInnovation, retirementTaxTool, retirementTaxSources[0],
-    { label: "착수 시 최신 성공 뉴스 예약 · 17:57 KST", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47501678203" },
+    { label: "입력 안내 · Pages 필수 5개 브라우저 감사·배포 성공", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47510245217" },
+    { label: "19:46 KST 기준 최신 성공 뉴스 예약 · 17:57 KST 시작", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47501678203" },
+    { label: "뉴스 수동 보완 · 19:46 KST 시작", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47511095059" },
+    { label: "운영 뉴스", url: "https://everyhub.github.io/news/" },
   ],
 };
 
@@ -745,7 +748,7 @@ export const adminProposals = [
       sources: [
         { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
         { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
-        toolDemand, decSecondDemand, decThirdAfternoonDemand, decThirdEveningDemand, pdfPageNumberSearch
+        toolDemand, decSecondDemand, decThirdAfternoonDemand, decThirdEveningDemand, pdfPageNumberSearch, decFifthEveningDemand
       ]
     },
     officialSources: [{ label: "PDF Association · PDF 표준", url: "https://pdfa.org/pdf-standards/" }],
@@ -753,7 +756,7 @@ export const adminProposals = [
     risks: "전자서명과 일부 문서 기능의 보존 여부는 구현 전 별도로 검증해야 합니다.",
     createdAt: "2026-11-30 09:43",
     status: "보류",
-    decision: "12월 3일 19:13 KST 재검토에서도 최근 한국 검색 수요 집계를 확보하지 못했습니다. 검색 결과에서 동종 도구는 확인했으나 Adobe·iLovePDF·Smallpdf 도구 원문은 접근 불가여서 보류합니다."
+    decision: "12월 5일 19:13 KST 재검토에서도 최근 한국 검색 수요 집계를 확보하지 못했습니다. 네이버에서 동종 도구가 검색됐지만 집계값은 아니며 Adobe·PDF24 원문은 접근 불가여서 보류합니다."
   },
   {
     id: "fertility-treatment-paid-leave",

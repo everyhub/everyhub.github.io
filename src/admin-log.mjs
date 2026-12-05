@@ -225,9 +225,9 @@ const requests = [
   {
     time: "2026-12-05 19:13", id: "daily-feature-review-2026-12-05-evening",
     request: "자동 기능 점검(12월 5일 19:13 예약)", status: "부분",
-    reflection: "추가 없음. PDF 페이지 번호 넣기의 최근 국내 검색 집계를 확인하지 못했고 이민 행정 혁신 발표회 후속 도구는 너무 좁음으로 제외했습니다. 기존 퇴직소득세 계산기에 3년 1개월 근속 시 만 근속연수 3, ‘있음’ 선택, 적용 근속연수 4년을 보여 주는 입력 안내를 추가합니다. 계산식과 브라우저 내 처리 방식은 그대로입니다.",
-    reason: "Google Trends는 HTTP 429, 네이버 데이터랩 데스크톱은 접근 오류, 모바일 데이터랩·Adobe·PDF24는 DNS 조회 실패로 접근 불가였습니다. 착수 시 최근 성공 뉴스 예약은 17:57 KST 시작으로 직전 30분 밖이었으며 배포·보완 실행은 확인 전입니다.",
-    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792401", "https://www.law.go.kr/법령/소득세법/제48조", "https://everyhub.github.io/tools/retirement-income-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47501678203"],
+    reflection: "추가 없음. PDF 페이지 번호 넣기의 최근 국내 검색 집계를 확인하지 못했고 이민 행정 혁신 발표회 후속 도구는 너무 좁음으로 제외했습니다. 기존 퇴직소득세 계산기에 3년 1개월 근속 시 만 근속연수 3, ‘있음’ 선택, 적용 근속연수 4년을 보여 주는 입력 예시를 추가했습니다. 커밋 726943b의 단위 테스트 142건, 필수 5개 브라우저 감사와 Pages 배포, 운영 390·1440px 동작을 확인했습니다. 19:46 KST 기준 최신 성공 뉴스 예약은 17:57 KST 시작으로 직전 30분 밖이어서 수동 보완을 실행했습니다. 수동 빌드·Chromium 뉴스 감사·Pages 배포에 성공했고 운영 뉴스는 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    reason: "Google Trends는 HTTP 429, 네이버 데이터랩 데스크톱은 접근 오류, 모바일 데이터랩·Adobe·PDF24와 뉴스 원본 빌드 로그 저장소는 DNS 조회 실패로 접근 불가였습니다. Actions 주석 기준 전체 Pages 빌드의 피드 실패는 1건, 최신 성공 예약과 수동 보완의 피드 실패는 각각 0건입니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792401", "https://www.law.go.kr/법령/소득세법/제48조", "https://everyhub.github.io/tools/retirement-income-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47510245217", "https://github.com/everyhub/everyhub.github.io/actions/runs/47501678203", "https://github.com/everyhub/everyhub.github.io/actions/runs/47511095059"],
   },
 ];
 
