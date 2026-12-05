@@ -320,6 +320,7 @@ export const latestFeatureReview = {
   reason: "한국 2026-11-04~12-04 퇴직소득세 계산기·상속세 계산기·PDF 페이지 번호 넣기를 기존 증여세 계산기와 비교하려 했으나 Google Trends HTTP 429, 데스크톱 데이터랩 오류 화면과 모바일 DNS 오류로 원본 집계를 확인하지 못했습니다. 급상승 RSS 10건과 네이버에서 검색된 Adobe·iLovePDF 동종 도구는 반복 수요의 근거가 아닙니다. Adobe 도구·ISO 표준 원문과 국세청 퇴직소득세 계산방법 상세는 접근 불가였습니다. 정책브리핑의 농어촌 기본소득 시범사업 확대는 지정 군 주민만 해당해 너무 좁음으로 제외합니다. 청소년복지시설 퇴소 청소년 지원은 상세 원문 접근 불가입니다. 기존 증여세 계산기의 입력란에 국세청 법정 신고기한을 표시하며 계산식은 유지합니다. 커밋 71f1fbc의 로컬 테스트 138건, 필수 브라우저 5개 프로필 문제 0건, Pages 감사·배포와 운영 390·1440px에서 안내·입력 검증·조작 중 요청 0건을 확인했습니다. 09:36 KST에 본 최신 성공 뉴스 예약(02:53 KST 시작)은 직전 30분 밖이었고, 09:37 KST 수동 보완은 빌드·뉴스 감사·배포에 성공했습니다. 두 실행은 Actions 주석 기준 기사 112건·피드 실패 0건, 원본 빌드 로그는 접근 불가입니다. 운영 스냅샷은 14개 피드·112건입니다. 수동 실행은 예약 성공으로 세지 않습니다.",
   sources: [
     decFifthDemand,
+    { label: "뉴스 후속 · 09:52 KST 시작 예약(10:00 KST 빌드·뉴스 감사·Pages 배포 성공, 기사 112건·피드 실패 0건, Actions 주석)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47457450358" },
     { label: "네이버 데이터랩 · 데스크톱 (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
     { label: "네이버 데이터랩 · 모바일 (접근 불가)", url: "https://m.datalab.naver.com/" },
     { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
