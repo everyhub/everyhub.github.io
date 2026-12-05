@@ -217,10 +217,10 @@ const requests = [
   },
   {
     time: "2026-12-05 14:13", id: "daily-feature-review-2026-12-05-afternoon",
-    request: "자동 기능 점검(12월 5일 14:13 예약)", status: "진행중",
-    reflection: "퇴직소득세 계산기 선정·구현. 네이버 데이터랩 2026-11-04~12-04(31일) 정확 일치 비교에서 ‘퇴직소득세 계산기’가 31일 모두 양의 상대 지수(1차 평균 23.73)를 기록했고 소득세법 제48조·제55조, 지방세법 제103조의13, 국고금 관리법 제47조, 지방세기본법 제59조와 국세청 퇴직소득세 계산방법 원문을 대조해 /tools/retirement-income-tax/ 1건을 구현했습니다. 관세청 ‘모두의 수출’ 종합대책은 수출 유망기업 대상이라 너무 좁음으로 제외했습니다.",
-    reason: "Pages 배포·운영 검증 및 배포 후 뉴스 예약 확인을 진행합니다.",
-    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_094f892233a167ebad8899296d635c0a", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_c351ac743ff2ce7b2484987345022f17", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880", "https://www.korea.kr/news/policyNewsView.do?newsId=148977262", "https://everyhub.github.io/tools/retirement-income-tax/"],
+    request: "자동 기능 점검(12월 5일 14:13 예약)", status: "부분",
+    reflection: "퇴직소득세 계산기 선정·구현 및 운영 배포 완료. 네이버 데이터랩 2026-11-04~12-04(31일) 정확 일치 비교에서 ‘퇴직소득세 계산기’가 31일 모두 양의 상대 지수(1차 평균 23.73)를 기록했고 소득세법 제48조·제55조, 지방세법 제103조의13, 국고금 관리법 제47조, 지방세기본법 제59조와 국세청 퇴직소득세 계산방법 원문을 대조해 /tools/retirement-income-tax/ 1건을 구현했습니다. 관세청 ‘모두의 수출’ 종합대책은 수출 유망기업 대상이라 너무 좁음으로 제외했습니다. 커밋 fe48dcf의 로컬 테스트 140건, 필수 5개 브라우저 프로필 감사 문제 0건, Pages 배포(#47485027461) 성공 및 운영 390·1440px 동작(가로 넘침·콘솔 오류·외부 요청 0건)을 확인했습니다. 14:50 KST 기준 최신 성공 뉴스 예약(#47457450358, 09:52 KST)이 직전 30분 밖이어서 14:51 KST 수동 보완(#47485922770)을 실행해 빌드·배포 성공(Actions 주석 기준 기사 112건·피드 실패 0건)과 운영 뉴스 HTTP 200을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    reason: "Google Trends API 비교(HTTP 429)와 뉴스 원본 빌드 로그 저장소(DNS 조회 실패)는 접근 불가였으며, 뉴스 30분 예약 반복 주기는 수동 실행으로 대체 확인하지 않습니다.",
+    links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_094f892233a167ebad8899296d635c0a", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_c351ac743ff2ce7b2484987345022f17", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880", "https://www.korea.kr/news/policyNewsView.do?newsId=148977262", "https://everyhub.github.io/tools/retirement-income-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47485027461", "https://github.com/everyhub/everyhub.github.io/actions/runs/47457450358", "https://github.com/everyhub/everyhub.github.io/actions/runs/47485922770"],
   },
 ];
 

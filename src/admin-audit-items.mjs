@@ -575,8 +575,11 @@ export const auditItems = {
     verified('최근 국내 검색 수요 집계(네이버 데이터랩 31일)', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_094f892233a167ebad8899296d635c0a', '2026-11-04~12-04(31일, 한국 전체) 비교에서 퇴직소득세 계산기가 31일 모두 양의 상대 지수(1차 평균 23.73, 최소 6.67·최대 34.66; 2차 평균 21.31)를 기록했습니다(상대 지수이며 절대 검색량은 아님).'),
     verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977262', '관세청 모두의 수출 종합대책은 수출 유망기업 대상이라 너무 좁음으로 제외했습니다.'),
     verified('퇴직소득세 공식 법령·국세청 원문 대조', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880', '소득세법 제48조(근속연수공제·1년 미만 올림·환산급여공제), 제55조(기본세율·산출세액), 지방세법 제103조의13(개인지방소득세 10%), 국고금 관리법 제47조, 지방세기본법 제59조(10원 미만 절사)와 국세청 20년·1억 원 사례(산출세액 112만 원)를 대조했습니다.'),
+    verified('로컬 테스트 140건 및 필수 5개 브라우저 프로필 감사', 'https://github.com/everyhub/everyhub.github.io/actions/runs/47485027461', '커밋 fe48dcf의 단위 테스트 140건과 Chromium·Firefox·WebKit·iPhone 15·Pixel 7 감사가 문제 0건으로 통과했고 Pages 빌드·배포가 성공했습니다.'),
+    verified('운영 퇴직소득세 계산기 및 사이트맵 반영 확인', site + '/tools/retirement-income-tax/', '운영 390·1440px에서 기본 1억 원·20년(산출세액 1,120,000원·세후 98,768,000원), 3년+1년 미만 올림 2천만 원(380,000원·19,582,000원), 0원 오류·복사 비활성, 가로 넘침·콘솔 오류·외부 요청 0건과 홈·사이트맵·sitemap.xml HTTP 200을 확인했습니다.'),
+    verified('14:51 KST 수동 뉴스 보완', 'https://github.com/everyhub/everyhub.github.io/actions/runs/47485922770', '14:50 KST 기준 최신 성공 뉴스 예약(#47457450358, 09:52 KST)이 직전 30분 밖이어서 수동 보완을 실행했고 빌드·배포 성공(Actions 주석 기준 기사 112건·피드 실패 0건)과 운영 뉴스 HTTP 200을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('Google Trends 비교 조회', 'Google Trends API 비교 요청이 HTTP 429를 반환해 접근 불가였습니다. 수요 판단은 네이버 데이터랩 31일 원본 집계로 확인했습니다.', '접근 불가', ['https://trends.google.com/trending/rss?geo=KR']),
-    open('Pages 배포·운영 동작 및 뉴스 예약 확인', '로컬 검사 후 main 푸시, Pages 필수 5개 프로필 감사·배포, 운영 390·1440px 확인 및 뉴스 예약 점검 대기입니다.', '진행중', [site + '/tools/retirement-income-tax/']),
+    open('14:51 KST 수동 뉴스 보완 원본 빌드 로그', '원본 빌드 로그 저장소가 DNS 조회 실패(EAI_AGAIN)로 접근 불가였으며 기사 112건·피드 실패 0건은 Actions 빌드 주석으로 확인했습니다.', '접근 불가', ['https://github.com/everyhub/everyhub.github.io/actions/runs/47485922770']),
   ],
   'daily-feature-review-2026-12-05-morning': [
     verified('국내 검색·웹 도구·공식 정책 조사 및 선정 판단', 'https://trends.google.com/trending/rss?geo=KR', '추가 없음. 2026-11-04~12-04 한국 퇴직소득세·상속세·증여세 계산기와 PDF 쪽 번호 검색 집계를 얻지 못했습니다. 급상승 RSS 10건과 네이버의 Adobe·iLovePDF 동종 도구 검색은 수요 집계가 아니고 증여세 계산기는 이미 제공합니다.'),
