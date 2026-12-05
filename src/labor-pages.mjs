@@ -44,11 +44,13 @@ function categoryPage(config, category) {
   });
 }
 
-function formField({ key, label, value, min, max, step, options }) {
+function formField({ key, label, value, min, max, step, options, hint }) {
   const id = `field-${key}`;
-  const field = options ? `<select id="${id}">${options.map(([option, title]) => `<option value="${escape(option)}"${option === value ? ' selected' : ''}>${escape(title)}</option>`).join('')}</select>`
-    : `<input id="${id}" type="number" inputmode="${step === 1 ? 'numeric' : 'decimal'}" value="${value}" min="${min}" max="${max}" step="${step}" required>`;
-  return `<label for="${id}">${escape(label)}${field}</label>`;
+  const description = hint ? ` aria-describedby="${id}-hint"` : '';
+  const field = options ? `<select id="${id}"${description}>${options.map(([option, title]) => `<option value="${escape(option)}"${option === value ? ' selected' : ''}>${escape(title)}</option>`).join('')}</select>`
+    : `<input id="${id}"${description} type="number" inputmode="${step === 1 ? 'numeric' : 'decimal'}" value="${value}" min="${min}" max="${max}" step="${step}" required>`;
+  const labeledField = `<label for="${id}">${escape(label)}${field}</label>`;
+  return hint ? `<div>${labeledField}<p id="${id}-hint" class="note">${escape(hint)}</p></div>` : labeledField;
 }
 
 function toolPage(config, id, tool) {

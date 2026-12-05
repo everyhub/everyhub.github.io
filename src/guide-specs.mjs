@@ -91,7 +91,10 @@ export const guideTools = {
       num('gift', '이번 증여재산가액 (원)', 100_000_000, 1, 100_000_000_000),
       num('used', '지난 10년간 사용한 공제액 (원)', 0, 0, 600_000_000),
       select('generationSkip', '세대생략 증여 여부', 'no', [['no', '해당 없음'], ['yes', '예 (손자녀 등)']]),
-      select('onTimeFiling', '기한 내 신고세액공제 (3%)', 'yes', [['yes', '예 (3개월 이내 신고)'], ['no', '아니요 (미적용)']]),
+      {
+        ...select('onTimeFiling', '기한 내 신고세액공제 (3%)', 'yes', [['yes', '예 (법정 기한 내 신고)'], ['no', '아니요 (미적용)']]),
+        hint: '증여일이 속한 달의 말일부터 3개월 이내입니다. 기한이 토요일·공휴일·근로자의 날이면 다음 날까지 연장됩니다.',
+      },
     ],
     [
       out('deducted', '적용 증여재산공제액'),
@@ -103,7 +106,7 @@ export const guideTools = {
       out('payableTax', '납부할 예상 증여세'),
     ],
     calc.giftTax,
-    [s.gift, s.giftBase, s.giftRate, s.giftSurcharge, s.giftFilingCredit, s.giftNts, s.treasuryRounding],
+    [s.gift, s.giftBase, s.giftRate, s.giftSurcharge, s.giftFilingCredit, s.giftNts, s.giftDeadline, s.treasuryRounding],
     [
       ['증여세 신고기한과 신고세액공제는 어떻게 되나요?', '증여일이 속하는 달의 말일부터 3개월 이내에 과세표준을 신고하면 산출세액(세대생략 할증 포함)의 3%를 공제합니다.'],
       ['세대생략 할증과세는 언제 적용되나요?', '수증자가 증여자의 자녀가 아닌 직계비속(예: 손자녀)이면 산출세액의 30%를 가산하며, 미성년 수증자의 증여재산가액이 20억 원을 초과하면 40%를 가산합니다. 다만 최근친 직계비속의 사망에 따른 대습 증여는 제외됩니다.'],

@@ -18,6 +18,7 @@ export const guideSources = {
   giftSurcharge: source('국가법령정보센터 · 상속세 및 증여세법 제57조', 'https://www.law.go.kr/법령/상속세및증여세법/제57조', '2026-01-02'),
   giftFilingCredit: source('국가법령정보센터 · 상속세 및 증여세법 제69조', 'https://www.law.go.kr/법령/상속세및증여세법/제69조', '2026-01-02'),
   giftNts: source('국세청 · 증여세 세액계산 흐름도', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2340&cntntsId=7728'),
+  giftDeadline: source('국세청 · 증여세 신고·납부기한', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730'),
   treasuryRounding: source('국가법령정보센터 · 국고금 관리법 제47조', 'https://www.law.go.kr/법령/국고금관리법/제47조', '2026-01-02'),
   welfare26: source('보건복지부 · 2026년 기준 중위소득 및 생계·의료급여 선정 기준 고시', 'https://www.mohw.go.kr/board.es?act=view&bid=0026&list_no=1487112&mid=a10409020000', '2026-01-01'),
   welfare27: source('국가법령정보센터 · 2027년 기준 중위소득 및 생계·의료급여 선정 기준 고시', 'https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283464', '2027-01-01'),

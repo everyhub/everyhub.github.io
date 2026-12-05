@@ -208,6 +208,13 @@ const requests = [
     reason: "일부 외부 출처(Google Trends 비교 HTTP 429, 정책브리핑 목록 연결 시간 초과)는 접근 불가였고, 뉴스 30분 예약 반복 주기는 수동 실행으로 대체 확인하지 않습니다.",
     links: ["https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99", "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_13dd16644993948793c294de8e849aea", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2340&cntntsId=7728", "https://everyhub.github.io/tools/gift-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47319526990", "https://github.com/everyhub/everyhub.github.io/actions/runs/47302328399", "https://github.com/everyhub/everyhub.github.io/actions/runs/47321235533"],
   },
+  {
+    time: "2026-12-05 09:13", id: "daily-feature-review-2026-12-05-morning",
+    request: "자동 기능 점검(12월 5일 09:13 예약)", status: "부분",
+    reflection: "추가 없음. 최근 국내 원본 검색 집계를 확보하지 못해 후보를 보류하고, 농어촌 기본소득 시범사업 대상 확인은 지정 군 주민에 한정되어 너무 좁음으로 제외했습니다. 기존 증여세 계산기에서 신고세액공제 선택란 바로 아래에 국세청의 법정 신고기한을 표시합니다. 계산식은 유지합니다.",
+    reason: "일부 조사 출처 접근 불가. 배포·운영 반영 및 배포 후 뉴스 예약 상태는 아직 미확인입니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/news/policyNewsView.do?newsId=148977281", "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730", "https://everyhub.github.io/tools/gift-tax/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

@@ -294,7 +294,7 @@ const decFourthEveningNews = {
   url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47321235533",
 };
 
-export const latestFeatureReview = {
+export const decFourthEveningReview = {
   reviewedAt: "2026-12-04 19:13",
   outcome: "증여세 계산기 선정·구현",
   reason: "네이버 데이터랩 2026-11-03~12-03(31일, 전체) 정확 일치 도구 검색어 비교에서 ‘증여세 계산기’가 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 가장 높았습니다(비교 기준 기존 자동차세 계산기 75.51, 퇴직소득세 계산기 24.66, 상속세 계산기 21.80, 월세 세액공제 계산기 0일). 상대 지수이며 절대 검색량은 아닙니다. 1차 비교에서 ‘PDF 페이지 번호 넣기’는 5일만 양수(평균 0.43)로 낮았고, QR 코드 리더는 표준 원문 접근 불가로 보류를 유지합니다. Google Trends 비교는 HTTP 429, 정책브리핑 정책뉴스 목록·보도자료 상세 일부는 연결 시간 초과(접근 불가)였습니다. 기존 증여재산공제 한도 계산기는 공제 한도만 확인하므로, 상속세 및 증여세법 제26·53·55·56·57·69조와 국세청 증여세 세액계산 흐름도, 국고금 관리법 제47조 원문을 대조해 /tools/gift-tax/ 증여세 계산기 1건을 구현했습니다. 국내 거주자 일반 증여의 기본 공제·과세최저한(50만 원 미만 비과세)·누진세율(10~50%)·세대생략 할증(30%·미성년 20억 원 초과 40%)·기한 내 신고세액공제(3%)와 10원 미만 절사만 브라우저 안에서 계산하며 외부 전송은 0건입니다. 혼인·출산 추가 공제, 종전 증여 합산, 부담부증여, 특례세율·가산세는 제외합니다. 커밋 2431b51의 로컬 테스트 136건·필수 5개 브라우저 감사 문제 0건과 Pages 배포(#47319526990) 성공, 운영 390·1440px 동작·외부 요청 0건을 확인했습니다. 20:00 KST 기준 최신 성공 뉴스 예약(17:59 KST)이 직전 30분 밖이어서 수동 보완(#47321235533)을 실행해 빌드·배포 성공을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다. 이전 12월 4일 14:13 KST: " + decFourthAfternoonReview.reason,
@@ -306,7 +306,47 @@ export const latestFeatureReview = {
   ],
 };
 
+const decFifthDemand = {
+  label: "Google Trends · 한국 11월 4일~12월 4일 검색어 비교 (접근 불가, HTTP 429)",
+  url: "https://trends.google.com/trends/explore?date=2026-11-04%202026-12-04&geo=KR&q=" + ["퇴직소득세 계산기", "상속세 계산기", "증여세 계산기", "PDF 페이지 번호 넣기"].map(encodeURIComponent).join(","),
+};
+const ruralIncomePolicy = { label: "농림축산식품부 · 농어촌 기본소득 시범사업 36개 군 확대 발표", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977281" };
+const giftDeadline = { label: "국세청 · 증여세 신고·납부기한", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730" };
+const retirementIncomeTax = { label: "국세청 · 퇴직소득 안내", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6443&cntntsId=7885" };
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-05 09:13",
+  outcome: "추가 없음",
+  reason: "한국 2026-11-04~12-04 퇴직소득세 계산기·상속세 계산기·PDF 페이지 번호 넣기를 기존 증여세 계산기와 비교하려 했으나 Google Trends HTTP 429, 데스크톱 데이터랩 오류 화면과 모바일 DNS 오류로 원본 집계를 확인하지 못했습니다. 급상승 RSS 10건과 네이버에서 검색된 Adobe·iLovePDF 동종 도구는 반복 수요의 근거가 아닙니다. Adobe 도구·ISO 표준 원문과 국세청 퇴직소득세 계산방법 상세는 접근 불가였습니다. 정책브리핑의 농어촌 기본소득 시범사업 확대는 지정 군 주민만 해당해 너무 좁음으로 제외합니다. 청소년복지시설 퇴소 청소년 지원은 상세 원문 접근 불가입니다. 기존 증여세 계산기의 입력란에 국세청 법정 신고기한을 표시하며 계산식은 유지합니다. 배포·운영 확인 및 배포 후 뉴스 예약 재확인은 아직 미확인입니다.",
+  sources: [
+    decFifthDemand,
+    { label: "네이버 데이터랩 · 데스크톱 (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
+    { label: "네이버 데이터랩 · 모바일 (접근 불가)", url: "https://m.datalab.naver.com/" },
+    { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    { label: "네이버 · PDF 쪽 번호 도구 검색 (수요 집계 아님)", url: "https://search.naver.com/search.naver?query=" + encodeURIComponent("PDF 쪽 번호 넣기") },
+    { label: "Adobe · PDF 쪽 번호 도구 (접근 불가)", url: "https://www.adobe.com/acrobat/online/add-page-numbers-to-pdf.html" },
+    { label: "ISO · PDF 표준 (접근 불가)", url: "https://www.iso.org/standard/75839.html" },
+    retirementIncomeTax,
+    { label: "국세청 · 퇴직소득세 계산방법 상세 (접근 불가)", url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880" },
+    ruralIncomePolicy,
+    { label: "정책브리핑 · 청소년복지시설 퇴소 청소년 지원 상세 (접근 불가)", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977196" },
+    giftDeadline, giftTaxTool,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "rural-basic-income-pilot-check",
+    title: "농어촌 기본소득 시범사업 대상 지역 확인",
+    what: "거주하는 군이 농어촌 기본소득 시범사업 확대 대상인지 확인하는 도구 후보입니다.",
+    why: { text: "농림축산식품부가 2027년도 시범사업 대상 지역을 기존 17개 군에서 36개 군으로 확대한다고 발표했습니다.", sources: [ruralIncomePolicy] },
+    officialSources: [ruralIncomePolicy],
+    scope: "공식 발표에 포함된 지정 지역 주민만 해당합니다.",
+    risks: "전국민 제도가 아니며 거주 지역만으로 개인의 세부 지급 요건 충족을 판단할 수 없습니다.",
+    createdAt: "2026-12-05 09:13",
+    status: "제외",
+    decision: "너무 좁음: 시범사업에 참여하는 지정 군 주민만 해당합니다.",
+  },
   {
     id: "gift-tax",
     title: "증여세 계산기",

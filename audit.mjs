@@ -1408,10 +1408,18 @@ async function auditViewport(origin) {
         if (route === '/tools/gift-tax/') {
           const relation = form.locator('#field-relation');
           const gift = form.locator('#field-gift');
+          const filing = form.locator('#field-onTimeFiling');
           const skip = form.locator('#field-generationSkip');
           const copy = page.locator('.convenience-copy');
           const payable = page.locator('[data-result="payableTax"]');
           const status = page.locator('#tool-status');
+          const filingHint = form.locator('#field-onTimeFiling-hint');
+          if (await filing.getAttribute('aria-describedby') !== 'field-onTimeFiling-hint' || !await filingHint.isVisible() ||
+              !/달의 말일부터 3개월[^]*토요일·공휴일·근로자의 날/.test(await filingHint.textContent())) issue('Gift tax filing deadline guidance is missing');
+          await filing.selectOption('no');
+          await gift.press('Enter');
+          if (!/5,000,000\s*원/.test(await payable.textContent())) issue('Gift tax without the filing credit is incorrect');
+          await filing.selectOption('yes');
           await relation.selectOption('minor');
           await gift.fill('2100000000');
           await skip.selectOption('yes');
@@ -1432,7 +1440,7 @@ async function auditViewport(origin) {
             document.querySelector('[data-result="payableTax"]').textContent.includes('4,850,000') && !document.querySelector('.convenience-copy').disabled);
           await copy.click();
           if (!/4,850,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not write the restored gift tax result');
-          cases += 5;
+          cases += 6;
         }
         if (route === '/tools/salary-calculator/') {
           const children = form.locator('#children');

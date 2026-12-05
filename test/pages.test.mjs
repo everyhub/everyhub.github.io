@@ -17,7 +17,7 @@ import { examplePages, medianPages, navigationGroups } from '../src/navigation.m
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
 import { adminTimeline, auditEvidenceLabel, auditRequest, hasCompletionEvidence, renderRequirementsAudit, sortAdminTimeline } from '../src/admin-log.mjs';
-import { adminProposals, decFourthAfternoonReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
+import { adminProposals, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
@@ -264,7 +264,7 @@ test('새 선정 기준에서 추가하지 않은 후보는 해당 근거와 함
     assert.ok(card.includes(`href="https://github.com/everyhub/everyhub.github.io/issues/${number}"`), id);
     assert.ok(proposal.decision && card.includes(proposal.decision), id);
   }
-  assert.match(html, /최근 점검: 증여세 계산기 선정·구현/);
+  assert.match(adminProposalsPage(config, adminProposals, decFourthEveningReview), /최근 점검: 증여세 계산기 선정·구현/);
   const latest = adminProposalsPage(config, adminProposals, decThirdEveningReview).match(/id="latest-feature-review"[^]*?<\/section>/)?.[0];
   assert.match(latest, /이전 12월 3일 14:13 KST: 한국 2026-11-02~12-02[^]*?HTTP 429[^]*?너무 좁음[^]*?처음 100개만 표시/);
   assert.match(latest, /19:13 KST<\/time> · 한국 2026-11-03~12-03[^]*?HTTP 429[^]*?너무 좁음[^]*?시작일·종료일을 포함한 기간/);
@@ -453,9 +453,24 @@ test('12월 4일 오후 추천은 추가 없음과 제조 AI 후보 제외를 �
 });
 
 test('12월 4일 저녁 추천은 증여세 계산기 선정·구현과 데이터랩·법령 근거를 표시한다', () => {
-  const html = adminProposalsPage(config);
+  const html = adminProposalsPage(config, adminProposals, decFourthEveningReview);
   assert.match(html, /최근 점검: 증여세 계산기 선정·구현[^]*?2026-12-04 19:13 KST[^]*?N_a7b73d83ebd32e65830b2bad85fdce99/);
   assert.match(html, /id="proposal-gift-tax"[^]*?45\.20[^]*?선정·구현/);
+});
+
+test('12월 5일 추천과 타임라인은 추가 없음과 기존 증여세 도구 개선을 기록한다', () => {
+  const html = adminProposalsPage(config);
+  assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-05 09:13 KST[^]*?HTTP 429[^]*?7730/);
+  const card = html.match(/id="proposal-rural-basic-income-pilot-check"[^]*?<\/article>/)?.[0];
+  assert.match(card, /148977281[^]*?너무 좁음/);
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-05-morning');
+  assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?신고세액공제/);
+});
+
+test('증여세 계산기의 신고세액공제에 국세청 기한 안내를 연결한다', () => {
+  const html = extraPages(config).find(({ path }) => path === 'tools/gift-tax/').html;
+  assert.match(html, /id="field-onTimeFiling" aria-describedby="field-onTimeFiling-hint"[^]*?id="field-onTimeFiling-hint"[^>]*>증여일이 속한 달의 말일부터 3개월[^]*?토요일·공휴일·근로자의 날/);
+  assert.match(html, /cntntsId=7730/);
 });
 
 test('11월 28일 후속 검증은 추가 없음, 브라우저 감사 및 뉴스 예약 로그를 기록한다', () => {
@@ -470,7 +485,7 @@ test('11월 28일 저녁 후속 검증은 운영 자동차세와 해당 예약 �
   assert.equal(row.status, '완료');
   assert.ok(row.items.every(hasCompletionEvidence));
   assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?복사 차단[^]*?기사 112건·피드 실패 0건/);
-  assert.match(adminProposalsPage(config), /11월 28일 점검도 추가 없음[^]*?공무직·기간제 임금 실태조사[^]*?href="[^"]+\/46104737729"/);
+  assert.match(adminProposalsPage(config, adminProposals, decFourthEveningReview), /11월 28일 점검도 추가 없음[^]*?공무직·기간제 임금 실태조사[^]*?href="[^"]+\/46104737729"/);
 });
 
 test('11월 29일 자동 점검은 전체 감사 미완료와 기능 미배포를 기록한다', () => {

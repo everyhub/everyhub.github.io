@@ -571,6 +571,14 @@ export const auditItems = {
     verified('20:12 KST 수동 뉴스 보완', 'https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547', '직전 30분에 성공한 예약이 없어 수동 실행했습니다. 뉴스 Chromium 감사와 Pages 배포가 성공했고, Actions 주석 기준 기사 112건·피드 실패 0건입니다. 운영 뉴스 HTTP 200과 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
     open('20:12 KST 수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소(productionresultssa16.blob.core.windows.net)에 연결할 수 없어 접근 불가입니다. 기사 건수와 피드 실패 수는 Actions 주석에서 확인했습니다.', '접근 불가', ['https://github.com/everyhub/everyhub.github.io/actions/runs/47093639547']),
   ],
+  'daily-feature-review-2026-12-05-morning': [
+    verified('국내 검색·웹 도구·공식 정책 조사 및 선정 판단', 'https://trends.google.com/trending/rss?geo=KR', '추가 없음. 2026-11-04~12-04 한국 퇴직소득세·상속세·증여세 계산기와 PDF 쪽 번호 검색 집계를 얻지 못했습니다. 급상승 RSS 10건과 네이버의 Adobe·iLovePDF 동종 도구 검색은 수요 집계가 아니고 증여세 계산기는 이미 제공합니다.'),
+    verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977281', '농어촌 기본소득 시범사업 확대는 지정된 36개 군 주민만 해당해 너무 좁음으로 제외했습니다.'),
+    open('검색 집계 및 일부 공식 원문', 'Google Trends는 HTTP 429, 데스크톱 데이터랩은 오류 화면, 모바일 데이터랩·Adobe·ISO는 DNS 조회 실패, 국세청 퇴직소득세 계산방법 상세와 청소년복지시설 퇴소 지원 상세는 응답 시간 초과로 접근 불가였습니다.', '접근 불가', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://m.datalab.naver.com/', 'https://www.iso.org/standard/75839.html', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=6444&cntntsId=7880', 'https://www.korea.kr/news/policyNewsView.do?newsId=148977196']),
+    verified('증여세 공식 신고·납부기한 확인', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2342&cntntsId=7730', '증여일이 속한 달의 말일부터 3개월 및 토요일·공휴일·근로자의 날의 기한 연장을 국세청 안내와 대조했습니다.'),
+    open('증여세 입력 안내 검사·배포·운영 반영', '필수 검사 후에만 배포하며, Actions 감사·배포와 운영 확인 전에는 완료하지 않습니다.', '미확인', [site + '/tools/gift-tax/']),
+    open('배포 후 뉴스 예약 및 필요 시 수동 보완', '배포 후 최근 예약 및 진행 중인 뉴스·Pages 작업을 다시 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+  ],
   'daily-feature-review-2026-12-04-evening': [
     verified('최근 국내 검색 수요 집계(네이버 데이터랩 31일)', 'https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99', '2026-11-03~12-03(31일, 전체) 비교에서 증여세 계산기가 31일 모두 양의 상대 지수(평균 45.20, 최소 31.83·최대 58.90)로 신규 후보 중 1위였습니다(기존 자동차세 계산기 75.51, 퇴직소득세 계산기 24.66, 상속세 계산기 21.80, 월세 세액공제 계산기 0일). 1차 비교에서 PDF 페이지 번호 넣기는 5일 양수(평균 0.43)로 낮았습니다.'),
     verified('증여세 계산기 공식 법령·국세청 원문 대조', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2340&cntntsId=7728', '상속세 및 증여세법 제26·53·55·56·57·69조(기본 공제, 과세최저한 50만 원 미만, 10~50% 누진세율, 세대생략 30%/40% 할증, 신고세액공제 3%)와 국세청 증여세 세액계산 흐름도, 국고금 관리법 제47조(10원 미만 절사)를 대조했습니다.'),
