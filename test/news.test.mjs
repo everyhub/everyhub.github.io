@@ -116,6 +116,11 @@ test('소식 페이지는 출처와 한국시간을 표시하고 제목을 이�
     naver: [{ ...item, title: '<script>NEWS</script>' }],
   });
   assert.equal(pages.length, 5);
+  for (const { path, html, noindex } of pages) {
+    assert.equal(noindex, true);
+    assert.match(html, /name="robots" content="noindex,follow"/);
+    assert.ok(html.includes(`rel="canonical" href="https://example.com/subpath/${path}"`));
+  }
   const { html } = pages.find(({ path }) => path === 'news/korea/');
   assert.match(html, /&lt;script&gt;NEWS&lt;\/script&gt;/);
   assert.match(html, /네이버 D2 · <time datetime="2026-11-24T01:00:00.000Z"/);

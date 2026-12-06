@@ -28,7 +28,7 @@ function topicPage(config, section, news) {
     ${summary ? `<p>${escape(summary)}</p>` : ''}
   </article>`).join('');
   return layout({
-    config, root, path: section.path, title: `${section.name} 소식 | ${brand}`, description: section.description,
+    config, root, path: section.path, title: `${section.name} 소식 | ${brand}`, description: section.description, robots: 'noindex,follow',
     script: filters ? 'news-browser.mjs' : undefined,
     main: `<p class="eyebrow"><a href="${root}news/">IT·AI 소식</a></p><h1>${section.name} 소식</h1>
     <p class="intro">${section.description}</p>${cards(root, section.path)}
@@ -43,13 +43,13 @@ function topicPage(config, section, news) {
 export function newsPages(config, news = {}) {
   const root = '../';
   return [
-    { path: 'news/', html: layout({
-      config, root, path: 'news/', title: `국내외 IT·AI 소식과 핫이슈 | ${brand}`, description: newsIntro,
+    { path: 'news/', noindex: true, html: layout({
+      config, root, path: 'news/', title: `국내외 IT·AI 소식과 핫이슈 | ${brand}`, description: newsIntro, robots: 'noindex,follow',
       main: `<h1>IT·AI 소식</h1><p class="intro">${newsIntro}</p>
       <section class="panel"><h2>분야별 소식</h2>${newsSections.map(({ path, name, description }) =>
         `<h3><a href="${root}${path}">${name}</a></h3><p>${description}</p>`).join('')}</section>
       <section class="panel"><h2>수집 방식</h2><p>발행처 공식 RSS·Atom 또는 공식 API만 사용합니다. 30분 간격으로 갱신하는 것을 목표로 합니다. 새 글이 없거나 새 사이트 버전의 전체 검수가 끝나지 않으면 기존 목록을 유지합니다.</p></section>`,
     }) },
-    ...newsSections.map((section) => ({ path: section.path, html: topicPage(config, section, news) })),
+    ...newsSections.map((section) => ({ path: section.path, noindex: true, html: topicPage(config, section, news) })),
   ];
 }

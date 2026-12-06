@@ -90,7 +90,7 @@ await Promise.all(additional.map(async ({ path, html }) => {
   await writePage(path, html);
 }));
 
-const paths = ['', ...salaries.map(salaryPath), ...additional.map(({ path }) => path)];
+const paths = ['', ...additional.filter(({ noindex }) => !noindex).map(({ path }) => path)];
 await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((path) => `  <url><loc>${xmlEscape(new URL(path, baseURL).href)}</loc></url>`).join('\n')}
@@ -101,4 +101,4 @@ await writeFile(join(dist, 'news-data.json'), JSON.stringify({ version: 1, revis
 await copyFile(join(source, 'ads.txt'), join(dist, 'ads.txt'));
 await writeFile(join(dist, '.nojekyll'), '');
 await signalBuild(true);
-console.log(`Built ${paths.length} HTML pages (${salaries.length} salary pages) in dist/`);
+console.log(`Built ${1 + salaries.length + additional.length} public HTML pages (${paths.length} in sitemap.xml) in dist/`);

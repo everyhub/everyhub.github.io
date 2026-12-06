@@ -8,6 +8,10 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
+  'adsense-content-quality': [
+    open('기존 145개 주소 유지, 검색 색인과 XML 사이트맵에서 제외하고 대표 계산기 10곳의 풀이 예시 추가', '빌드에서 기존 주소와 noindex·canonical 및 단계별 결과를 검사합니다. 검색 서비스의 실제 반영은 계정에서 확인해야 합니다.', '부분', [site + '/sitemap.xml', site + '/tools/electricity-bill/']),
+    open('재검토 승인과 실제 사용자 관심 확인', '계정에서 재검토와 검색 성과를 확인해야 합니다. 방문자 추적은 추가하지 않습니다.', '미확인', ['https://support.google.com/adsense/answer/12176698']),
+  ],
   'business-model': [
     verified('기존 프로젝트와 독립된 정적 정보 사이트', '/', '에브리허브 운영 주소·브랜드·도구 허브 확인'),
     open('광고 승인과 실제 자동 수익', '계정 내부 승인·실수익 기록은 미제공입니다. 운영 사이트 방문만으로 수익을 확인할 수 없습니다.'),

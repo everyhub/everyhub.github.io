@@ -6,6 +6,7 @@ import { brand, shortcutKeywords } from './tool-specs.mjs';
 import { categoryIcon, navigationGroups, salaryCalculatorPath, siteTree } from './navigation.mjs';
 import { utilitySections } from './utility-config.mjs';
 import { playPath, playTools } from './play-config.mjs';
+import { calculationGuides } from './calculation-guides.mjs';
 
 const { year } = rates;
 const taxFree = won(defaults.monthlyTaxFree);
@@ -63,6 +64,17 @@ export function sourcesHTML(references) {
     `<li><a href="${escape(url)}">${escape(name)}</a>${effective ? ` <small>(적용 <time datetime="${effective}">${effective}</time>)</small>` : ''}</li>`).join('')}</ul>`;
 }
 
+export function calculationGuideHTML(id, anchor = 'calculation-guide') {
+  const guide = calculationGuides[id]?.();
+  if (!guide) return '';
+  return `<section class="panel" aria-labelledby="${anchor}"><h2 id="${anchor}">계산 방법과 예시</h2>
+    <p class="note">${escape(guide.basis)}</p>
+    <h3>입력 조건</h3><p>${escape(guide.input)}</p>
+    <ol>${guide.steps.map(([label, value]) => `<li>${escape(label)}: <strong>${escape(value)}</strong></li>`).join('')}</ol>
+    <h3>입력 전 확인할 점</h3><p>${escape(guide.check)}</p>
+  </section>`;
+}
+
 function footer(payroll, root) {
   const percent = ({ numerator, denominator }) => (100 * numerator / denominator).toLocaleString('ko-KR');
   const contributionLimits = rates.pension.periods.map(({ from, min, max }, i) => {
@@ -80,12 +92,6 @@ function footer(payroll, root) {
       ${sourcesHTML(sources.map(([name, url, effective]) => ({ name, url, effective })))}
     </details>` : ''}
   </div></footer>`;
-}
-
-export function ad(config) {
-  if (!config.adsenseClient || !config.adsenseSlot) return '<aside class="ad-slot" hidden></aside>';
-  return `<aside class="ad-slot" aria-label="광고"><ins class="adsbygoogle" style="display:block" data-ad-client="${escape(config.adsenseClient)}" data-ad-slot="${escape(config.adsenseSlot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script></aside>`;
 }
 
 export const adsenseVerificationMeta = ({ adsenseAccount }) => adsenseAccount
@@ -147,8 +153,8 @@ export function layout({ config, title, description, path, root, main, faq, calc
   <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>
   <script type="module" src="${root}assets/navigation-browser.mjs"></script>
   ${script || calculator ? `<script type="module" src="${root}assets/${script ?? 'browser.mjs'}"></script>` : ''}
-  ${!robots ? `<script type="module" src="${root}assets/convenience-browser.mjs"></script>` : ''}
-  ${!privatePage && config.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(config.adsenseClient)}" crossorigin="anonymous"></script>` : ''}
+  ${robots !== 'noindex,nofollow' ? `<script type="module" src="${root}assets/convenience-browser.mjs"></script>` : ''}
+  ${!privatePage && !robots && config.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(config.adsenseClient)}" crossorigin="anonymous"></script>` : ''}
 </head>
 <body data-page-path="${path}"${(application || calculator) && path.startsWith('tools/') ? ' data-recent-tool' : ''}>
   <header class="site-head"><div class="wrap"><a class="brand" href="${root}" aria-label="${brand}">
@@ -181,18 +187,6 @@ function salaryForm() {
         ${highlight(amounts, true)}
         ${deductionTable(amounts, true)}
       </section>`;
-}
-
-function salaryIndex(root) {
-  const groups = [[2_000, 4_000], [4_000, 6_000], [6_000, 8_000], [8_000, 10_000], [10_000, 20_001]];
-  const index = groups.map(([start, end]) => {
-    const entries = salaries.filter((salary) => salary >= start && salary < end);
-    return `<h3>${salaryName(entries[0])} ~ ${salaryName(entries.at(-1))}</h3>
-      <ul class="tag-list">${entries.map((salary) => `<li>${pageLink(salary, root)}</li>`).join('')}</ul>`;
-  }).join('');
-  return `<section class="panel" aria-labelledby="salary-index"><h2 id="salary-index">연봉별 바로보기</h2>
-      <ul class="tag-list">${[3_000, 4_000, 5_000].map((salary) => `<li>${pageLink(salary, root)}</li>`).join('')}</ul>
-      <details class="example-index"><summary>전체 연봉 구간 (${salaries.length}개)</summary>${index}</details></section>`;
 }
 
 function dashboard() {
@@ -256,7 +250,8 @@ export function salaryCalculatorPage(config) {
       <p class="intro">세전 연봉과 비과세액을 입력하면 보험료와 세금을 뺀 월평균 실수령액을 확인할 수 있습니다.</p>
       ${salaryForm()}
       <p class="note">실수령액은 ${year}년 기준입니다. 발표된 2027년 요율은 <a href="${root}tools/insurance-rates/">직장인 보험료 비교</a>에서 확인하세요. 보험료 상·하한 등이 확정되면 실수령액 계산에도 반영합니다.</p>
-      ${salaryIndex(root)}
+      ${calculationGuideHTML('salary-calculator', 'salary-index')}
+      <section class="panel"><h2>공식 자료</h2>${sourcesHTML(sources.map(([name, url, effective]) => ({ name, url, effective })))}</section>
       ${faqHTML(faq)}`,
   });
 }
@@ -281,14 +276,13 @@ export function salaryPage(config, salary, index) {
   return layout({
     config, title,
     description: `${year}년 ${name}의 예상 실수령액은 월평균 ${won(monthly.net)}, 연간 ${won(annual.net)}입니다. 보험료·세금 공제 내역과 인접 연봉의 월 실수령액을 비교하세요.`,
-    path: salaryPath(salary), root, faq, payroll: true,
+    path: salaryPath(salary), root, faq, payroll: true, robots: 'noindex,follow',
     main: `<p class="eyebrow">${year}년 연봉별 급여</p><h1>${name} 실수령액</h1>
       <p class="intro">세전 월평균 ${won(monthly.gross)}에서 월평균 ${won(monthly.deductions)}을 뗍니다. 세전 연봉 대비 실수령액은 약 <span class="amount">${takeHomeRate}%입니다.</span></p>
       ${highlight(amounts)}
       <p class="note">${assumptions}</p>
       <p><a class="button" href="${root}?salary=${salary}#calculator">이 연봉으로 직접 계산</a></p>
       <section class="panel" aria-labelledby="deductions"><h2 id="deductions">${name} 보험료와 세금</h2>${deductionTable(amounts)}</section>
-      ${ad(config)}
       <section class="panel" aria-labelledby="compare"><h2 id="compare">가까운 연봉과 비교</h2>
         <table class="example-amounts"><caption>동일한 조건의 월평균 실수령액 비교 (단위: 원)</caption>
           <thead><tr><th scope="col">세전 연봉</th><th scope="col">월평균</th><th scope="col">현재 대비</th></tr></thead>
@@ -297,7 +291,7 @@ export function salaryPage(config, salary, index) {
             const delta = net - monthly.net;
             return `<tr><th scope="row" class="amount">${neighbor === salary ? `<strong>${salaryName(neighbor)}</strong>` : pageLink(neighbor, root)}</th><td class="amount">${won(net)}</td><td class="amount">${delta ? `${delta > 0 ? '+' : '−'}${won(Math.abs(delta))}` : '—'}</td></tr>`;
           }).join('')}</tbody>
-        </table><p><a href="${root}${salaryCalculatorPath}#salary-index">다른 연봉 구간 보기</a></p>
+        </table><p><a href="${root}${salaryCalculatorPath}#salary-index">계산 방법과 예시 보기</a></p>
       </section>
       <section class="panel" aria-labelledby="scenario"><h2 id="scenario">부양가족이 있다면?</h2>
         <p>공제 대상 배우자와 만 8~20세 자녀 1명을 추가하면 월평균 실수령액은 ${won(family.monthly.net)}입니다. 본인만 공제받는 경우와 월평균 ${won(family.monthly.net - monthly.net)} 차이가 납니다.</p>

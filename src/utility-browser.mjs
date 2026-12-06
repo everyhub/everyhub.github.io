@@ -721,5 +721,12 @@ if (tool === 'timer-stopwatch') {
   const clearResult = () => { result.value = ''; };
   form.addEventListener('input', clearResult);
   form.addEventListener('invalid', clearResult, true);
+  if (tool === 'world-time') form.addEventListener('invalid', (event) => {
+    event.preventDefault();
+    const field = event.target;
+    if (field !== form.querySelector(':invalid')) return;
+    errorMessage.textContent = `${field.labels[0].textContent.trim()}: ${field.validationMessage}`;
+    field.focus();
+  }, true);
   if (tool === 'electricity-bill' || tool === 'energy-requirement') result.value = calculate[tool]();
 } else if (tool === 'area-converter') result.value = calculate[tool]();

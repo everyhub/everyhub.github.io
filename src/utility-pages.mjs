@@ -1,4 +1,4 @@
-import { faqHTML, layout, sourcesHTML } from './pages.mjs';
+import { calculationGuideHTML, faqHTML, layout, sourcesHTML } from './pages.mjs';
 import { brand } from './tool-specs.mjs';
 import { utilityGroups, utilitySections } from './utility-config.mjs';
 import { dateInput, extraUtilityForms } from './utility-forms.mjs';
@@ -95,6 +95,7 @@ export function utilityPages(config) {
       ${timeTool ? '' : `
       ${tableConverter || id === 'photo-location' ? '' : '<p class="error utility-error" role="alert"></p>'}
       <output class="utility-result"${tableConverter ? ' data-copy-exact aria-live="off"' : ' aria-live="polite"'}></output>`}</form></section>`}
+    ${calculationGuideHTML(id)}
     ${sources ? `<section class="panel"><h2>공식 자료</h2>${sourceNote ? `<p class="note">${sourceNote}</p>` : ''}${sourcesHTML(sources)}</section>` : ''}
     ${faqHTML(faq)}`;
     return { path, html: layout({

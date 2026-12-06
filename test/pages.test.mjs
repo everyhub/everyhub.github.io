@@ -21,7 +21,7 @@ import { adminProposals, decFifthAfternoonReview, decFifthEveningReview, decFift
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
-test('연봉 구간의 범위, 간격, 인덱스 링크', () => {
+test('연봉 구간은 유지하고 대표 계산은 상세 링크 대신 본문에서 설명한다', () => {
   assert.equal(salaries[0], 2_000);
   assert.equal(salaries.at(-1), 20_000);
   assert.equal(salaries.length, 101);
@@ -29,8 +29,8 @@ test('연봉 구간의 범위, 간격, 인덱스 링크', () => {
     assert.equal(salaries[i] - salaries[i - 1], salaries[i] <= 10_000 ? 100 : 500);
   }
   const salaryPage = salaryCalculatorPage(config);
-  const salaryIndex = salaryPage.match(/<details class="example-index">([\s\S]+?)<\/details>/)[1];
-  for (const salary of salaries) assert.ok(salaryIndex.includes(`href="../../salary/${salary}/"`));
+  assert.match(salaryPage, /id="salary-index">계산 방법과 예시/);
+  for (const salary of salaries) assert.ok(!salaryPage.includes(`href="../../salary/${salary}/"`));
   assert.match(salaryPage, /"@type":"WebApplication"/);
   assert.doesNotMatch(salaryPage, /pagead2\.googlesyndication/);
 });
@@ -38,6 +38,7 @@ test('연봉 구간의 범위, 간격, 인덱스 링크', () => {
 test('연봉 상세의 공제 내역, 인접 연봉 링크, canonical과 FAQ', () => {
   const page = salaryPage(config, 4_000, salaries.indexOf(4_000));
   assert.match(page, /<h1>연봉 4,000만 원 실수령액<\/h1>/);
+  assert.match(page, /name="robots" content="noindex,follow"/);
   assert.match(page, /href="https:\/\/example\.com\/salary-calc\/salary\/4000\/"[^\n]*\n/);
   assert.match(page, /href="\.\.\/\.\.\/salary\/3900\/"/);
   assert.match(page, /href="\.\.\/\.\.\/salary\/4100\/"/);
@@ -47,7 +48,7 @@ test('연봉 상세의 공제 내역, 인접 연봉 링크, canonical과 FAQ', (
   assert.match(page, /"@type":"FAQPage"/);
 });
 
-test('설정한 검색 소유권 태그와 광고 슬롯을 렌더링', () => {
+test('설정한 검색 소유권 태그는 유지하되 색인 제외 페이지와 계산기에 광고를 넣지 않는다', () => {
   const configured = {
     ...config, googleVerification: 'google-code', naverVerification: 'naver-code',
     adsenseClient: 'ca-pub-12345', adsenseSlot: '6789',
@@ -55,8 +56,8 @@ test('설정한 검색 소유권 태그와 광고 슬롯을 렌더링', () => {
   const page = salaryPage(configured, 4000, 20);
   assert.match(page, /name="google-site-verification" content="google-code"/);
   assert.match(page, /name="naver-site-verification" content="naver-code"/);
-  assert.match(page, /adsbygoogle\.js\?client=ca-pub-12345/);
-  assert.match(page, /data-ad-slot="6789"/);
+  assert.match(homePage(configured), /adsbygoogle\.js\?client=ca-pub-12345/);
+  assert.doesNotMatch(page, /adsbygoogle|data-ad-slot/);
   for (const tool of [salaryCalculatorPage(configured),
     ...extraPages(configured).filter(({ path }) => path.startsWith('tools/')).map(({ html }) => html)]) {
     assert.match(tool, /connect-src 'self'/);
@@ -147,7 +148,7 @@ test('새 브랜드와 한눈에 바로가기, 별도 연봉 계산기 및 기�
   const salary = salaryCalculatorPage(config);
   assert.match(salary, /<h1>연봉 실수령액 계산기<\/h1>/);
   assert.match(salary, /"@type":"FAQPage"/);
-  assert.match(salary, /href="\.\.\/\.\.\/salary\/4000\/"/);
+  assert.doesNotMatch(salary, /href="\.\.\/\.\.\/salary\/4000\/"/);
   assert.ok(salary.includes(`href="${config.baseURL}tools/salary-calculator/"`));
 });
 
@@ -493,7 +494,7 @@ test('전기요금 계산기는 당월 사용량 입력 예시를 사용량 필�
   const { html } = utilityPages(config).find(({ path }) => path === 'tools/electricity-bill/');
   assert.match(html, /<input name="usage"[^>]*aria-describedby="electricity-usage-help"/);
   assert.match(html, /id="electricity-usage-help">청구서의 당월 사용량[^<]*250kWh&nbsp;→&nbsp;250[^<]*계량기 누적값은 넣지 마세요/);
-  assert.match(html, /<\/output><\/form><\/section>\s*<section class="panel"><h2>공식 자료<\/h2><p class="note">한국전력공사 주택용 전력 요금표/);
+  assert.match(html, /<\/output><\/form><\/section>\s*<section class="panel" aria-labelledby="calculation-guide">[\s\S]*?<\/section>\s*<section class="panel"><h2>공식 자료<\/h2><p class="note">한국전력공사 주택용 전력 요금표/);
 });
 
 test('퇴직소득세 계산기의 1년 미만 기간 선택에 근속연수 입력 예시를 연결한다', () => {
@@ -648,7 +649,7 @@ test('각 도구의 공식 출처, 캐노니컬·FAQ·계산기 구조화 데이
   }
 });
 
-test('HTML 사이트맵에는 도구만 표시하며 상세 예시는 계산기에서 연결', () => {
+test('HTML 사이트맵과 계산기에서 숫자별 상세 링크를 제외하되 주소를 유지한다', () => {
   const pages = extraPages(config);
   const sitemap = pages.find(({ path }) => path === 'sitemap/').html;
   assert.equal((sitemap.match(/class="sitemap-card"/g) ?? []).length, navigationGroups.length);
@@ -656,9 +657,12 @@ test('HTML 사이트맵에는 도구만 표시하며 상세 예시는 계산기�
   for (const { id, path } of [...examplePages, ...medianPages]) {
     assert.ok(!sitemap.includes(`href="../${path}"`));
     const calculator = pages.find((page) => page.path === toolPath(id)).html;
-    assert.match(calculator, /<details class="example-index">/);
-    assert.ok(calculator.includes(`href="../../${path}"`));
-    assert.ok(pages.some((page) => page.path === path));
+    assert.match(calculator, /id="examples">계산 방법과 예시/);
+    assert.ok(!calculator.includes(`href="../../${path}"`));
+    const detail = pages.find((page) => page.path === path);
+    assert.ok(detail.noindex);
+    assert.match(detail.html, /name="robots" content="noindex,follow"/);
+    assert.ok(detail.html.includes(`rel="canonical" href="${config.baseURL}${path}"`));
   }
   assert.match(sitemap, /href="\.\.\/news\/ai\/"/);
   assert.match(sitemap, /href="\.\.\/tools\/image-pdf\/"/);
@@ -668,6 +672,33 @@ test('HTML 사이트맵에는 도구만 표시하며 상세 예시는 계산기�
   assert.match(median, /6,929,885원/);
   assert.match(median, /href="\.\.\/\.\.\/\.\.\/median-income\/2026\/4\/"/);
   assert.match(median, /"@type":"FAQPage"/);
+});
+
+test('대표 계산기 10곳에서 입력 아래에 공식 계산 예시의 중간값과 결과를 표시한다', () => {
+  const pages = [...extraPages(config), ...utilityPages(config),
+    { path: toolPath('salary-calculator'), html: salaryCalculatorPage(config) }];
+  const expected = {
+    'salary-calculator': ['2,800,000원', '334,560원', '2,665,440원'],
+    'wage-converter': ['209시간', '2,156,880원', '1,076,229원'],
+    'severance-pay': ['97,826원', '100,000원', '6,000,000원'],
+    'median-income': ['6,494,738원', '2,078,316원', '2,217,563원'],
+    'minimum-wage': ['10,320원', '2,156,880원', '2,236,300원'],
+    'overtime-pay': ['24,000원', '12,000원', '6,000원', '42,000원'],
+    'retirement-income-tax': ['4,000,000원', '78,000,000원', '28,400,000원', '1,100,000원'],
+    'rent-conversion': ['연 4.5%', '75,000원', '375,000원'],
+    'car-tax': ['224,000원', '218,400원', '283,920원'],
+    'electricity-bill': ['34,730원', '39,830원', '44,880원'],
+  };
+  for (const [id, values] of Object.entries(expected)) {
+    const { html } = pages.find(({ path }) => path === toolPath(id));
+    const guide = html.match(/<section class="panel" aria-labelledby="(?:calculation-guide|examples|salary-index)">[\s\S]*?<\/section>/);
+    assert.ok(guide, id);
+    assert.ok(html.indexOf('<form') < guide.index, id);
+    for (const value of values) assert.ok(guide[0].includes(`<strong>${value}</strong>`), `${id}: ${value}`);
+    assert.match(guide[0], /입력 전 확인할 점/);
+    assert.match(html.slice(guide.index), /<h2[^>]*>공식 (자료|계산 기준)/);
+    assert.doesNotMatch(html, /name="robots" content="noindex/);
+  }
 });
 
 test('정부 지원금 일정에 접수 날짜와 개별 공식 공고를 표시', () => {

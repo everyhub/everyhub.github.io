@@ -8,6 +8,8 @@ import { chromium, devices, errors, firefox, webkit } from 'playwright';
 import { adminTimeline, sortAdminTimeline } from './src/admin-log.mjs';
 import activeWork from './src/admin-now.json' with { type: 'json' };
 import { newsFeeds, newsSections } from './src/news-config.mjs';
+import { examplePages, medianPages } from './src/navigation.mjs';
+import { salaries, salaryPath } from './src/pages.mjs';
 import { ladderPath, playItems } from './src/play-config.mjs';
 import { fortuneCategories } from './src/prompt-fortune.mjs';
 import { PDFDocument } from './src/utility-vendor/pdf-lib-1.17.1.mjs';
@@ -52,10 +54,14 @@ if (!profile) {
 const { engine, device } = profiles[profile];
 const widths = newsOnly ? [390, 1440] : device ? [device.viewport.width] : [390, 768, 1024, 1440];
 const publicRoutes = live ? await liveInventory(live) : [];
-const inventory = live ? [...publicRoutes, '/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/background-removal/']
+const newsRoutes = ['/news/', ...newsSections.map(({ path }) => '/' + path)];
+const noindexRoutes = new Set([...newsRoutes, ...salaries.map((salary) => '/' + salaryPath(salary)),
+  ...[...examplePages, ...medianPages].map(({ path }) => '/' + path)]);
+const inventory = live ? [...new Set([...publicRoutes, ...noindexRoutes,
+  '/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/background-removal/'])]
   : (await readdir(dist, { recursive: true })).filter((path) => /(^|\/)index\.html$/.test(path))
     .map((path) => '/' + path.replace(/index\.html$/, ''));
-const routes = newsOnly ? ['/news/', ...newsSections.map(({ path }) => '/' + path)] :
+const routes = newsOnly ? newsRoutes :
   inventory.filter((path) => !/^\/(salary|hourly|severance|median-income)\/\d+\//.test(path)).sort();
 const detailTemplates = newsOnly ? [] : ['/salary/2000/', '/salary/4000/', '/salary/20000/', '/hourly/10000/', '/hourly/10320/', '/hourly/12000/', '/hourly/30000/',
   '/severance/2400/', '/severance/4000/', '/severance/15000/', '/median-income/2026/1/', '/median-income/2026/4/', '/median-income/2026/7/',
@@ -119,6 +125,8 @@ async function liveInventory(site) {
 async function checkLinks(page, origin) {
   const removed = /^\/(?:about|privacy|contact|report-error)(?:\/|$)/;
   const pages = new Map();
+  const sitemap = new Set(live ? publicRoutes : [...(await readFile(join(dist, 'sitemap.xml'), 'utf8'))
+    .matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname));
   for (let i = 0; i < inventory.length; i += 12) {
     const batch = await Promise.all(inventory.slice(i, i + 12).map(async (path) => {
       try {
@@ -135,6 +143,7 @@ async function checkLinks(page, origin) {
       for (const button of doc.querySelectorAll('[data-news-filter]')) fragments.push('source-' + button.dataset.newsFilter);
       return [path, {
         fragments, canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+        robots: doc.querySelector('meta[name="robots"]')?.getAttribute('content'),
         hasRemovedCopy: /사이트\s*소개|개인정보\s*처리\s*방침|개인정보 및 광고|오류\s*제보|(?:^|\s)문의(?:\s|$)/.test(doc.body.textContent),
         links: [...new Set([...doc.querySelectorAll('a[href]')].map((node) => node.getAttribute('href')))],
       }];
@@ -142,6 +151,13 @@ async function checkLinks(page, origin) {
     for (const [path, data] of parsed) pages.set(path, { ...data, fragments: new Set(data.fragments) });
   }
   const canonical = pages.get('/')?.canonical && new URL(pages.get('/').canonical);
+  if (canonical) for (const path of noindexRoutes) {
+    const entry = pages.get(path);
+    const expected = new URL('.' + path, canonical);
+    if (sitemap.has(expected.pathname) || entry?.robots !== 'noindex,follow' || entry?.canonical !== expected.href) {
+      issues.push({ route: path, width: 'HTML', message: 'Expected noindex,follow, a self-canonical and no XML sitemap entry' });
+    }
+  }
   for (const [path, { hasRemovedCopy }] of pages) if (removed.test(path) || hasRemovedCopy) {
     issues.push({ route: path, width: 'HTML', message: 'Includes removed contact, report, privacy or about content' });
   }
@@ -1206,9 +1222,11 @@ async function auditViewport(origin) {
           await time.fill('');
           await submit.click();
           if (await time.evaluate((input) => input.validity.valid) || await output.textContent() || !await copy.isDisabled()) issue('Blank time left a copyable result');
+          if (!(await form.locator('.utility-error').textContent()).includes('서울 시각')) issue('Blank world time has no inline validation');
           await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
           if (await date.inputValue() !== defaultDate || await time.inputValue() !== '12:00' ||
-              await output.textContent() || !await copy.isDisabled()) issue('World time reset did not restore the default inputs');
+              await output.textContent() || !await copy.isDisabled() ||
+              await form.locator('.utility-error').textContent()) issue('World time reset did not restore the default inputs');
           if (requests.length !== requestCount) issue('World time interaction made a network request');
           cases += 5;
         }

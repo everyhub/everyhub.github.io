@@ -1,7 +1,7 @@
 import { rates, sources as payrollSources } from './rates.mjs';
 import { laborRates, verifiedOn } from './labor-rates.mjs';
 import { brand, categories, defaultsFor, toolPath, tools } from './tool-specs.mjs';
-import { ad, escape, faqHTML, layout, sourcesHTML } from './pages.mjs';
+import { calculationGuideHTML, escape, faqHTML, layout, sourcesHTML } from './pages.mjs';
 import { formatNumber, salaryName, won } from './display.mjs';
 import { severancePay, wageConversion } from './labor.mjs';
 import { medianIncome } from './guides.mjs';
@@ -14,16 +14,11 @@ const toolLink = (root, id) => `<a href="${root}${toolPath(id)}">${tools[id].nam
 const exampleLink = (root, example) => `<a href="${root}${example.path}">${example.title}</a>`;
 const review = `공식 자료 확인 <time datetime="${verifiedOn}">${verifiedOn}</time>`;
 
-const featuredPaths = new Set(['hourly/10320/', 'hourly/10700/', 'hourly/12000/', 'severance/3000/', 'severance/4000/', 'severance/5000/',
-  'median-income/2026/1/', 'median-income/2027/1/', 'median-income/2027/4/']);
-
 function exampleLinks(root, id) {
-  const matches = examples.filter((example) => example.id === id);
+  const matches = housingExamples.filter((example) => example.id === id);
   if (!matches.length) return '';
   const list = (items) => `<ul class="tag-list">${items.map((example) => `<li>${exampleLink(root, example)}</li>`).join('')}</ul>`;
-  const featured = matches.length <= 3 ? matches : matches.filter(({ path }) => featuredPaths.has(path));
-  return `<section class="panel" aria-labelledby="examples"><h2 id="examples">${id === 'median-income' ? '가구원 수별 바로보기' : '금액별 바로보기'}</h2>
-    ${list(featured)}${matches.length > featured.length ? `<details class="example-index"><summary>전체 계산 예시 (${matches.length}개)</summary>${list(matches)}</details>` : ''}</section>`;
+  return `<section class="panel" aria-labelledby="examples"><h2 id="examples">금액별 바로보기</h2>${list(matches)}</section>`;
 }
 
 function categoryPage(config, category) {
@@ -36,7 +31,7 @@ function categoryPage(config, category) {
     main: `<p class="eyebrow">${rates.year}년 기준 · ${review}</p><h1>${category.title} 계산기</h1>
     <p class="intro">${category.description}</p>
     <section class="panel" aria-labelledby="category-tools"><h2 id="category-tools">계산기 고르기</h2>
-    ${category.id === 'pay' ? `<h3><a href="${root}${salaryCalculatorPath}">연봉 실수령액 계산기</a></h3><p>공제항목별 월평균·연간 실수령액과 <a href="${root}${salaryCalculatorPath}#salary-index">연봉별 예시</a>를 비교하세요.</p>` : ''}
+    ${category.id === 'pay' ? `<h3><a href="${root}${salaryCalculatorPath}">연봉 실수령액 계산기</a></h3><p>공제항목별 월평균·연간 실수령액과 <a href="${root}${salaryCalculatorPath}#salary-index">계산 예시</a>를 확인하세요.</p>` : ''}
     ${members.map(([id, tool]) => `<h3>${toolLink(root, id)}</h3><p>${escape(tool.description)}</p>`).join('')}
     ${category.id === 'housing' ? `<h3><a href="${root}${moveInGuide.path}">${moveInGuide.name}</a></h3><p>이사 전에 신청 순서와 준비물, 공식 접수처를 확인하세요.</p>` : ''}
     ${category.id === 'pay' ? `<h3><a href="${root}tax/">프리랜서·세금 계산기</a></h3><p>원천징수, 종합소득세, 부가가치세와 증여재산공제를 확인하세요.</p>` : ''}</section>
@@ -77,6 +72,7 @@ function toolPage(config, id, tool) {
         </div>
         <p class="note">${escape(tool.scope)}</p>
       </section>
+      ${calculationGuideHTML(id, ['wage-converter', 'severance-pay', 'median-income'].includes(id) ? 'examples' : undefined)}
       ${tool.related?.length || id === 'tenancy-renewal-report' ? `<section class="panel"><h2>함께 보면 좋은 도구와 안내</h2>
         ${tool.related?.length ? `<ul class="tag-list" aria-label="관련 계산기">${tool.related.map((related) => `<li>${toolLink(root, related)}</li>`).join('')}</ul>` : ''}
         ${id === 'tenancy-renewal-report' ? `<p><a href="${root}${moveInGuide.path}">${moveInGuide.name}</a></p>` : ''}
@@ -145,7 +141,7 @@ function examplePage(config, example) {
   return layout({
     config, title: `${rates.year} ${title} · ${won(data.metric)} | ${brand}`,
     description: `${title} 계산 예시: ${data.label} ${won(data.metric)}. ${data.heading}를 비교하고 공식 계산 기준을 확인하세요.`,
-    root, path, faq: data.faq,
+    root, path, faq: data.faq, robots: 'noindex,follow',
     main: `<p class="eyebrow"><a href="${root}${tool.category}/">${categories.find(({ id }) => id === tool.category).title}</a> · ${review}</p>
       <h1>${title}</h1><p class="intro">${data.intro}</p>
       <div class="net"><div>${data.label}<strong>${won(data.metric)}</strong></div></div>
@@ -171,7 +167,7 @@ function medianPage(config, { path, title, year, size }) {
     [`${year}년 ${size}인 가구 생계급여 소득 기준은 얼마인가요?`, `월 소득인정액 ${won(data.livelihood)} 이하가 기준입니다. 실제 수급 여부는 다른 자격 요건도 충족해야 합니다.`],
   ];
   return layout({
-    config, path, root, title: `${title} ${won(data.median)} | ${brand}`,
+    config, path, root, robots: 'noindex,follow', title: `${title} ${won(data.median)} | ${brand}`,
     description: `${title}은 월 ${won(data.median)}입니다. 생계급여 ${won(data.livelihood)} 등 급여별 가구 소득 기준을 확인하세요.`, faq,
     main: `<p class="eyebrow"><a href="${root}living/">복지·소득</a> · ${year}년 1월 1일 기준</p>
       <h1>${title}</h1>
@@ -179,9 +175,8 @@ function medianPage(config, { path, title, year, size }) {
       <p class="intro">같은 가구원 수로 <a href="${root}median-income/${otherYear}/${size}/">${otherYear}년 기준</a>을 보면 월 ${won(other.median)}입니다.</p>
       <section class="panel"><h2>급여별 소득인정액 선정 기준</h2>
         ${scenarioRows([['생계급여', '32%', data.livelihood], ['의료급여', '40%', data.medical], ['주거급여', '48%', data.housing], ['교육급여', '50%', data.education]], '가구 전체 월 소득인정액 기준')}
-        <p class="note">${tool.scope}</p><p><a href="${root}${toolPath('median-income')}#examples">다른 가구원 수의 예시 보기</a> · ${toolLink(root, 'median-income')}</p>
+        <p class="note">${tool.scope}</p><p><a href="${root}${toolPath('median-income')}#examples">계산 방법과 예시 보기</a> · ${toolLink(root, 'median-income')}</p>
       </section>
-      ${ad(config)}
       <section class="panel"><h2>공식 계산 기준</h2>${sourcesHTML(tool.sources.filter(({ effective }) => effective.startsWith(String(year))))}</section>
       ${faqHTML(faq)}`,
   });
@@ -228,8 +223,8 @@ export function extraPages(config) {
   return [
     ...categories.map((category) => ({ path: `${category.id}/`, html: categoryPage(config, category) })),
     ...Object.entries(tools).map(([id, tool]) => ({ path: toolPath(id), html: toolPage(config, id, tool) })),
-    ...examplePages.map((example) => ({ path: example.path, html: examplePage(config, example) })),
-    ...medianPages.map((example) => ({ path: example.path, html: medianPage(config, example) })),
+    ...examplePages.map((example) => ({ path: example.path, noindex: true, html: examplePage(config, example) })),
+    ...medianPages.map((example) => ({ path: example.path, noindex: true, html: medianPage(config, example) })),
     ...housingExamples.map((example) => ({ path: example.path, html: housingExample(config, example) })),
     { path: moveInGuide.path, html: moveInPage(config) },
     { path: 'sitemap/', html: sitemapPage(config) },
