@@ -238,6 +238,13 @@ const requests = [
     reason: "검색 비교·동종 도구 원문 및 뉴스 원본 빌드 로그는 접근 불가입니다.",
     links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792434", "https://everyhub.github.io/tools/electricity-bill/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47589174057", "https://github.com/everyhub/everyhub.github.io/actions/runs/47585227382", "https://github.com/everyhub/everyhub.github.io/actions/runs/47590175146"],
   },
+  {
+    time: "2026-12-06 14:13", id: "daily-feature-review-2026-12-06-afternoon",
+    request: "자동 기능 점검(12월 6일 14:13 예약)", status: "부분",
+    reflection: "추가 없음. 국내 PDF 쪽 번호·회전의 비교 집계를 확인하지 못했고 덕적도 급수 시설 시범운영은 너무 좁음으로 제외했습니다. 기존 디데이 계산기에 기준일과 목표일의 선택 안내를 넣었습니다. 운영 반영 및 뉴스 보완은 미확인입니다.",
+    reason: "Google Trends HTTP 429, 네이버 데이터랩 접근 오류, 모바일 데이터랩·Adobe·ISO는 DNS 조회 실패로 접근 불가입니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792441", "https://everyhub.github.io/tools/date-difference/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

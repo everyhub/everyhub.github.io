@@ -17,7 +17,7 @@ import { examplePages, medianPages, navigationGroups } from '../src/navigation.m
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
 import { adminTimeline, auditEvidenceLabel, auditRequest, hasCompletionEvidence, renderRequirementsAudit, sortAdminTimeline } from '../src/admin-log.mjs';
-import { adminProposals, decFifthAfternoonReview, decFifthEveningReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
+import { adminProposals, decFifthAfternoonReview, decFifthEveningReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decSixthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
@@ -504,8 +504,8 @@ test('12월 5일 저녁 추천은 추가 없음과 좁은 후보의 제외 근�
   assert.match(html, /id="proposal-immigration-administration-innovation"[^]*?156792401[^]*?너무 좁음/);
 });
 
-test('최신 추천은 PDF 수요 미확인과 어획 쿼터 후보 제외를 표시한다', () => {
-  const html = adminProposalsPage(config);
+test('12월 6일 오전 추천은 PDF 수요 미확인과 어획 쿼터 후보 제외를 표시한다', () => {
+  const html = adminProposalsPage(config, adminProposals, decSixthMorningReview);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-06 09:13 KST[^]*?HTTP 429[^]*?원본 집계를 확보하지 못했습니다/);
   assert.match(html, /08:58 KST 성공 예약이 직전 30분 밖이어서 09:53 KST 수동 보완[^]*?수동 실행은 예약 성공으로 세지 않습니다/);
   assert.match(html, /actions\/runs\/47590175146">수동 뉴스 보완/);
@@ -518,6 +518,19 @@ test('전기요금 계산기는 당월 사용량 입력 예시를 사용량 필�
   assert.match(html, /<input name="usage"[^>]*aria-describedby="electricity-usage-help"/);
   assert.match(html, /id="electricity-usage-help">청구서의 당월 사용량[^<]*250kWh&nbsp;→&nbsp;250[^<]*계량기 누적값은 넣지 마세요/);
   assert.match(html, /<\/output><\/form><\/section>\s*<section class="panel" aria-labelledby="calculation-guide">[\s\S]*?<\/section>\s*<section class="panel"><h2>공식 자료<\/h2><p class="note">한국전력공사 주택용 전력 요금표/);
+});
+
+test('최신 추천은 추가 없음과 덕적도 시범운영 제외를 표시한다', () => {
+  const html = adminProposalsPage(config);
+  assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-06 14:13 KST[^]*?HTTP 429/);
+  assert.match(html, /id="proposal-deokjeokdo-water-pilot"[^]*?156792441[^]*?너무 좁음/);
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-06-afternoon');
+  assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?덕적도[^]*?접근 불가/);
+});
+
+test('디데이 계산기는 날짜 선택 안내를 입력란보다 먼저 보여 준다', () => {
+  const { html } = utilityPages(config).find(({ path }) => path === 'tools/date-difference/');
+  assert.match(html, /기준일은 오늘로 시작[^<]*예정일을[^<]*시작일을 선택하세요\.<\/p>\s*<div class="form-grid"><label>기준일/);
 });
 
 test('퇴직소득세 계산기의 1년 미만 기간 선택에 근속연수 입력 예시를 연결한다', () => {

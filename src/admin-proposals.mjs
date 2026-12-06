@@ -421,7 +421,7 @@ const pdfStandard = {
   url: "https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf",
 };
 
-export const latestFeatureReview = {
+export const decSixthMorningReview = {
   reviewedAt: "2026-12-06 09:13",
   outcome: "추가 없음",
   reason: "2026-11-05~12-05 한국의 PDF 쪽 번호 넣기·온라인 PDF 회전을 기존 PDF 페이지 추출과 비교했으나 Google Trends HTTP 429, 네이버 데이터랩 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에 해당 검색어가 없었고, 네이버의 Adobe 동종 도구 검색은 수요 집계가 아닙니다. Adobe·iLovePDF 동종 도구 원문과 PDF 표준 원문은 DNS 조회 실패로 접근 불가였습니다. 정부24·코레일+·홈택스 개선은 해당 공식 서비스에 반영할 사항이고, 참다랑어 어획 쿼터는 너무 좁음으로 제외했습니다. 대신 기존 전기요금 계산기에 당월 사용량 입력 예시(250kWh → 250)를 연결하고 필수 검사·Pages 배포·운영을 확인했습니다. 08:58 KST 성공 예약이 직전 30분 밖이어서 09:53 KST 수동 보완을 실행했습니다. 예약·수동 실행 모두 빌드·뉴스 감사·배포 성공, Actions 주석 기준 기사 112건·피드 실패 0건이며 원본 빌드 로그는 접근 불가였습니다. 운영 뉴스는 14개 피드·112건이고, 수동 실행은 예약 성공으로 세지 않습니다.",
@@ -443,7 +443,48 @@ export const latestFeatureReview = {
   ],
 };
 
+const decSixthAfternoonDemand = {
+  label: "Google Trends · 한국 11월 6일~12월 5일 검색어 비교 (HTTP 429)",
+  url: "https://trends.google.com/trends/explore?date=2026-11-06%202026-12-05&geo=KR&q=" +
+    ["PDF 페이지 번호 넣기", "온라인 PDF 회전", "글자 수 세기"].map(encodeURIComponent).join(","),
+};
+const damPilot = {
+  label: "기후에너지환경부 · 덕적도 지하수저류댐 시범운영",
+  url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792441",
+};
+const transitHearing = {
+  label: "국토교통부 · 광역교통 기본·시행계획 공청회",
+  url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792438",
+};
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-06 14:13",
+  outcome: "추가 없음",
+  reason: "2026-11-06~12-05 한국의 ‘PDF 페이지 번호 넣기’와 ‘온라인 PDF 회전’을 기존 ‘글자 수 세기’와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에 일치 제목은 없었지만 수요가 없다는 뜻은 아닙니다. 네이버 검색에서 Adobe·iLovePDF 동종 도구는 찾았지만 검색 결과는 수요 집계가 아니며 Adobe 회전 도구와 ISO PDF 표준 페이지는 DNS 조회 실패로 접근 불가였습니다. 덕적도 지하수저류댐 시범운영은 대상이 너무 좁고, 광역교통 공청회는 확정 정책이 아닙니다. 대신 기존 디데이 계산기에 기준일(오늘)과 목표일(예정일 또는 시작일) 선택 안내를 넣었습니다. 운영 반영과 뉴스 보완 결과는 미확인입니다.",
+  sources: [
+    decSixthAfternoonDemand,
+    { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    { label: "네이버 데이터랩 데스크톱 (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
+    { label: "네이버 데이터랩 모바일 (접근 불가)", url: "https://m.datalab.naver.com/" },
+    { label: "네이버 · PDF 페이지 번호 넣기 도구 검색 (수요 집계 아님)", url: "https://search.naver.com/search.naver?query=" + encodeURIComponent("PDF 페이지 번호 넣기") },
+    { label: "Adobe Acrobat · PDF 회전 (접근 불가)", url: "https://www.adobe.com/kr/acrobat/online/rotate-pdf.html" },
+    { label: "ISO 32000-2 PDF 2.0 (접근 불가)", url: "https://www.iso.org/standard/75839.html" },
+    damPilot, transitHearing, dateDifferenceTool,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "deokjeokdo-water-pilot",
+    title: "덕적도 지하수저류댐 시범운영 안내",
+    what: "시범운영 일정과 시설 적용 지역을 확인하는 후보입니다.",
+    why: { text: "정부 보도자료에서 12월 7일부터 시범운영한다고 발표했습니다.", sources: [damPilot] },
+    officialSources: [damPilot],
+    scope: "인천 옹진군 덕적도 시설의 시범운영에 한정됩니다.",
+    risks: "다른 지역의 급수 일정이나 운영 확대 여부는 이 발표로 알 수 없습니다.",
+    createdAt: "2026-12-06 14:13",
+    status: "제외",
+    decision: "너무 좁음: 특정 섬 한 곳의 시설 시범운영으로, 일반 사용자의 범용 기능에 해당하지 않습니다.",
+  },
   {
     id: "tuna-catch-quota",
     title: "참다랑어 어획 쿼터 안내 도구",
