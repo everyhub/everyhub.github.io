@@ -123,7 +123,7 @@ async function liveInventory(site) {
 }
 
 async function checkLinks(page, origin) {
-  const removed = /^\/(?:about|privacy|contact|report-error)(?:\/|$)/;
+  const removed = /^\/(?:about|contact|report-error)(?:\/|$)/;
   const pages = new Map();
   const sitemap = new Set(live ? publicRoutes : [...(await readFile(join(dist, 'sitemap.xml'), 'utf8'))
     .matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname));
@@ -136,18 +136,32 @@ async function checkLinks(page, origin) {
         return [path, await response.text()];
       } catch (error) { issues.push({ route: path, width: 'HTML', message: 'Page inventory: ' + error.message }); }
     }));
-    const parsed = await page.evaluate((batch) => batch.map(([path, html]) => {
+    const parsed = await page.evaluate(({ batch, origin }) => batch.map(([path, html]) => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const fragments = [...doc.querySelectorAll('[id], a[name]')].map((node) => node.id || node.name);
       if (doc.querySelector('[data-calendar-today]') && doc.querySelector('#holiday-calendar time[datetime]')) fragments.push('today');
       for (const button of doc.querySelectorAll('[data-news-filter]')) fragments.push('source-' + button.dataset.newsFilter);
+      const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href');
+      const anchors = [...doc.querySelectorAll('a[href]')];
+      const privacyLinks = anchors.filter((node) => {
+        try {
+          const url = new URL(node.getAttribute('href'), canonical ?? origin + path);
+          return (!canonical || url.origin === new URL(canonical).origin)
+            && /\/privacy(?:\/index\.html|\/)?$/.test(url.pathname);
+        } catch { return false; }
+      });
       return [path, {
-        fragments, canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+        fragments, canonical,
         robots: doc.querySelector('meta[name="robots"]')?.getAttribute('content'),
-        hasRemovedCopy: /사이트\s*소개|개인정보\s*처리\s*방침|개인정보 및 광고|오류\s*제보|(?:^|\s)문의(?:\s|$)/.test(doc.body.textContent),
-        links: [...new Set([...doc.querySelectorAll('a[href]')].map((node) => node.getAttribute('href')))],
+        hasRemovedCopy: /사이트\s*소개|개인정보 및 광고|오류\s*제보|(?:^|\s)문의(?:\s|$)/.test(doc.body.textContent)
+          || (!['/', '/privacy/'].includes(path) && /개인정보\s*처리\s*방침/.test(doc.body.textContent)),
+        validPrivacyPlacement: path === '/'
+          ? privacyLinks.length === 1 && privacyLinks[0].matches('footer.site-foot .wrap > p:last-child > a')
+            && privacyLinks[0].textContent === '개인정보처리방침'
+          : privacyLinks.length === 0,
+        links: [...new Set(anchors.map((node) => node.getAttribute('href')))],
       }];
-    }), batch.filter(Boolean));
+    }), { batch: batch.filter(Boolean), origin });
     for (const [path, data] of parsed) pages.set(path, { ...data, fragments: new Set(data.fragments) });
   }
   const canonical = pages.get('/')?.canonical && new URL(pages.get('/').canonical);
@@ -158,8 +172,12 @@ async function checkLinks(page, origin) {
       issues.push({ route: path, width: 'HTML', message: 'Expected noindex,follow, a self-canonical and no XML sitemap entry' });
     }
   }
-  for (const [path, { hasRemovedCopy }] of pages) if (removed.test(path) || hasRemovedCopy) {
-    issues.push({ route: path, width: 'HTML', message: 'Includes removed contact, report, privacy or about content' });
+  if (!pages.has('/privacy/')) issues.push({ route: '/privacy/', width: 'HTML', message: 'Missing privacy policy page' });
+  for (const [path, { hasRemovedCopy, validPrivacyPlacement }] of pages) {
+    if (removed.test(path) || hasRemovedCopy) {
+      issues.push({ route: path, width: 'HTML', message: 'Includes removed contact, report, privacy or about content' });
+    }
+    if (!validPrivacyPlacement) issues.push({ route: path, width: 'HTML', message: 'Expected exactly one privacy link, at the bottom of the homepage footer only' });
   }
   const checked = new Set();
   const linkPages = newsOnly ? [...pages].filter(([path]) => routes.includes(path)) : pages;

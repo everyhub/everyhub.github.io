@@ -272,6 +272,8 @@ summary { cursor: pointer; padding: .5rem 0; font-weight: 700; }
 .ad-slot { margin-block: 1.3rem; }
 .site-foot { padding-block: 1rem 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 .footer-nav { margin-top: 0; font-weight: 750; }
+.footer-privacy { margin-bottom: 0; font-size: .8rem; }
+.footer-privacy a { color: inherit; }
 
 .play-hero { padding: clamp(1.4rem, 5vw, 3rem); margin-block-end: 1.25rem; border-radius: 1.15rem; color: #fff8ec; background: radial-gradient(ellipse at 90% 5%, #934a68, transparent 55%), linear-gradient(125deg, #272543, #4c2948); }
 .play-hero .eyebrow { margin: 0; color: #ffd8aa; }

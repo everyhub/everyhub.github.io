@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { homePage, homeShortcuts, salaries, salaryCalculatorPage, salaryPage } from '../src/pages.mjs';
+import { homePage, homeShortcuts, privacyPage, salaries, salaryCalculatorPage, salaryPage } from '../src/pages.mjs';
 import { extraPages } from '../src/labor-pages.mjs';
 import { informationPages } from '../src/information-pages.mjs';
 import { playPages } from '../src/play-pages.mjs';
@@ -65,21 +65,44 @@ test('설정한 검색 소유권 태그는 유지하되 색인 제외 페이지�
   }
 });
 
-test('광고를 실행하지 않고 사이트 확인 태그를 게시하며 공통 문의·정책 링크를 두지 않는다', async () => {
+test('광고를 실행하지 않고 사이트 확인 태그를 게시하며 방침 링크는 홈 맨 아래에만 둔다', async () => {
   const account = 'ca-pub-8870302275342469';
   const configured = { ...config, adsenseAccount: site.adsenseAccount };
   assert.equal(site.adsenseAccount, account);
   const seller = await readFile(new URL('../src/ads.txt', import.meta.url), 'utf8');
   assert.equal(seller.trimEnd(), `google.com, ${account.slice(3)}, DIRECT, f08c47fec0942fa0`);
-  for (const html of [homePage(configured), salaryCalculatorPage(configured), adminTimelinePage(configured),
-    adminProposalsPage(configured), ...playPages(configured).map(({ html }) => html)]) {
+  const home = homePage(configured);
+  const policy = privacyPage(configured);
+  const otherPages = [policy, salaryCalculatorPage(configured), adminTimelinePage(configured),
+    adminProposalsPage(configured), ...extraPages(configured).map(({ html }) => html),
+    ...playPages(configured).map(({ html }) => html)];
+  for (const html of [home, ...otherPages]) {
     assert.ok(html.includes(`<meta name="google-adsense-account" content="${account}">`));
     assert.doesNotMatch(html, /adsbygoogle|data-ad-slot/);
     assert.match(html, /class="footer-nav"><a href="[^"]*sitemap\/">전체 사이트맵<\/a><\/p>/);
-    assert.doesNotMatch(html, /href="[^"]*\/(?:about|privacy|contact)\/|개인정보 및 광고/);
+    assert.doesNotMatch(html, /href="[^"]*\/(?:about|contact)\/|개인정보 및 광고/);
   }
+  assert.match(home, /<p class="footer-privacy"><a href="\.\/privacy\/">개인정보처리방침<\/a><\/p>\s*<\/div><\/footer>/);
+  assert.equal([...home.matchAll(/href="[^"]*\/privacy\/"/g)].length, 1);
+  assert.ok(!homeShortcuts().some(({ path }) => path === 'privacy/'));
+  for (const html of otherPages) assert.doesNotMatch(html, /<a\b[^>]*href="[^"]*\/privacy\/"/);
   const editor = await readFile(new URL('../src/background-removal/index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(editor, /사이트 소개|개인정보 처리방침|오류 제보|>문의</);
+});
+
+test('개인정보처리방침은 승인된 세 항목만 표시하며 확인 폼이나 광고를 실행하지 않는다', () => {
+  const html = privacyPage({ ...config, adsenseClient: site.adsenseAccount });
+  const main = html.match(/<main>([\s\S]+?)<\/main>/)[1];
+  assert.match(main, /<h1>개인정보처리방침<\/h1>/);
+  assert.deepEqual([...main.matchAll(/<h2>([^<]+)<\/h2>/g)].map(([, heading]) => heading),
+    ['입력값 처리', '광고와 쿠키', '시행일']);
+  assert.match(main, /브라우저에서 처리되며 서버로 전송하지 않습니다/);
+  assert.match(main, /현재 광고는 게재하지 않습니다\. 광고를 게재하는 경우/);
+  assert.match(main, /href="https:\/\/adssettings\.google\.com\/"/);
+  assert.match(main, /href="https:\/\/policies\.google\.com\/technologies\/partner-sites\?hl=ko"/);
+  assert.match(main, /<time datetime="\d{4}-\d{2}-\d{2}">/);
+  assert.doesNotMatch(main, /<(?:form|button|input)\b/);
+  assert.doesNotMatch(html, /adsbygoogle|data-ad-slot/);
 });
 
 test('개인 이름 없는 브랜드와 분류 탐색 패널', () => {

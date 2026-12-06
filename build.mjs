@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { versionBuildAssets } from './build-assets.mjs';
 import { site } from './site.config.mjs';
-import { adsenseVerificationMeta, homePage, salaries, salaryCalculatorPage, salaryPage, salaryPath } from './src/pages.mjs';
+import { adsenseVerificationMeta, homePage, privacyPage, salaries, salaryCalculatorPage, salaryPage, salaryPath } from './src/pages.mjs';
 import { salaryCalculatorPath } from './src/navigation.mjs';
 import { extraPages } from './src/labor-pages.mjs';
 import { readNewsSnapshot, refreshNews } from './src/news.mjs';
@@ -83,6 +83,7 @@ await Promise.all(salaries.map(async (salary, index) => {
 }));
 
 const additional = [{ path: salaryCalculatorPath, html: salaryCalculatorPage(config) },
+  { path: 'privacy/', html: privacyPage(config) },
   ...extraPages(config), ...newsPages(config, news), ...informationPages(config), ...utilityPages(config), ...playPages(config)];
 await Promise.all(additional.map(async ({ path, html }) => {
   const folder = join(dist, path);

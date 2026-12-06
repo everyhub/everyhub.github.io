@@ -75,7 +75,7 @@ export function calculationGuideHTML(id, anchor = 'calculation-guide') {
   </section>`;
 }
 
-function footer(payroll, root) {
+function footer(payroll, root, home) {
   const percent = ({ numerator, denominator }) => (100 * numerator / denominator).toLocaleString('ko-KR');
   const contributionLimits = rates.pension.periods.map(({ from, min, max }, i) => {
     const until = (rates.pension.periods[i + 1]?.from ?? 13) - 1;
@@ -91,6 +91,7 @@ function footer(payroll, root) {
       <p>월평균은 연간 예상 금액을 12로 나눠 원 단위로 반올림한 값입니다. 적용 시기별 제도 변경과 반올림 때문에 실제 월별 금액과 일치하지 않을 수 있습니다.</p>
       ${sourcesHTML(sources.map(([name, url, effective]) => ({ name, url, effective })))}
     </details>` : ''}
+    ${home ? `<p class="footer-privacy"><a href="${root}privacy/">개인정보처리방침</a></p>` : ''}
   </div></footer>`;
 }
 
@@ -166,7 +167,7 @@ export function layout({ config, title, description, path, root, main, faq, calc
     <nav class="sidebar" id="site-navigation" aria-label="사이트 탐색"><p class="sidebar-title">분야별 찾아보기</p>${siteTree(root, path)}</nav>
     <main>${main}</main>
   </div>
-  ${footer(payroll, root)}
+  ${footer(payroll, root, path === '')}
 </body>
 </html>`;
 }
@@ -232,6 +233,26 @@ export function homePage(config) {
           <button type="button" data-shortcut-query="PDF">PDF</button></div>
         <ul id="shortcut-results" class="dashboard-links dashboard-results" data-dashboard-results hidden>${results}</ul>${dashboard()}</section>
       <section class="panel recent-tools" data-recent-tools hidden><h2>최근 본 도구</h2><ul class="tag-list"></ul></section>`,
+  });
+}
+
+export function privacyPage(config) {
+  return layout({
+    config, title: '개인정보처리방침 | 에브리허브',
+    description: '에브리허브의 브라우저 내 입력값 처리와 광고 쿠키 사용에 관한 안내입니다.',
+    path: 'privacy/', root: '../', localOnly: true,
+    main: `<article class="panel"><h1>개인정보처리방침</h1>
+      <section><h2>입력값 처리</h2>
+        <p>계산기와 놀이에 입력한 내용은 브라우저에서 처리되며 서버로 전송하지 않습니다. 소원 트리처럼 저장 기능이 있는 경우에는 이 브라우저에만 저장되며, 해당 사이트의 브라우저 데이터를 지우면 삭제됩니다.</p>
+      </section>
+      <section><h2>광고와 쿠키</h2>
+        <p>현재 광고는 게재하지 않습니다. 광고를 게재하는 경우 Google과 광고 파트너는 쿠키와 IP 주소 등을 사용하며, 이 사이트나 다른 사이트의 이전 방문 기록을 바탕으로 광고를 표시할 수 있습니다.</p>
+        <p>맞춤 광고는 <a href="https://adssettings.google.com/">Google 광고 설정</a>에서 끌 수 있습니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 데이터 사용 안내</a></p>
+      </section>
+      <section><h2>시행일</h2>
+        <p><time datetime="2026-12-06">2026년 12월 6일</time>부터 적용하며, 내용이 바뀌면 이 페이지에 알립니다.</p>
+      </section>
+    </article>`,
   });
 }
 

@@ -2,6 +2,7 @@ import { auditItems, sharedWishTree, unconfirmed } from './admin-audit-items.mjs
 
 // Times are KST; when unavailable, use the nearest known milestone.
 const requests = [
+  { time: "2026-12-06 12:39", id: "homepage-privacy-notice", request: "메인 화면 맨 아래에만 정책 안내 링크 추가", status: "완료", reflection: "사용자 요청으로 한 페이지에 입력값 처리, 광고와 쿠키, 시행일만 안내합니다. 링크는 메인 하단에만 두고 확인 버튼이나 팝업을 넣지 않았습니다.", links: ["https://everyhub.github.io/"] },
   { time: "2026-12-06 11:25", id: "adsense-content-quality", request: "애드센스 ‘가치가 별로 없는 콘텐츠’ 조치", status: "부분", reflection: "숫자별 상세 주소 140개와 뉴스 5개는 유지하되 검색 색인 대상과 XML 사이트맵에서 제외하고, 대표 계산기 10곳에 공식 기준과 단계별 풀이 예시를 추가했습니다.", reason: "사이트 검토 결과와 실제 이용자 관심은 운영 배포와 별개이며 아직 확인하지 못했습니다.", links: ["https://support.google.com/adsense/answer/12176698", "https://everyhub.github.io/sitemap.xml", "https://everyhub.github.io/tools/electricity-bill/"] },
   { time: "2026-11-24 22:04", id: "business-model", request: "기존 프로젝트 무관하게 자동화 수익형 모델을 고민해서 알려줘", status: "완료", reflection: "아이디어 비교 후 별도 정적 정보·도구 허브를 선택했습니다. 수익이나 광고 승인을 보장하지 않습니다.", links: ["https://everyhub.github.io/","https://github.com/everyhub/everyhub.github.io/blob/main/README.md"] },
   { time: "2026-11-24 22:04", id: "search-visibility", request: "국내에서 사용자들이 네이버나 구글 검색을 활용할텐데 거기 노출될거라고 보는지", status: "부분", reflection: "검색 요건과 한계를 안내했습니다. 운영 사이트의 인증 태그·canonical·구조화 데이터·사이트맵을 확인했습니다.", reason: "검색 서비스의 실제 색인·순위·노출 수는 공개 사이트에서 확인할 수 없습니다.", links: ["https://everyhub.github.io/","https://everyhub.github.io/sitemap.xml","https://search.google.com/search-console/","https://searchadvisor.naver.com/"] },

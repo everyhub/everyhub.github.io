@@ -167,10 +167,10 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ## 검색 및 광고
 
 - [Google Search Console](https://search.google.com/search-console/)과 [네이버 서치어드바이저](https://searchadvisor.naver.com/)에서 실제 운영 URL을 등록한 뒤 HTML 메타 태그로 소유권을 확인하고 [sitemap.xml](https://everyhub.github.io/sitemap.xml)을 제출합니다. `GOOGLE_SITE_VERIFICATION`, `NAVER_SITE_VERIFICATION`은 공개 HTML에 렌더링되는 검증 값입니다. 색인·순위·FAQ 리치 결과는 보장되지 않습니다. 하위 경로 사이트의 robots.txt는 호스트 루트 robots.txt를 대신할 수 없습니다.
-- AdSense 심사 준비로 루트 `ads.txt`와 `google-adsense-account` 소유권 확인 태그만 게시합니다. 광고 스크립트·광고 단위·방문자 분석은 운영하지 않습니다.
+- AdSense 심사 준비로 루트 `ads.txt`와 `google-adsense-account` 소유권 확인 태그를 게시합니다. 광고 스크립트·광고 단위·방문자 분석은 운영하지 않습니다.
 - AdSense의 ‘가치가 별로 없는 콘텐츠’ 통지에 따라 숫자별 상세 140개와 뉴스 5개는 기존 URL을 유지하되 `noindex,follow`로 두고 XML 사이트맵에서 제외합니다. 대표 계산기 10개는 입력 아래에 실제 계산 로직을 사용한 풀이 예시, 적용 범위, 공식 자료와 입력 시 주의점을 제공합니다. 재검토 승인·검색 색인·실제 검색 유입은 별도로 확인해야 합니다.
 - 숫자나 가구원 수만 다른 템플릿 페이지는 새로 만들지 않습니다. 새 도구는 입력 사용법과 범위, 구체적인 예시와 주의점을 담은 직접 작성 안내를 포함하고, 계산기는 중간값과 결과를 실제 계산 로직으로 산출해 테스트합니다.
-- 사용자 요청 없이 문의·오류 제보·개인정보 처리방침·사이트 소개 같은 페이지나 링크·버튼을 추가하지 않습니다. 광고 심사나 운영에 별도 공개 안내가 필요하면 추가하기 전에 사용자에게 확인합니다.
+- 사용자 요청으로 개인정보처리방침 페이지(`/privacy/`) 한 곳을 두고 메인 화면 맨 아래에서만 링크합니다. 방침 링크를 다른 화면이나 메뉴·검색·HTML 사이트맵에 추가하지 않으며, 문의·오류 제보·사이트 소개 페이지나 링크·버튼을 추가하지 않습니다.
 - AdSense 승인과 별도 활성화 결정 후에만 `ADSENSE_ENABLED=1`, `ADSENSE_CLIENT_ID`, `ADSENSE_SLOT_ID`의 배포 연결을 검토합니다. 광고는 공개 콘텐츠에만 넣고 관리 페이지와 브라우저 전용 도구에서는 로드하지 않으며, 외부 요청 감사는 필요한 AdSense 호스트만 허용하도록 갱신합니다. 먼저 [GitHub Pages 사용 제한](https://docs.github.com/ko/pages/getting-started-with-github-pages/github-pages-limits)과 개인정보·동의 요건을 확인하세요. 상업 운영 조건이 맞지 않으면 상업적 호스팅과 커스텀 도메인을 검토합니다.
 
 ## 놀이
