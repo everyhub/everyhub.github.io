@@ -459,7 +459,7 @@ const transitHearing = {
 export const latestFeatureReview = {
   reviewedAt: "2026-12-06 14:13",
   outcome: "추가 없음",
-  reason: "2026-11-06~12-05 한국의 ‘PDF 페이지 번호 넣기’와 ‘온라인 PDF 회전’을 기존 ‘글자 수 세기’와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에 일치 제목은 없었지만 수요가 없다는 뜻은 아닙니다. 네이버 검색에서 Adobe·iLovePDF 동종 도구는 찾았지만 검색 결과는 수요 집계가 아니며 Adobe 회전 도구와 ISO PDF 표준 페이지는 DNS 조회 실패로 접근 불가였습니다. 덕적도 지하수저류댐 시범운영은 대상이 너무 좁고, 광역교통 공청회는 확정 정책이 아닙니다. 대신 기존 디데이 계산기에 기준일(오늘)과 목표일(예정일 또는 시작일) 선택 안내를 넣었습니다. 운영 반영과 뉴스 보완 결과는 미확인입니다.",
+  reason: "2026-11-06~12-05 한국의 ‘PDF 페이지 번호 넣기’와 ‘온라인 PDF 회전’을 기존 ‘글자 수 세기’와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에 일치 제목은 없었지만 수요가 없다는 뜻은 아닙니다. 네이버 검색에서 Adobe·iLovePDF 동종 도구는 찾았지만 검색 결과는 수요 집계가 아니며 Adobe 회전 도구와 ISO PDF 표준 페이지는 DNS 조회 실패로 접근 불가였습니다. 덕적도 지하수저류댐 시범운영은 대상이 너무 좁고, 광역교통 공청회는 확정 정책이 아닙니다. 대신 기존 디데이 계산기에 기준일(오늘)과 목표일(예정일 또는 시작일) 선택 안내를 넣었습니다. 운영 반영을 확인했습니다. 14:48 KST 기준 최근 30분 내 뉴스 예약 성공이 없어 수동 보완했고, 빌드는 성공했으나 내용이 같아 배포하지 않았습니다.",
   sources: [
     decSixthAfternoonDemand,
     { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
@@ -469,6 +469,8 @@ export const latestFeatureReview = {
     { label: "Adobe Acrobat · PDF 회전 (접근 불가)", url: "https://www.adobe.com/kr/acrobat/online/rotate-pdf.html" },
     { label: "ISO 32000-2 PDF 2.0 (접근 불가)", url: "https://www.iso.org/standard/75839.html" },
     damPilot, transitHearing, dateDifferenceTool,
+    { label: "디데이 계산기 · Pages 필수 감사 및 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47614018655" },
+    { label: "뉴스 · 14:48 KST 수동 보완", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47614817258" },
   ],
 };
 

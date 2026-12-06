@@ -581,8 +581,11 @@ export const auditItems = {
   'daily-feature-review-2026-12-06-afternoon': [
     open('최근 국내 검색 집계 및 동종 도구·표준 원문', 'Google Trends HTTP 429, 데이터랩 접근 오류, 모바일 데이터랩·Adobe·ISO DNS 조회 실패로 접근 불가였습니다. 네이버 도구 검색은 수요 집계가 아닙니다.', '접근 불가', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://m.datalab.naver.com/', 'https://www.adobe.com/kr/acrobat/online/rotate-pdf.html', 'https://www.iso.org/standard/75839.html']),
     verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792441', '덕적도 지하수저류댐 시범운영 안내는 특정 섬에 한정되어 너무 좁음으로 제외했습니다.'),
-    open('디데이 계산기 운영 반영 및 필수 검사', 'Pages 감사·배포 및 운영 동작은 확인 전입니다.', '미확인', [site + '/tools/date-difference/']),
-    open('배포 후 뉴스 예약 및 보완 실행', '배포 후 재확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('디데이 계산기 필수 검사 및 Pages 배포', repo + '/actions/runs/47614018655', '커밋 931745a의 npm test 148건과 로컬 필수 5개 브라우저 감사 문제 0건, Pages 필수 브라우저 감사와 배포 성공을 확인했습니다.'),
+    tool('디데이 계산기 운영 반영 및 동작', 'date-difference', '운영 390·768·1024·1440px에서 안내, 정상·경계·오류 입력, Tab·Enter·복사·초기화를 확인했습니다. 가로 넘침·콘솔 오류·조작 중 요청은 0건입니다.'),
+    verified('배포 후 뉴스 예약 확인', repo + '/actions/runs/47585227382', '14:48 KST 기준 최신 성공 예약은 08:58 KST 시작으로 직전 30분 밖이며 진행 중인 뉴스·Pages 작업은 없었습니다.'),
+    verified('수동 뉴스 보완 및 운영 스냅샷', repo + '/actions/runs/47614817258', '14:48 KST 수동 실행은 빌드에 성공했습니다. Actions 주석의 기사 112건·피드 실패 0건과 내용·사이트 버전 동일로 배포 생략, 운영 스냅샷의 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('수동 뉴스 보완 원본 빌드 로그', '원본 로그 저장소에 연결할 수 없어 접근 불가입니다. 기사 건수·피드 실패 수는 Actions 주석으로 확인했습니다.', '접근 불가', [repo + '/actions/runs/47614817258']),
   ],
   'daily-feature-review-2026-12-06-morning': [
     open('국내 최근 검색 수요 및 동종 자료 조회', '한국 2026-11-05~12-05 PDF 쪽 번호·회전·페이지 추출 비교는 Google Trends HTTP 429, 네이버 데이터랩 접근 오류·모바일 DNS 오류로 집계를 확보하지 못했습니다. Adobe·iLovePDF 도구와 PDF 표준 원문도 DNS 조회 실패로 접근 불가였습니다.', '접근 불가', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.adobe.com/kr/acrobat/online/rotate-pdf.html', 'https://www.ilovepdf.com/ko/rotate_pdf', 'https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf']),

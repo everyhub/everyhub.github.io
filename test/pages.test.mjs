@@ -526,6 +526,9 @@ test('최신 추천은 추가 없음과 덕적도 시범운영 제외를 표시�
   assert.match(html, /id="proposal-deokjeokdo-water-pilot"[^]*?156792441[^]*?너무 좁음/);
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-06-afternoon');
   assert.match(renderRequirementsAudit([row]), /추가 없음[^]*?덕적도[^]*?접근 불가/);
+  assert.equal(row.status, '부분');
+  assert.match(html, /운영 반영을 확인했습니다[^]*?수동 보완[^]*?47614817258/);
+  assert.match(renderRequirementsAudit([row]), /47614018655[^]*?47585227382[^]*?47614817258[^]*?접근 불가/);
 });
 
 test('디데이 계산기는 날짜 선택 안내를 입력란보다 먼저 보여 준다', () => {

@@ -241,9 +241,9 @@ const requests = [
   {
     time: "2026-12-06 14:13", id: "daily-feature-review-2026-12-06-afternoon",
     request: "자동 기능 점검(12월 6일 14:13 예약)", status: "부분",
-    reflection: "추가 없음. 국내 PDF 쪽 번호·회전의 비교 집계를 확인하지 못했고 덕적도 급수 시설 시범운영은 너무 좁음으로 제외했습니다. 기존 디데이 계산기에 기준일과 목표일의 선택 안내를 넣었습니다. 운영 반영 및 뉴스 보완은 미확인입니다.",
-    reason: "Google Trends HTTP 429, 네이버 데이터랩 접근 오류, 모바일 데이터랩·Adobe·ISO는 DNS 조회 실패로 접근 불가입니다.",
-    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792441", "https://everyhub.github.io/tools/date-difference/"],
+    reflection: "추가 없음. 국내 PDF 쪽 번호·회전의 비교 집계를 확인하지 못했고 덕적도 급수 시설 시범운영은 너무 좁음으로 제외했습니다. 디데이 계산기의 날짜 선택 안내는 필수 검사·Pages 배포·운영 확인을 마쳤습니다. 14:48 KST 확인 시 최신 성공 뉴스 예약(08:58 KST)이 직전 30분 밖이어서 수동 보완했습니다. 빌드는 성공했고 뉴스와 사이트 버전이 같아 배포를 생략했습니다. Actions 주석은 기사 112건·피드 실패 0건이며 수동 실행은 예약 성공으로 세지 않습니다.",
+    reason: "Google Trends HTTP 429, 네이버 데이터랩 접근 오류, 모바일 데이터랩·Adobe·ISO DNS 조회 실패로 집계·공식 원문에 접근하지 못했습니다. 수동 뉴스 원본 빌드 로그도 접근 불가였습니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792441", "https://everyhub.github.io/tools/date-difference/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47614018655", "https://github.com/everyhub/everyhub.github.io/actions/runs/47585227382", "https://github.com/everyhub/everyhub.github.io/actions/runs/47614817258"],
   },
 ];
 
