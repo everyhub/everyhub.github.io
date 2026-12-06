@@ -1330,6 +1330,9 @@ async function auditViewport(origin) {
           const season = form.locator('[name="season"]');
           const output = form.locator('output');
           const copy = form.locator('.convenience-copy');
+          const usageHelp = form.locator('#electricity-usage-help');
+          if (!await usageHelp.isVisible() || await usage.getAttribute('aria-describedby') !== 'electricity-usage-help' ||
+              !/250kWh\s→\s250/.test(await usageHelp.textContent())) issue('Electricity bill did not provide an associated monthly usage example');
           await usage.fill('250');
           await usage.press('Enter');
           if (!/44,880원/.test(await output.textContent()) || await copy.isDisabled()) issue('Valid electricity bill input did not produce expected copyable result');

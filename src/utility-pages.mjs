@@ -85,7 +85,7 @@ export function utilityPages(config) {
   }) }));
   return [{ path: 'tools/', html: hub }, ...groups, ...utilitySections.map(({ name, path, description, group }) => {
     const id = path.split('/')[1];
-    const { html, faq, sources } = forms[id] ?? extraUtilityForms[id];
+    const { html, faq, sources, sourceNote } = forms[id] ?? extraUtilityForms[id];
     const embedded = id === 'background-removal';
     const tableConverter = id === 'csv-json-converter';
     const timeTool = id === 'timer-stopwatch';
@@ -95,7 +95,7 @@ export function utilityPages(config) {
       ${timeTool ? '' : `
       ${tableConverter || id === 'photo-location' ? '' : '<p class="error utility-error" role="alert"></p>'}
       <output class="utility-result"${tableConverter ? ' data-copy-exact aria-live="off"' : ' aria-live="polite"'}></output>`}</form></section>`}
-    ${sources ? `<section class="panel"><h2>공식 자료</h2>${sourcesHTML(sources)}</section>` : ''}
+    ${sources ? `<section class="panel"><h2>공식 자료</h2>${sourceNote ? `<p class="note">${sourceNote}</p>` : ''}${sourcesHTML(sources)}</section>` : ''}
     ${faqHTML(faq)}`;
     return { path, html: layout({
       config, root, path, description, title: `${name} | ${brand}`, application: name, faq, localOnly: true, networkless: timeTool || id === 'stress-dsr' || id === 'energy-requirement',

@@ -229,6 +229,13 @@ const requests = [
     reason: "Google Trends는 HTTP 429, 네이버 데이터랩 데스크톱은 접근 오류, 모바일 데이터랩·Adobe·PDF24와 뉴스 원본 빌드 로그 저장소는 DNS 조회 실패로 접근 불가였습니다. Actions 주석 기준 전체 Pages 빌드의 피드 실패는 1건, 최신 성공 예약과 수동 보완의 피드 실패는 각각 0건입니다.",
     links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792401", "https://www.law.go.kr/법령/소득세법/제48조", "https://everyhub.github.io/tools/retirement-income-tax/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47510245217", "https://github.com/everyhub/everyhub.github.io/actions/runs/47501678203", "https://github.com/everyhub/everyhub.github.io/actions/runs/47511095059"],
   },
+  {
+    time: "2026-12-06 09:13", id: "daily-feature-review-2026-12-06-morning",
+    request: "자동 기능 점검(12월 6일 09:13 예약)", status: "부분",
+    reflection: "추가 없음. PDF 쪽 번호·회전의 최근 검색 수요 집계를 확보하지 못했고, 참다랑어 어획 쿼터 안내는 너무 좁음으로 제외했습니다. 기존 전기요금 계산기에 청구서의 당월 사용량 입력 예시와 계량기 누적값을 그대로 넣지 말라는 안내를 연결했습니다. 착수 전 08:58 KST 뉴스 예약은 빌드·뉴스 감사·배포 성공, Actions 주석 기준 기사 112건·피드 실패 0건입니다.",
+    reason: "검색 비교·동종 도구 원문 및 뉴스 원본 로그는 접근 불가입니다. 이번 변경의 배포·운영 및 배포 후 뉴스 확인은 아직 미확인입니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792434", "https://everyhub.github.io/tools/electricity-bill/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47585227382"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

@@ -17,7 +17,7 @@ import { examplePages, medianPages, navigationGroups } from '../src/navigation.m
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
 import { adminTimeline, auditEvidenceLabel, auditRequest, hasCompletionEvidence, renderRequirementsAudit, sortAdminTimeline } from '../src/admin-log.mjs';
-import { adminProposals, decFifthAfternoonReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
+import { adminProposals, decFifthAfternoonReview, decFifthEveningReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
@@ -475,9 +475,23 @@ test('12월 5일 오후 추천은 퇴직소득세 계산기 선정·구현과 �
 });
 
 test('12월 5일 저녁 추천은 추가 없음과 좁은 후보의 제외 근거를 표시한다', () => {
-  const html = adminProposalsPage(config);
+  const html = adminProposalsPage(config, adminProposals, decFifthEveningReview);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-05 19:13 KST[^]*?HTTP 429/);
   assert.match(html, /id="proposal-immigration-administration-innovation"[^]*?156792401[^]*?너무 좁음/);
+});
+
+test('최신 추천은 PDF 수요 미확인과 어획 쿼터 후보 제외를 표시한다', () => {
+  const html = adminProposalsPage(config);
+  assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-06 09:13 KST[^]*?HTTP 429[^]*?원본 집계를 확보하지 못했습니다/);
+  assert.match(html, /id="proposal-tuna-catch-quota"[^]*?156792434[^]*?너무 좁음/);
+  assert.match(html, /id="proposal-pdf-rotate"[^]*?보류 · <time[^]*?공식 표준 원문은 접근 불가/);
+});
+
+test('전기요금 계산기는 당월 사용량 입력 예시를 사용량 필드에 연결한다', () => {
+  const { html } = utilityPages(config).find(({ path }) => path === 'tools/electricity-bill/');
+  assert.match(html, /<input name="usage"[^>]*aria-describedby="electricity-usage-help"/);
+  assert.match(html, /id="electricity-usage-help">청구서의 당월 사용량[^<]*250kWh&nbsp;→&nbsp;250[^<]*계량기 누적값은 넣지 마세요/);
+  assert.match(html, /<\/output><\/form><\/section>\s*<section class="panel"><h2>공식 자료<\/h2><p class="note">한국전력공사 주택용 전력 요금표/);
 });
 
 test('퇴직소득세 계산기의 1년 미만 기간 선택에 근속연수 입력 예시를 연결한다', () => {

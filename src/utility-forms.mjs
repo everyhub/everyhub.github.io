@@ -12,12 +12,12 @@ const grid = (...parts) => `<div class="form-grid">${parts.join('')}</div>`;
 const check = (name, label) => input(name, label, 'type="checkbox"');
 const button = (name) => `<button type="submit">${name}</button>`;
 const download = '<a class="button utility-download" hidden>결과 파일 저장</a>';
-const form = (html, question, answer, sources) => ({ html, faq: [[question, answer]], sources });
+const form = (html, question, answer, sources, sourceNote) => ({ html, faq: [[question, answer]], sources, sourceNote });
 const text = () => area('text', '입력 텍스트', 'maxlength="100000"');
 export const dateInput = (name, label, [min, max] = dateRange, value = '') =>
   input(name, label, `type="date" min="${min}" max="${max}" value="${value}" required`);
-const num = (name, label, value, min = '0', step = 'any', max = '1000000000000') =>
-  input(name, label, `type="number" value="${value}" min="${min}" max="${max}" step="${step}" required`);
+const num = (name, label, value, min = '0', step = 'any', max = '1000000000000', describedBy) =>
+  input(name, label, `type="number" value="${value}" min="${min}" max="${max}" step="${step}" required${describedBy ? ` aria-describedby="${describedBy}"` : ''}`);
 const pdf = (multiple = '') => input('file', 'PDF 파일', `type="file" accept="application/pdf,.pdf" required ${multiple}`);
 const pdfCaveat = '<p class="note">암호화된 파일은 지원하지 않습니다. 새 PDF에는 원본의 책갈피, 전자서명, 일부 양식이 보존되지 않을 수 있습니다.</p>';
 
@@ -230,9 +230,9 @@ export const extraUtilityForms = {
         ['summer', '하계 (7~8월 · 구간 확대)'],
         ['winter', '동계 (12~2월 · 슈퍼유저)'],
       ]),
-      num('usage', '월 전기 사용량 (kWh)', 300, 1, 1, 100000),
+      num('usage', '월 전기 사용량 (kWh)', 300, 1, 1, 100000, 'electricity-usage-help'),
     ) +
-    '<p class="note">한국전력공사 주택용 전력 요금표(2026년 4분기 현행)와 연료비조정단가(+5.0원/kWh), 기후환경요금(9.0원/kWh), 부가가치세(10%), 전력산업기반기금(2.7%) 기준입니다. TV수신료, 복지할인, 검침일 일할 계산은 제외합니다.</p>' +
+    '<p class="note" id="electricity-usage-help">청구서의 당월 사용량을 입력하세요(예: 250kWh&nbsp;→&nbsp;250). 계량기 누적값은 넣지 마세요.</p>' +
     button('전기요금 계산'),
     '주택용 저압과 고압은 어떻게 구분하나요?',
     '단독주택·다세대·다가구와 종합계약 아파트의 세대 사용량은 주택용(저압)을, 변전설비를 갖춘 단일계약 아파트는 주택용(고압)을 적용합니다. 정확한 계약 종별은 전기요금 청구서나 한전ON에서 확인하세요.',
@@ -243,7 +243,8 @@ export const extraUtilityForms = {
       source('국가법령정보센터 · 부가가치세법 제30조 (세율 10%)', 'https://www.law.go.kr/법령/부가가치세법/제30조'),
       source('국가법령정보센터 · 전기사업법 시행령 제36조 (전력산업기반기금 2.7%)', 'https://www.law.go.kr/법령/전기사업법시행령/제36조'),
       source('국가법령정보센터 · 국고금 관리법 제47조 (10원 미만 절사)', 'https://www.law.go.kr/법령/국고금관리법/제47조'),
-    ]),
+    ],
+    '한국전력공사 주택용 전력 요금표(2026년 4분기 현행)와 연료비조정단가(+5.0원/kWh), 기후환경요금(9.0원/kWh), 부가가치세(10%), 전력산업기반기금(2.7%) 기준입니다. TV수신료, 복지할인, 검침일 일할 계산은 제외합니다.'),
   'energy-requirement': form(
     grid(
       select('sex', '성별', [['male', '남자'], ['female', '여자']]),

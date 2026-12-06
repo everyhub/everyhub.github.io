@@ -384,7 +384,7 @@ const immigrationInnovation = {
   url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792401",
 };
 
-export const latestFeatureReview = {
+export const decFifthEveningReview = {
   reviewedAt: "2026-12-05 19:13",
   outcome: "추가 없음",
   reason: "한국 최근 1개월의 PDF 페이지 번호 넣기와 기존 PDF 페이지 추출을 비교했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에는 일치 항목이 없었고 네이버에서 찾은 Adobe 동종 도구는 검색 수요 집계가 아닙니다. Adobe·PDF24 원문은 접근 불가였습니다. 법무부 이민정책·행정 혁신 발표회 후속 도구는 행정 실무에 한정되어 너무 좁음으로 제외했습니다. 대신 기존 퇴직소득세 계산기의 1년 미만 근속기간 선택란에 입력 예시를 추가했습니다. 계산식은 유지했으며 로컬 테스트 142건, 필수 브라우저 5개 감사·Pages 배포 및 운영 390·1440px 동작(조작 중 요청 0건)을 확인했습니다. 19:46 KST 기준 최신 성공 뉴스 예약은 17:57 KST 시작으로 직전 30분 밖이었습니다. 19:46 KST 수동 보완의 빌드·뉴스 감사·배포는 성공했습니다(기사 112건·피드 실패 0건, Actions 주석). 원본 로그는 접근 불가였으며 수동 실행은 예약 성공으로 세지 않습니다.",
@@ -404,7 +404,68 @@ export const latestFeatureReview = {
   ],
 };
 
+const decSixthDemand = {
+  label: "Google Trends · 한국 PDF 검색어 3개 비교 (2026-11-05~12-05, 접근 불가)",
+  url: "https://trends.google.com/trends/explore?date=2026-11-05%202026-12-05&geo=KR&q=" + ["PDF 페이지 번호 넣기", "온라인 PDF 회전", "PDF 페이지 추출"].map(encodeURIComponent).join(","),
+};
+const tunaQuota = {
+  label: "해양수산부 · 대형 참다랑어 어획 쿼터 발표",
+  url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792434",
+};
+const pdfRotationSearch = {
+  label: "네이버 · 온라인 PDF 회전 도구 검색 (수요 집계 아님)",
+  url: "https://search.naver.com/search.naver?query=" + encodeURIComponent("온라인 PDF 회전 도구"),
+};
+const pdfStandard = {
+  label: "Adobe 공개 PDF 1.7 표준 원문 (접근 불가)",
+  url: "https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf",
+};
+
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-06 09:13",
+  outcome: "추가 없음",
+  reason: "2026-11-05~12-05 한국의 PDF 쪽 번호 넣기·온라인 PDF 회전을 기존 PDF 페이지 추출과 비교했으나 Google Trends HTTP 429, 네이버 데이터랩 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에 해당 검색어가 없었고, 네이버의 Adobe 동종 도구 검색은 수요 집계가 아닙니다. Adobe·iLovePDF 동종 도구 원문과 PDF 표준 원문은 DNS 조회 실패로 접근 불가였습니다. 정부24·코레일+·홈택스 개선은 해당 공식 서비스에 반영할 사항이고, 참다랑어 어획 쿼터는 너무 좁음으로 제외했습니다. 대신 기존 전기요금 계산기에 당월 사용량 입력 예시(250kWh → 250)를 연결했습니다. 착수 시 확인한 08:58 KST 뉴스 예약은 빌드·뉴스 감사·배포에 성공했습니다(Actions 주석: 기사 112건·피드 실패 0건). 원본 빌드 로그는 접근 불가였으며 이번 변경의 배포·운영과 배포 후 뉴스 점검은 확인 전입니다.",
+  sources: [
+    decSixthDemand,
+    { label: "네이버 데이터랩 데스크톱 (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
+    { label: "네이버 데이터랩 모바일 (접근 불가)", url: "https://m.datalab.naver.com/" },
+    { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
+    pdfRotationSearch, pdfStandard,
+    { label: "Adobe Acrobat · PDF 회전 (접근 불가)", url: "https://www.adobe.com/kr/acrobat/online/rotate-pdf.html" },
+    { label: "iLovePDF · PDF 회전 (접근 불가)", url: "https://www.ilovepdf.com/ko/rotate_pdf" },
+    { label: "정책브리핑 · 공공누리집 UI/UX 개선방안", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792407" },
+    tunaQuota,
+    { label: "한국전력 · 기본공급약관 별표 1 월간 전기요금표", url: "https://www.kepco.co.kr/c2r/FileDownload.do?fileNo=8N%2BKizBlI6ypFuwKp%2FtNgg%3D%3D&fileSeq=DIMtNyzfJ3kKEXQCksqfEQ%3D%3D" },
+    { label: "기존 전기요금 계산기", url: "https://everyhub.github.io/tools/electricity-bill/" },
+    { label: "착수 전 뉴스 예약 · 08:58 KST 시작", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47585227382" },
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "tuna-catch-quota",
+    title: "참다랑어 어획 쿼터 안내 도구",
+    what: "공식 발표의 대형 참다랑어 어획 쿼터 변경 내용을 안내하는 후보입니다.",
+    why: { text: "해양수산부가 참다랑어 어획 쿼터 추가 확보를 발표했습니다.", sources: [tunaQuota] },
+    officialSources: [tunaQuota],
+    scope: "참다랑어 어획 쿼터와 직접 관련된 어업 종사자에게 한정됩니다.",
+    risks: "국가 쿼터 발표만으로 개별 어선의 배정량을 추정할 수 없습니다.",
+    createdAt: "2026-12-06 09:13",
+    status: "제외",
+    decision: "너무 좁음: 특정 어종을 어획하는 일부 종사자 대상이며 일반 사용자가 자주 찾는 기능이 아닙니다.",
+  },
+  {
+    id: "pdf-rotate",
+    title: "온라인 PDF 회전",
+    what: "방향이 잘못된 PDF 페이지를 회전해 새 파일로 저장하는 후보입니다.",
+    why: { text: "기존 PDF 합치기·페이지 추출에는 회전 기능이 없습니다. 동종 도구 검색 결과는 수요 집계와 구분합니다.", sources: [pdfRotationSearch, decSixthDemand] },
+    officialSources: [pdfStandard],
+    scope: "브라우저에서 선택한 PDF 페이지의 방향만 바꾸는 도구 후보입니다.",
+    risks: "문서 변경 후 전자서명과 양식 보존을 보장할 수 없습니다.",
+    createdAt: "2026-12-06 09:13",
+    status: "보류",
+    decision: "최근 한국 검색 수요 집계를 확보하지 못했고 공식 표준 원문은 접근 불가여서 보류합니다.",
+  },
   {
     id: "immigration-administration-innovation",
     title: "이민 행정 혁신 발표회 후속 도구",
@@ -748,7 +809,7 @@ export const adminProposals = [
       sources: [
         { label: "Google Trends · 한국 급상승 검색 RSS", url: "https://trends.google.com/trending/rss?geo=KR" },
         { label: "Adobe Acrobat · PDF 페이지 번호 넣기", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
-        toolDemand, decSecondDemand, decThirdAfternoonDemand, decThirdEveningDemand, pdfPageNumberSearch, decFifthEveningDemand
+        toolDemand, decSecondDemand, decThirdAfternoonDemand, decThirdEveningDemand, pdfPageNumberSearch, decFifthEveningDemand, decSixthDemand
       ]
     },
     officialSources: [{ label: "PDF Association · PDF 표준", url: "https://pdfa.org/pdf-standards/" }],
@@ -756,7 +817,7 @@ export const adminProposals = [
     risks: "전자서명과 일부 문서 기능의 보존 여부는 구현 전 별도로 검증해야 합니다.",
     createdAt: "2026-11-30 09:43",
     status: "보류",
-    decision: "12월 5일 19:13 KST 재검토에서도 최근 한국 검색 수요 집계를 확보하지 못했습니다. 네이버에서 동종 도구가 검색됐지만 집계값은 아니며 Adobe·PDF24 원문은 접근 불가여서 보류합니다."
+    decision: "12월 6일 09:13 KST 재검토에서도 최근 한국 검색 수요 집계를 확보하지 못해 보류합니다. 12월 5일 네이버에서 동종 도구가 검색됐지만 집계값은 아니며 당시 Adobe·PDF24 원문은 접근 불가였습니다."
   },
   {
     id: "fertility-treatment-paid-leave",
