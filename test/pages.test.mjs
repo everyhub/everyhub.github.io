@@ -483,6 +483,8 @@ test('12월 5일 저녁 추천은 추가 없음과 좁은 후보의 제외 근�
 test('최신 추천은 PDF 수요 미확인과 어획 쿼터 후보 제외를 표시한다', () => {
   const html = adminProposalsPage(config);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-06 09:13 KST[^]*?HTTP 429[^]*?원본 집계를 확보하지 못했습니다/);
+  assert.match(html, /08:58 KST 성공 예약이 직전 30분 밖이어서 09:53 KST 수동 보완[^]*?수동 실행은 예약 성공으로 세지 않습니다/);
+  assert.match(html, /actions\/runs\/47590175146">수동 뉴스 보완/);
   assert.match(html, /id="proposal-tuna-catch-quota"[^]*?156792434[^]*?너무 좁음/);
   assert.match(html, /id="proposal-pdf-rotate"[^]*?보류 · <time[^]*?공식 표준 원문은 접근 불가/);
 });

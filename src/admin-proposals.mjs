@@ -424,7 +424,7 @@ const pdfStandard = {
 export const latestFeatureReview = {
   reviewedAt: "2026-12-06 09:13",
   outcome: "추가 없음",
-  reason: "2026-11-05~12-05 한국의 PDF 쪽 번호 넣기·온라인 PDF 회전을 기존 PDF 페이지 추출과 비교했으나 Google Trends HTTP 429, 네이버 데이터랩 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에 해당 검색어가 없었고, 네이버의 Adobe 동종 도구 검색은 수요 집계가 아닙니다. Adobe·iLovePDF 동종 도구 원문과 PDF 표준 원문은 DNS 조회 실패로 접근 불가였습니다. 정부24·코레일+·홈택스 개선은 해당 공식 서비스에 반영할 사항이고, 참다랑어 어획 쿼터는 너무 좁음으로 제외했습니다. 대신 기존 전기요금 계산기에 당월 사용량 입력 예시(250kWh → 250)를 연결했습니다. 착수 시 확인한 08:58 KST 뉴스 예약은 빌드·뉴스 감사·배포에 성공했습니다(Actions 주석: 기사 112건·피드 실패 0건). 원본 빌드 로그는 접근 불가였으며 이번 변경의 배포·운영과 배포 후 뉴스 점검은 확인 전입니다.",
+  reason: "2026-11-05~12-05 한국의 PDF 쪽 번호 넣기·온라인 PDF 회전을 기존 PDF 페이지 추출과 비교했으나 Google Trends HTTP 429, 네이버 데이터랩 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 급상승 RSS 10건에 해당 검색어가 없었고, 네이버의 Adobe 동종 도구 검색은 수요 집계가 아닙니다. Adobe·iLovePDF 동종 도구 원문과 PDF 표준 원문은 DNS 조회 실패로 접근 불가였습니다. 정부24·코레일+·홈택스 개선은 해당 공식 서비스에 반영할 사항이고, 참다랑어 어획 쿼터는 너무 좁음으로 제외했습니다. 대신 기존 전기요금 계산기에 당월 사용량 입력 예시(250kWh → 250)를 연결하고 필수 검사·Pages 배포·운영을 확인했습니다. 08:58 KST 성공 예약이 직전 30분 밖이어서 09:53 KST 수동 보완을 실행했습니다. 예약·수동 실행 모두 빌드·뉴스 감사·배포 성공, Actions 주석 기준 기사 112건·피드 실패 0건이며 원본 빌드 로그는 접근 불가였습니다. 운영 뉴스는 14개 피드·112건이고, 수동 실행은 예약 성공으로 세지 않습니다.",
   sources: [
     decSixthDemand,
     { label: "네이버 데이터랩 데스크톱 (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
@@ -438,6 +438,8 @@ export const latestFeatureReview = {
     { label: "한국전력 · 기본공급약관 별표 1 월간 전기요금표", url: "https://www.kepco.co.kr/c2r/FileDownload.do?fileNo=8N%2BKizBlI6ypFuwKp%2FtNgg%3D%3D&fileSeq=DIMtNyzfJ3kKEXQCksqfEQ%3D%3D" },
     { label: "기존 전기요금 계산기", url: "https://everyhub.github.io/tools/electricity-bill/" },
     { label: "착수 전 뉴스 예약 · 08:58 KST 시작", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47585227382" },
+    { label: "전기요금 입력 안내 · Pages 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47589174057" },
+    { label: "수동 뉴스 보완 · 09:53 KST 시작", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47590175146" },
   ],
 };
 

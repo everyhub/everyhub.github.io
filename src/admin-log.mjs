@@ -232,9 +232,9 @@ const requests = [
   {
     time: "2026-12-06 09:13", id: "daily-feature-review-2026-12-06-morning",
     request: "자동 기능 점검(12월 6일 09:13 예약)", status: "부분",
-    reflection: "추가 없음. PDF 쪽 번호·회전의 최근 검색 수요 집계를 확보하지 못했고, 참다랑어 어획 쿼터 안내는 너무 좁음으로 제외했습니다. 기존 전기요금 계산기에 청구서의 당월 사용량 입력 예시와 계량기 누적값을 그대로 넣지 말라는 안내를 연결했습니다. 착수 전 08:58 KST 뉴스 예약은 빌드·뉴스 감사·배포 성공, Actions 주석 기준 기사 112건·피드 실패 0건입니다.",
-    reason: "검색 비교·동종 도구 원문 및 뉴스 원본 로그는 접근 불가입니다. 이번 변경의 배포·운영 및 배포 후 뉴스 확인은 아직 미확인입니다.",
-    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792434", "https://everyhub.github.io/tools/electricity-bill/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47585227382"],
+    reflection: "추가 없음. PDF 쪽 번호·회전의 최근 검색 수요 집계를 확보하지 못했고 참다랑어 어획 쿼터 안내는 너무 좁음으로 제외했습니다. 기존 전기요금 계산기의 당월 사용량 입력 안내는 필수 검사·Pages 배포·운영 확인을 마쳤습니다. 최신 성공 뉴스 예약(08:58 KST)이 직전 30분 밖이라 09:53 KST에 수동 보완했습니다. 예약과 수동 실행의 빌드·뉴스 감사·배포는 모두 성공했고, Actions 주석 기준 각각 기사 112건·피드 실패 0건입니다. 운영 뉴스는 14개 피드·112건이며 수동 실행은 예약 성공으로 세지 않습니다.",
+    reason: "검색 비교·동종 도구 원문 및 뉴스 원본 빌드 로그는 접근 불가입니다.",
+    links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792434", "https://everyhub.github.io/tools/electricity-bill/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47589174057", "https://github.com/everyhub/everyhub.github.io/actions/runs/47585227382", "https://github.com/everyhub/everyhub.github.io/actions/runs/47590175146"],
   },
 ];
 

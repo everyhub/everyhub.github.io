@@ -574,10 +574,12 @@ export const auditItems = {
   'daily-feature-review-2026-12-06-morning': [
     open('국내 최근 검색 수요 및 동종 자료 조회', '한국 2026-11-05~12-05 PDF 쪽 번호·회전·페이지 추출 비교는 Google Trends HTTP 429, 네이버 데이터랩 접근 오류·모바일 DNS 오류로 집계를 확보하지 못했습니다. Adobe·iLovePDF 도구와 PDF 표준 원문도 DNS 조회 실패로 접근 불가였습니다.', '접근 불가', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.adobe.com/kr/acrobat/online/rotate-pdf.html', 'https://www.ilovepdf.com/ko/rotate_pdf', 'https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf']),
     verified('범용성 기준으로 좁은 후보 제외', 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792434', '참다랑어 어획 쿼터 안내는 해당 어업 종사자만 대상으로 하므로 너무 좁음으로 제외했습니다.'),
-    open('기존 전기요금 입력 안내의 필수 검사·배포·운영 확인', '청구서의 당월 사용량 입력 예시를 추가했으며, 변경 커밋의 필수 검사와 Pages 배포·운영 반영 근거를 확인한 뒤 갱신합니다.', '미확인', [site + '/tools/electricity-bill/']),
+    verified('기존 전기요금 입력 안내의 필수 검사·Pages 배포', repo + '/actions/runs/47589174057', '커밋 8e6459a에서 단위 테스트 144건, 로컬 필수 브라우저 감사 5개 프로필 문제 0건, Pages 필수 감사와 배포 성공을 확인했습니다.'),
+    tool('운영 입력 안내와 기존 계산 동작 확인', 'electricity-bill', '390·1440px에서 당월 사용량 예시, 정상·경계·잘못된 입력, Tab·Enter·복사·초기화를 확인했습니다. 가로 넘침·콘솔 오류·조작 중 요청은 0건입니다.'),
     verified('착수 전 뉴스 예약 실행 확인', repo + '/actions/runs/47585227382', '08:58 KST 시작, 빌드·Chromium 뉴스 감사·Pages 배포 성공. Actions 주석 기준 기사 112건·피드 실패 0건입니다.'),
-    open('뉴스 원본 빌드 로그 확인', '08:58 KST 뉴스 예약의 원본 로그 저장소가 DNS 조회 실패로 접근 불가였습니다. 기사 건수와 피드 실패 수는 Actions 빌드 주석에서 확인했습니다.', '접근 불가', [repo + '/actions/runs/47585227382']),
-    open('배포 후 뉴스 예약 재확인 및 필요 시 수동 보완', '변경 사항의 Pages 배포 이후에 확인합니다.', '미확인', [repo + '/actions/workflows/news.yml']),
+    verified('배포 후 뉴스 예약 재확인', repo + '/actions/runs/47585227382', '09:53 KST 기준 최신 성공 예약은 08:58 KST 시작으로 직전 30분 밖이었습니다.'),
+    verified('09:53 KST 수동 뉴스 보완 및 운영 확인', repo + '/actions/runs/47590175146', '수동 빌드·Chromium 뉴스 감사·Pages 배포가 성공했습니다. Actions 주석 기준 기사 112건·피드 실패 0건이며 운영 뉴스 HTTP 200과 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.'),
+    open('뉴스 원본 빌드 로그 확인', '예약 및 수동 보완의 원본 로그 저장소는 DNS 조회 실패로 접근 불가였습니다. 기사 건수와 피드 실패 수는 Actions 빌드 주석에서 확인했습니다.', '접근 불가', [repo + '/actions/runs/47585227382', repo + '/actions/runs/47590175146']),
   ],
   'daily-feature-review-2026-12-05-evening': [
     open('검색 집계와 동종 도구 원문', '한국 최근 1개월 PDF 페이지 번호 넣기·페이지 추출 비교는 Google Trends HTTP 429, 데이터랩 오류 화면·DNS 오류로 미확인입니다. Adobe·PDF24 원문에도 접근할 수 없었습니다.', '접근 불가', ['https://datalab.naver.com/keyword/trendSearch.naver', 'https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html', 'https://tools.pdf24.org/ko/add-page-numbers']),
