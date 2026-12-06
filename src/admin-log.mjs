@@ -245,6 +245,13 @@ const requests = [
     reason: "Google Trends HTTP 429, 네이버 데이터랩 접근 오류, 모바일 데이터랩·Adobe·ISO DNS 조회 실패로 집계·공식 원문에 접근하지 못했습니다. 수동 뉴스 원본 빌드 로그도 접근 불가였습니다.",
     links: ["https://trends.google.com/trending/rss?geo=KR", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792441", "https://everyhub.github.io/tools/date-difference/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47614018655", "https://github.com/everyhub/everyhub.github.io/actions/runs/47585227382", "https://github.com/everyhub/everyhub.github.io/actions/runs/47614817258"],
   },
+  {
+    time: "2026-12-06 19:13", id: "daily-feature-review-2026-12-06-evening",
+    request: "자동 기능 점검(12월 6일 19:13 예약)", status: "부분",
+    reflection: "추가 없음. 자동차 취득세·상속세 등의 최근 국내 검색 수요는 독립 재확인하지 못했고, 대학생 AI 지원과 국방반도체·바이오 CDMO는 너무 좁음으로 제외했습니다. 세금 일정에 2026년 귀속 연말정산 간소화자료 일괄제공 일정을 별도로 안내하고, 자동차세의 연간 보유 기준과 일할계산 미반영을 명시했습니다. README의 분야 수를 9개로 정정했습니다. 운영 반영 및 배포 후 뉴스 확인은 미확인입니다.",
+    reason: "Google Trends HTTP 429, 네이버 데이터랩 301→notfound.html로 검색 수요 집계에 접근 불가입니다.",
+    links: ["https://datalab.naver.com/keyword/trendSearch.naver", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792435", "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1356610", "https://everyhub.github.io/info/tax-calendar/", "https://everyhub.github.io/tools/car-tax/"],
+  },
 ];
 
 export function hasCompletionEvidence(item) {

@@ -1343,6 +1343,7 @@ async function auditViewport(origin) {
           await displacement.fill('1600');
           await displacement.press('Enter');
           if (!/1,600cc/.test(await output.textContent()) || await copy.isDisabled()) issue('Valid car tax input did not produce a copyable result');
+          if (!/주의: 연간 보유 기준 비교액입니다\..*신규등록·소유권 이전·말소등록에 따른 일할계산\(지방세법 제130조·시행령 제126조\)은 반영하지 않습니다\./.test(await output.textContent())) issue('Car tax result does not explain the annual ownership assumption and proration exclusion');
           await displacement.fill('0');
           await displacement.press('Enter');
           if (await displacement.evaluate(input => input.validity.valid) ||
@@ -1358,7 +1359,7 @@ async function auditViewport(origin) {
           await page.waitForFunction(() => document.querySelector('[data-utility="car-tax"] output').value.includes('1,998cc'));
           if (await displacement.isDisabled() || await displacement.inputValue() !== '1998' ||
               await copy.isDisabled()) issue('Car tax reset did not restore the default example');
-          cases += 6;
+          cases += 7;
         }
         if (route === '/tools/electricity-bill/') {
           const usage = form.locator('[name="usage"]');

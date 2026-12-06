@@ -456,7 +456,7 @@ const transitHearing = {
   label: "국토교통부 · 광역교통 기본·시행계획 공청회",
   url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792438",
 };
-export const latestFeatureReview = {
+export const decSixthAfternoonReview = {
   reviewedAt: "2026-12-06 14:13",
   outcome: "추가 없음",
   reason: "2026-11-06~12-05 한국의 ‘PDF 페이지 번호 넣기’와 ‘온라인 PDF 회전’을 기존 ‘글자 수 세기’와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 데스크톱 접근 오류·모바일 DNS 오류로 원본 집계를 확보하지 못했습니다. 한국 급상승 RSS 10건에 일치 제목은 없었지만 수요가 없다는 뜻은 아닙니다. 네이버 검색에서 Adobe·iLovePDF 동종 도구는 찾았지만 검색 결과는 수요 집계가 아니며 Adobe 회전 도구와 ISO PDF 표준 페이지는 DNS 조회 실패로 접근 불가였습니다. 덕적도 지하수저류댐 시범운영은 대상이 너무 좁고, 광역교통 공청회는 확정 정책이 아닙니다. 대신 기존 디데이 계산기에 기준일(오늘)과 목표일(예정일 또는 시작일) 선택 안내를 넣었습니다. 운영 반영을 확인했습니다. 14:48 KST 기준 최근 30분 내 뉴스 예약 성공이 없어 수동 보완했고, 빌드는 성공했으나 내용이 같아 배포하지 않았습니다.",
@@ -474,7 +474,41 @@ export const latestFeatureReview = {
   ],
 };
 
+const universityAiSupport = {
+  label: "교육부 · 대학생 인공지능(AI) 활용 지원",
+  url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792435",
+};
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-06 19:13",
+  outcome: "추가 없음",
+  reason: "2026-11-06~12-05 한국에서 자동차 취득세(‘자동차 취등록세 계산기’)·상속세·근로장려금·IRP·월세·카드 공제·중도상환수수료·최우선변제금을 기존 증여세 계산기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 301→notfound.html로 집계에 접근 불가였습니다. 자동차 취득세·상속세의 이전 상대 지수를 포함한 최근 국내 검색 수요를 독립적으로 재확인하지 못했습니다. 네이버 도구 검색은 수요 집계가 아닙니다. 대학생 AI 지원과 국방반도체·바이오 CDMO는 대상이 너무 좁고, 2027년 정책금융의 개별 상품별 조건과 지원 시기는 이 발표만으로 확정할 수 없습니다. 대신 세금 일정에 연말정산 간소화자료 일괄제공 일정을 별도로 안내하고, 자동차세에 연간 보유 기준과 일할계산 미반영을 명시했습니다. 운영 반영과 배포 후 뉴스 확인은 미확인입니다.",
+  sources: [
+    { label: "Google Trends · 한국 11월 6일~12월 5일 취득세·상속세 등 비교 (HTTP 429, 접근 불가)", url: "https://trends.google.com/trends/explore?date=2026-11-06%202026-12-05&geo=KR&q=%EC%9E%90%EB%8F%99%EC%B0%A8%20%EC%B7%A8%EB%93%B1%EB%A1%9D%EC%84%B8%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%83%81%EC%86%8D%EC%84%B8%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A6%9D%EC%97%AC%EC%84%B8%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EA%B7%BC%EB%A1%9C%EC%9E%A5%EB%A0%A4%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0,IRP%20%EC%84%B8%EC%95%A1%EA%B3%B5%EC%A0%9C%20%EA%B3%84%EC%82%B0%EA%B8%B0" },
+    { label: "Google Trends · 같은 기간 카드·월세 공제 등 비교 (HTTP 429, 접근 불가)", url: "https://trends.google.com/trends/explore?date=2026-11-06%202026-12-05&geo=KR&q=%EC%9B%94%EC%84%B8%20%EC%84%B8%EC%95%A1%EA%B3%B5%EC%A0%9C%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C%20%EC%86%8C%EB%93%9D%EA%B3%B5%EC%A0%9C%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A4%91%EB%8F%84%EC%83%81%ED%99%98%EC%88%98%EC%88%98%EB%A3%8C%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%B5%9C%EC%9A%B0%EC%84%A0%EB%B3%80%EC%A0%9C%EA%B8%88,%EC%A6%9D%EC%97%AC%EC%84%B8%20%EA%B3%84%EC%82%B0%EA%B8%B0" },
+    { label: "네이버 데이터랩 · 301→notfound.html (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
+    { label: "네이버 데이터랩 · 이전 상속세·취득세 비교 (접근 불가)", url: "https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_a7b73d83ebd32e65830b2bad85fdce99" },
+    universityAiSupport,
+    { label: "법제처 · 12월 시행법령", url: "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156791658" },
+    { label: "정책브리핑 · 2027년 확정 예산", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148977090" },
+    { label: "국세청 · 연말정산 간소화자료 일괄제공 일정", url: "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1356610" },
+    { label: "국가법령정보센터 · 지방세법 제130조", url: "https://www.law.go.kr/법령/지방세법/제130조" },
+    { label: "국가법령정보센터 · 지방세법 시행령 제126조", url: "https://www.law.go.kr/법령/지방세법시행령/제126조" },
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "university-ai-access-support",
+    title: "대학생 AI 활용 지원 안내",
+    what: "교육부가 발표한 대학생 AI 활용 지원 대상과 이용 방법을 안내하는 후보입니다.",
+    why: { text: "교육부가 2027년부터 대학생의 생성형 AI 활용을 지원한다고 발표했습니다.", sources: [universityAiSupport] },
+    officialSources: [universityAiSupport],
+    scope: "대학생 대상 사업에 한정됩니다.",
+    risks: "대학생 대상 발표를 전체 국민의 구독 지원으로 해석하면 안 됩니다.",
+    createdAt: "2026-12-06 19:13",
+    status: "제외",
+    decision: "너무 좁음: 대학생 대상 지원 사업으로, 일반 사용자를 위한 범용 기능은 아닙니다.",
+  },
   {
     id: "deokjeokdo-water-pilot",
     title: "덕적도 지하수저류댐 시범운영 안내",

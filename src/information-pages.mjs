@@ -87,6 +87,15 @@ function taxPage(config, section) {
     <ol class="tax-timeline">${schedule.map(([month, entries]) => `<li><h3>${month}</h3><ul>${entries.map(([range, name, note]) =>
       `<li><span class="tax-range">${range}</span> <strong>${name}</strong><small>${note}</small></li>`).join('')}</ul></li>`).join('')}</ol>
     <p>휴일이나 별도 연장 공고로 실제 기한이 달라질 수 있습니다. 예정신고, 과세 유형 전환 등 예외와 실제 기한은 아래 국세청 안내에서 확인하세요.</p></section>
+    <section class="panel" aria-labelledby="year-end-bulk-schedule"><h2 id="year-end-bulk-schedule">2026년 귀속 연말정산 간소화자료 일괄제공 서비스 일정</h2>
+      <p class="note">법정 신고·납부 기한이 아니라 간소화자료 일괄제공 서비스 이용 일정입니다.</p>
+      <ul>
+        <li><strong>회사 명단 등록:</strong> 2027년 1월 14일까지</li>
+        <li><strong>근로자 동의(확인):</strong> 2026년 12월 1일 ~ 2027년 1월 19일</li>
+        <li><strong>국세청 자료 제공:</strong> 2027년 1월 20일 ~ 22일</li>
+      </ul>
+      ${sourcesHTML([{ name: '국세청 · 간소화자료 일괄제공 서비스 안내 (2026년 12월 2일)', url: 'https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1356610' }])}
+    </section>
     ${refs([informationSources.tax2026, informationSources.tax2027, informationSources.incomeTax, informationSources.vat])}`);
 }
 

@@ -17,7 +17,7 @@ import { examplePages, medianPages, navigationGroups } from '../src/navigation.m
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
 import { adminTimeline, auditEvidenceLabel, auditRequest, hasCompletionEvidence, renderRequirementsAudit, sortAdminTimeline } from '../src/admin-log.mjs';
-import { adminProposals, decFifthAfternoonReview, decFifthEveningReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decSixthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
+import { adminProposals, decFifthAfternoonReview, decFifthEveningReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decSixthAfternoonReview, decSixthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
@@ -520,8 +520,8 @@ test('전기요금 계산기는 당월 사용량 입력 예시를 사용량 필�
   assert.match(html, /<\/output><\/form><\/section>\s*<section class="panel" aria-labelledby="calculation-guide">[\s\S]*?<\/section>\s*<section class="panel"><h2>공식 자료<\/h2><p class="note">한국전력공사 주택용 전력 요금표/);
 });
 
-test('최신 추천은 추가 없음과 덕적도 시범운영 제외를 표시한다', () => {
-  const html = adminProposalsPage(config);
+test('12월 6일 오후 추천은 추가 없음과 덕적도 시범운영 제외를 표시한다', () => {
+  const html = adminProposalsPage(config, adminProposals, decSixthAfternoonReview);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-06 14:13 KST[^]*?HTTP 429/);
   assert.match(html, /id="proposal-deokjeokdo-water-pilot"[^]*?156792441[^]*?너무 좁음/);
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-06-afternoon');
@@ -531,9 +531,28 @@ test('최신 추천은 추가 없음과 덕적도 시범운영 제외를 표시�
   assert.match(renderRequirementsAudit([row]), /47614018655[^]*?47585227382[^]*?47614817258[^]*?접근 불가/);
 });
 
+test('최신 추천과 감사는 12월 6일 저녁 점검의 제외 사유와 운영 미확인을 표시한다', () => {
+  const html = adminProposalsPage(config);
+  assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-06 19:13 KST[^]*?HTTP 429[^]*?301→notfound\.html[^]*?접근 불가/);
+  assert.match(html, /id="proposal-university-ai-access-support"[^]*?156792435[^]*?너무 좁음/);
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-06-evening');
+  assert.equal(row.status, '부분');
+  const audit = renderRequirementsAudit([row]);
+  assert.match(audit, /접근 불가[^]*?1356610[^]*?\/info\/tax-calendar\//);
+  assert.match(audit, /\*\*미확인\*\* — 자동차세 입력·결과 안내의 운영 반영[^]*?\/tools\/car-tax\//);
+  assert.match(audit, /\*\*미확인\*\* — 배포 후 뉴스 예약/);
+});
+
 test('디데이 계산기는 날짜 선택 안내를 입력란보다 먼저 보여 준다', () => {
   const { html } = utilityPages(config).find(({ path }) => path === 'tools/date-difference/');
   assert.match(html, /기준일은 오늘로 시작[^<]*예정일을[^<]*시작일을 선택하세요\.<\/p>\s*<div class="form-grid"><label>기준일/);
+});
+
+test('자동차세 계산기는 연간 보유 가정과 일할계산 미반영을 입력 단계에 안내한다', () => {
+  const { html } = utilityPages(config).find(({ path }) => path === 'tools/car-tax/');
+  assert.match(html, /id="car-tax-scope">차량을 1년 내내 보유한다고 가정한 연간 비교액입니다\.[^<]*신규등록·소유권 이전·말소등록에 따른 일할계산\(지방세법 제130조·시행령 제126조\)은 반영하지 않습니다\./);
+  assert.match(html, /href="https:\/\/www\.law\.go\.kr\/법령\/지방세법\/제130조"/);
+  assert.match(html, /href="https:\/\/www\.law\.go\.kr\/법령\/지방세법시행령\/제126조"/);
 });
 
 test('퇴직소득세 계산기의 1년 미만 기간 선택에 근속연수 입력 예시를 연결한다', () => {
@@ -776,6 +795,13 @@ test('월력요항 및 개정 법령에 따른 공휴일과 주 5일제 연휴�
   const tax = pages.find(({ path }) => path === 'info/tax-calendar/').html;
   assert.match(tax, /국세청 · 2027년 세무일정/);
   assert.match(tax, /class="tax-timeline"[\s\S]*<h3>1월<\/h3>[\s\S]*<h3>5월<\/h3>[\s\S]*<h3>7월<\/h3>/);
+  const bulkSchedule = tax.match(/<section class="panel" aria-labelledby="year-end-bulk-schedule">[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(bulkSchedule, /2026년 귀속 연말정산 간소화자료 일괄제공 서비스 일정/);
+  assert.match(bulkSchedule, /법정 신고·납부 기한이 아니라 간소화자료 일괄제공 서비스 이용 일정/);
+  assert.match(bulkSchedule, /회사 명단 등록:<\/strong> 2027년 1월 14일까지/);
+  assert.match(bulkSchedule, /근로자 동의\(확인\):<\/strong> 2026년 12월 1일 ~ 2027년 1월 19일/);
+  assert.match(bulkSchedule, /국세청 자료 제공:<\/strong> 2027년 1월 20일 ~ 22일/);
+  assert.match(bulkSchedule, /href="https:\/\/www\.nts\.go\.kr\/nts\/na\/ntt\/selectNttInfo\.do\?mi=2201&amp;bbsId=1028&amp;nttSn=1356610"/);
   const yearly = pages.find(({ path }) => path === 'info/yearly-rates/').html;
   assert.match(yearly, /2,236,300원/);
   assert.match(yearly, /13\.90%/);

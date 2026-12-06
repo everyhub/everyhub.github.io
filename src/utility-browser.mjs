@@ -189,6 +189,7 @@ const calculate = {
     if (res.smallTaxLumpSum) {
       lines.push('참고: 자동차세 본세 연세액이 10만 원 이하이므로 6월 제1기분에 연세액 전액이 일괄 부과될 수 있습니다(지방세법 제128조 제4항).');
     }
+    lines.push('주의: 연간 보유 기준 비교액입니다. 당해 연도 신규등록·소유권 이전·말소등록에 따른 일할계산(지방세법 제130조·시행령 제126조)은 반영하지 않습니다.');
     return lines.join('\n');
   },
   'electricity-bill'() {
