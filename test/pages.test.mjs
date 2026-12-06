@@ -531,16 +531,26 @@ test('12월 6일 오후 추천은 추가 없음과 덕적도 시범운영 제외
   assert.match(renderRequirementsAudit([row]), /47614018655[^]*?47585227382[^]*?47614817258[^]*?접근 불가/);
 });
 
-test('최신 추천과 감사는 12월 6일 저녁 점검의 제외 사유와 운영 미확인을 표시한다', () => {
+test('최신 추천과 감사는 12월 6일 저녁 점검의 제외 사유와 운영·뉴스 확인을 표시한다', () => {
   const html = adminProposalsPage(config);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-06 19:13 KST[^]*?HTTP 429[^]*?301→notfound\.html[^]*?접근 불가/);
   assert.match(html, /id="proposal-university-ai-access-support"[^]*?156792435[^]*?너무 좁음/);
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-06-evening');
-  assert.equal(row.status, '부분');
+  assert.equal(row.status, '완료');
   const audit = renderRequirementsAudit([row]);
-  assert.match(audit, /접근 불가[^]*?1356610[^]*?\/info\/tax-calendar\//);
-  assert.match(audit, /\*\*미확인\*\* — 자동차세 입력·결과 안내의 운영 반영[^]*?\/tools\/car-tax\//);
-  assert.match(audit, /\*\*미확인\*\* — 배포 후 뉴스 예약/);
+  assert.match(audit, /접근 불가/);
+  assert.match(audit, /1356610/);
+  assert.match(audit, /\/info\/tax-calendar\//);
+  assert.match(audit, /\*\*완료\*\* — 자동차세 입력·결과 안내의 운영 반영/);
+  assert.match(audit, /\/tools\/car-tax\//);
+  assert.match(audit, /\*\*완료\*\* — 필수 검사와 1차 Pages 배포/);
+  assert.match(audit, /47639208085/);
+  assert.match(audit, /\*\*완료\*\* — 배포 후 뉴스 예약 확인/);
+  assert.match(audit, /47622181022/);
+  assert.match(audit, /\*\*완료\*\* — 수동 뉴스 보완과 운영 반영/);
+  assert.match(audit, /changed=true/);
+  assert.match(audit, /47640305388/);
+  assert.match(html, /운영 반영을 확인했습니다[^]*?수동 실행은 예약 성공으로 세지 않습니다[^]*?47639208085[^]*?47640305388/);
 });
 
 test('디데이 계산기는 날짜 선택 안내를 입력란보다 먼저 보여 준다', () => {

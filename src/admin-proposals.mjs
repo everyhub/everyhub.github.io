@@ -481,7 +481,7 @@ const universityAiSupport = {
 export const latestFeatureReview = {
   reviewedAt: "2026-12-06 19:13",
   outcome: "추가 없음",
-  reason: "2026-11-06~12-05 한국에서 자동차 취득세(‘자동차 취등록세 계산기’)·상속세·근로장려금·IRP·월세·카드 공제·중도상환수수료·최우선변제금을 기존 증여세 계산기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 301→notfound.html로 집계에 접근 불가였습니다. 자동차 취득세·상속세의 이전 상대 지수를 포함한 최근 국내 검색 수요를 독립적으로 재확인하지 못했습니다. 네이버 도구 검색은 수요 집계가 아닙니다. 대학생 AI 지원과 국방반도체·바이오 CDMO는 대상이 너무 좁고, 2027년 정책금융의 개별 상품별 조건과 지원 시기는 이 발표만으로 확정할 수 없습니다. 대신 세금 일정에 연말정산 간소화자료 일괄제공 일정을 별도로 안내하고, 자동차세에 연간 보유 기준과 일할계산 미반영을 명시했습니다. 운영 반영과 배포 후 뉴스 확인은 미확인입니다.",
+  reason: "2026-11-06~12-05 한국에서 자동차 취득세(‘자동차 취등록세 계산기’)·상속세·근로장려금·IRP·월세·카드 공제·중도상환수수료·최우선변제금을 기존 증여세 계산기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 301→notfound.html로 집계에 접근 불가였습니다. 자동차 취득세·상속세의 이전 상대 지수를 포함한 최근 국내 검색 수요를 독립적으로 재확인하지 못했습니다. 네이버 도구 검색은 수요 집계가 아닙니다. 대학생 AI 지원과 국방반도체·바이오 CDMO는 대상이 너무 좁고, 2027년 정책금융의 개별 상품별 조건과 지원 시기는 이 발표만으로 확정할 수 없습니다. 대신 세금 일정에 연말정산 간소화자료 일괄제공 일정을 별도로 안내하고, 자동차세에 연간 보유 기준과 일할계산 미반영을 명시했습니다. 필수 5개 프로필 감사와 Pages 배포가 성공했고 운영 반영을 확인했습니다. 19:47 KST에 최신 성공 뉴스 예약이 직전 30분 밖이어서 수동 보완했고, 뉴스 Chromium 감사와 배포 및 운영 뉴스 반영을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
   sources: [
     { label: "Google Trends · 한국 11월 6일~12월 5일 취득세·상속세 등 비교 (HTTP 429, 접근 불가)", url: "https://trends.google.com/trends/explore?date=2026-11-06%202026-12-05&geo=KR&q=%EC%9E%90%EB%8F%99%EC%B0%A8%20%EC%B7%A8%EB%93%B1%EB%A1%9D%EC%84%B8%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%83%81%EC%86%8D%EC%84%B8%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A6%9D%EC%97%AC%EC%84%B8%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EA%B7%BC%EB%A1%9C%EC%9E%A5%EB%A0%A4%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0,IRP%20%EC%84%B8%EC%95%A1%EA%B3%B5%EC%A0%9C%20%EA%B3%84%EC%82%B0%EA%B8%B0" },
     { label: "Google Trends · 같은 기간 카드·월세 공제 등 비교 (HTTP 429, 접근 불가)", url: "https://trends.google.com/trends/explore?date=2026-11-06%202026-12-05&geo=KR&q=%EC%9B%94%EC%84%B8%20%EC%84%B8%EC%95%A1%EA%B3%B5%EC%A0%9C%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C%20%EC%86%8C%EB%93%9D%EA%B3%B5%EC%A0%9C%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%A4%91%EB%8F%84%EC%83%81%ED%99%98%EC%88%98%EC%88%98%EB%A3%8C%20%EA%B3%84%EC%82%B0%EA%B8%B0,%EC%B5%9C%EC%9A%B0%EC%84%A0%EB%B3%80%EC%A0%9C%EA%B8%88,%EC%A6%9D%EC%97%AC%EC%84%B8%20%EA%B3%84%EC%82%B0%EA%B8%B0" },
@@ -493,6 +493,9 @@ export const latestFeatureReview = {
     { label: "국세청 · 연말정산 간소화자료 일괄제공 일정", url: "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&bbsId=1028&nttSn=1356610" },
     { label: "국가법령정보센터 · 지방세법 제130조", url: "https://www.law.go.kr/법령/지방세법/제130조" },
     { label: "국가법령정보센터 · 지방세법 시행령 제126조", url: "https://www.law.go.kr/법령/지방세법시행령/제126조" },
+    { label: "1차 Pages · 필수 5개 프로필 감사 및 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47639208085" },
+    { label: "뉴스 · 최신 성공 예약 (16:18 KST 시작)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47622181022" },
+    { label: "뉴스 · 19:47 KST 수동 보완 및 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47640305388" },
   ],
 };
 
