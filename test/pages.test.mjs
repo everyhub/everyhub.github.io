@@ -554,12 +554,15 @@ test('추천과 감사는 12월 6일 저녁 점검의 제외 사유와 운영·�
   assert.match(html, /운영 반영을 확인했습니다[^]*?수동 실행은 예약 성공으로 세지 않습니다[^]*?47639208085[^]*?47640305388/);
 });
 
-test('최신 추천은 12월 7일 후보 제외와 기존 PDF 안내 개선을 표시한다', () => {
+test('최신 추천은 12월 7일 후보 제외, PDF 안내 개선과 뉴스 보완을 표시한다', () => {
   const html = adminProposalsPage(config);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-07 09:13 KST[^]*?HTTP 429[^]*?접근 불가[^]*?중복 페이지/);
   assert.match(html, /id="proposal-winter-grain-seed-supply"[^]*?156792477[^]*?너무 좁음/);
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-07-morning');
   assert.match(renderRequirementsAudit([row]), /최근 국내 도구 검색 수요 집계[^]*?156792477[^]*?PDF 페이지 추출 안내의 배포 및 운영 검증/);
+  assert.equal(row.status, '부분');
+  assert.match(html, /수동 실행은 예약 성공으로 세지 않습니다[^]*?47722814956[^]*?47712973376[^]*?47723876341/);
+  assert.match(renderRequirementsAudit([row]), /수동 뉴스 보완 및 운영 확인[^]*?47723876341[^]*?\*\*접근 불가\*\* — 예약·수동 뉴스 원본 빌드 로그/);
 });
 
 test('디데이 계산기는 날짜 선택 안내를 입력란보다 먼저 보여 준다', () => {

@@ -5,9 +5,9 @@ const requests = [
   {
     time: "2026-12-07 09:13", id: "daily-feature-review-2026-12-07-morning",
     request: "자동 기능 점검(12월 7일 09:13 예약)", status: "부분",
-    reflection: "추가 없음. 최근 한국 검색 수요 집계에 접근하지 못했고 보리·밀 정부보급종 추가 공급 도구는 너무 좁음으로 제외했습니다. 기존 PDF 페이지 추출에서는 파일 첫 장 기준과 중복 페이지 처리 방식을 입력란에 안내합니다. 추출 로직은 그대로입니다.",
-    reason: "필수 감사·Pages 배포·운영 반영 및 뉴스 예약 확인 결과는 아직 미확인입니다.",
-    links: ["https://trends.google.com/trends/explore?date=2026-11-06%202026-12-06&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%B6%94%EC%B6%9C,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792477", "https://everyhub.github.io/tools/pdf-split/"],
+    reflection: "추가 없음. 최근 한국 검색 수요 집계에 접근하지 못했고 보리·밀 정부보급종 추가 공급 도구는 너무 좁음으로 제외했습니다. 기존 PDF 페이지 추출에서는 파일 첫 장 기준과 중복 페이지 처리 방식을 입력란에 안내합니다. 추출 로직은 그대로입니다. 필수 검사, Pages 배포, 운영 PDF 동작과 관리 기록을 확인했습니다. 09:39 KST 확인 시 최신 성공 뉴스 예약(07:54 KST)이 직전 30분 밖이어서 수동 보완했습니다. 뉴스 Chromium 감사와 배포가 성공했고 운영 뉴스 14개 피드·112건을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
+    reason: "검색 집계·PDF 및 QR 공식 원문 일부·뉴스 원본 빌드 로그는 접근 불가입니다. 뉴스 수집 결과는 Actions 빌드 주석과 운영 스냅샷에서 확인했습니다.",
+    links: ["https://trends.google.com/trends/explore?date=2026-11-06%202026-12-06&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%B6%94%EC%B6%9C,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94", "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792477", "https://everyhub.github.io/tools/pdf-split/", "https://github.com/everyhub/everyhub.github.io/actions/runs/47722814956", "https://github.com/everyhub/everyhub.github.io/actions/runs/47712973376", "https://github.com/everyhub/everyhub.github.io/actions/runs/47723876341"],
   },
   { time: "2026-12-06 12:39", id: "homepage-privacy-notice", request: "메인 화면 맨 아래에만 정책 안내 링크 추가", status: "완료", reflection: "사용자 요청으로 한 페이지에 입력값 처리, 광고와 쿠키, 시행일만 안내합니다. 링크는 메인 하단에만 두고 확인 버튼이나 팝업을 넣지 않았습니다.", links: ["https://everyhub.github.io/"] },
   { time: "2026-12-06 11:25", id: "adsense-content-quality", request: "애드센스 ‘가치가 별로 없는 콘텐츠’ 조치", status: "부분", reflection: "숫자별 상세 주소 140개와 뉴스 5개는 유지하되 검색 색인 대상과 XML 사이트맵에서 제외하고, 대표 계산기 10곳에 공식 기준과 단계별 풀이 예시를 추가했습니다.", reason: "사이트 검토 결과와 실제 이용자 관심은 운영 배포와 별개이며 아직 확인하지 못했습니다.", links: ["https://support.google.com/adsense/answer/12176698", "https://everyhub.github.io/sitemap.xml", "https://everyhub.github.io/tools/electricity-bill/"] },

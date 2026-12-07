@@ -503,7 +503,7 @@ const grainSeedSupply = { label: "국립종자원 · 보리·밀 정부보급종
 export const latestFeatureReview = {
   reviewedAt: "2026-12-07 09:13",
   outcome: "추가 없음",
-  reason: "한국 2026-11-06~12-06의 ‘PDF 페이지 번호 넣기’·‘QR 코드 리더’를 기존 ‘PDF 페이지 추출’과 비교했으나 Google Trends HTTP 429와 네이버 데이터랩 오류 화면·모바일 DNS 오류로 비교 집계에 접근할 수 없었습니다. 급상승 RSS 10건에 비교 검색어가 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 찾은 Adobe·iLovePDF 도구는 검색 수요 집계가 아닙니다. Adobe·ISO·덴소웨이브 원문은 DNS 조회 실패로 접근 불가입니다. 보리·밀 정부보급종 추가 공급 안내 도구는 늦게 파종하는 농가 대상이라 너무 좁음으로 제외합니다. 대신 기존 PDF 페이지 추출 입력란에 파일 첫 장 기준과 중복 페이지의 최초 위치 유지 안내를 추가했습니다. 추출 로직은 그대로입니다. 필수 감사·Pages 배포·운영 및 뉴스 예약 확인 결과는 아직 미확인입니다.",
+  reason: "한국 2026-11-06~12-06의 ‘PDF 페이지 번호 넣기’·‘QR 코드 리더’를 기존 ‘PDF 페이지 추출’과 비교했으나 Google Trends HTTP 429와 네이버 데이터랩 오류 화면·모바일 DNS 오류로 비교 집계에 접근할 수 없었습니다. 급상승 RSS 10건에 비교 검색어가 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 찾은 Adobe·iLovePDF 도구는 검색 수요 집계가 아닙니다. Adobe·ISO·덴소웨이브 원문은 DNS 조회 실패로 접근 불가입니다. 보리·밀 정부보급종 추가 공급 안내 도구는 늦게 파종하는 농가 대상이라 너무 좁음으로 제외합니다. 대신 기존 PDF 페이지 추출 입력란에 파일 첫 장 기준과 중복 페이지의 최초 위치 유지 안내를 추가했습니다. 추출 로직은 그대로입니다. 필수 브라우저 5개 프로필 감사·Pages 배포와 운영 네 화면 너비에서 추출 순서·중복·입력 검증·초기화를 확인했습니다. 09:39 KST 기준 최신 성공 뉴스 예약(07:54 KST 시작)이 직전 30분 밖이어서 09:39 KST 수동 보완했습니다. 뉴스 Chromium 감사·배포에 성공했고 운영 뉴스는 14개 피드·112건입니다. 수동 보완의 기사 112건·피드 실패 0건은 Actions 주석으로 확인했고 원본 로그는 접근 불가입니다. 수동 실행은 예약 성공으로 세지 않습니다.",
   sources: [
     { label: "Google Trends · 한국 11월 6일~12월 6일 도구 비교 (API HTTP 429, 접근 불가)", url: "https://trends.google.com/trends/explore?date=2026-11-06%202026-12-06&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%B6%94%EC%B6%9C,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94" },
     { label: "한국 급상승 검색 RSS · 10건", url: "https://trends.google.com/trending/rss?geo=KR" },
@@ -514,6 +514,9 @@ export const latestFeatureReview = {
     { label: "ISO · PDF 표준 (접근 불가)", url: "https://www.iso.org/standard/75839.html" },
     { label: "덴소웨이브 · QR 코드 공식 사이트 (접근 불가)", url: "https://www.qrcode.com/en/" },
     grainSeedSupply,
+    { label: "PDF 추출 안내 · Pages 필수 감사와 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47722814956" },
+    { label: "뉴스 · 최신 성공 예약 (07:54 KST 시작)", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47712973376" },
+    { label: "뉴스 · 09:39 KST 수동 보완과 배포", url: "https://github.com/everyhub/everyhub.github.io/actions/runs/47723876341" },
   ],
 };
 
