@@ -478,7 +478,7 @@ const universityAiSupport = {
   label: "교육부 · 대학생 인공지능(AI) 활용 지원",
   url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792435",
 };
-export const latestFeatureReview = {
+export const decSixthEveningReview = {
   reviewedAt: "2026-12-06 19:13",
   outcome: "추가 없음",
   reason: "2026-11-06~12-05 한국에서 자동차 취득세(‘자동차 취등록세 계산기’)·상속세·근로장려금·IRP·월세·카드 공제·중도상환수수료·최우선변제금을 기존 증여세 계산기와 비교하려 했으나 Google Trends HTTP 429, 네이버 데이터랩 301→notfound.html로 집계에 접근 불가였습니다. 자동차 취득세·상속세의 이전 상대 지수를 포함한 최근 국내 검색 수요를 독립적으로 재확인하지 못했습니다. 네이버 도구 검색은 수요 집계가 아닙니다. 대학생 AI 지원과 국방반도체·바이오 CDMO는 대상이 너무 좁고, 2027년 정책금융의 개별 상품별 조건과 지원 시기는 이 발표만으로 확정할 수 없습니다. 대신 세금 일정에 연말정산 간소화자료 일괄제공 일정을 별도로 안내하고, 자동차세에 연간 보유 기준과 일할계산 미반영을 명시했습니다. 필수 5개 프로필 감사와 Pages 배포가 성공했고 운영 반영을 확인했습니다. 19:47 KST에 최신 성공 뉴스 예약이 직전 30분 밖이어서 수동 보완했고, 뉴스 Chromium 감사와 배포 및 운영 뉴스 반영을 확인했습니다. 수동 실행은 예약 성공으로 세지 않습니다.",
@@ -499,7 +499,37 @@ export const latestFeatureReview = {
   ],
 };
 
+const grainSeedSupply = { label: "국립종자원 · 보리·밀 정부보급종 추가 공급", url: "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792477" };
+export const latestFeatureReview = {
+  reviewedAt: "2026-12-07 09:13",
+  outcome: "추가 없음",
+  reason: "한국 2026-11-06~12-06의 ‘PDF 페이지 번호 넣기’·‘QR 코드 리더’를 기존 ‘PDF 페이지 추출’과 비교했으나 Google Trends HTTP 429와 네이버 데이터랩 오류 화면·모바일 DNS 오류로 비교 집계에 접근할 수 없었습니다. 급상승 RSS 10건에 비교 검색어가 없었지만 수요가 없다는 뜻은 아닙니다. 네이버에서 찾은 Adobe·iLovePDF 도구는 검색 수요 집계가 아닙니다. Adobe·ISO·덴소웨이브 원문은 DNS 조회 실패로 접근 불가입니다. 보리·밀 정부보급종 추가 공급 안내 도구는 늦게 파종하는 농가 대상이라 너무 좁음으로 제외합니다. 대신 기존 PDF 페이지 추출 입력란에 파일 첫 장 기준과 중복 페이지의 최초 위치 유지 안내를 추가했습니다. 추출 로직은 그대로입니다. 필수 감사·Pages 배포·운영 및 뉴스 예약 확인 결과는 아직 미확인입니다.",
+  sources: [
+    { label: "Google Trends · 한국 11월 6일~12월 6일 도구 비교 (API HTTP 429, 접근 불가)", url: "https://trends.google.com/trends/explore?date=2026-11-06%202026-12-06&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%B6%94%EC%B6%9C,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94" },
+    { label: "한국 급상승 검색 RSS · 10건", url: "https://trends.google.com/trending/rss?geo=KR" },
+    { label: "네이버 데이터랩 · 오류 화면 (접근 불가)", url: "https://datalab.naver.com/keyword/trendSearch.naver" },
+    { label: "모바일 네이버 데이터랩 · DNS 조회 실패 (접근 불가)", url: "https://m.datalab.naver.com/" },
+    { label: "네이버 · 동종 PDF 웹 도구 검색", url: "https://search.naver.com/search.naver?query=%EC%98%A8%EB%9D%BC%EC%9D%B8%20PDF%20%EC%AA%BD%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0" },
+    { label: "Adobe · PDF 페이지 번호 도구 (접근 불가)", url: "https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html" },
+    { label: "ISO · PDF 표준 (접근 불가)", url: "https://www.iso.org/standard/75839.html" },
+    { label: "덴소웨이브 · QR 코드 공식 사이트 (접근 불가)", url: "https://www.qrcode.com/en/" },
+    grainSeedSupply,
+  ],
+};
+
 export const adminProposals = [
+  {
+    id: "winter-grain-seed-supply",
+    title: "보리·밀 정부보급종 추가 공급 안내 도구",
+    what: "늦파종용 보리·밀 보급종의 추가 공급을 안내하는 후보입니다.",
+    why: { text: "국립종자원이 보리·밀 정부보급종의 추가 공급을 발표했습니다.", sources: [grainSeedSupply] },
+    officialSources: [grainSeedSupply],
+    scope: "보리·밀을 늦게 파종하는 농가의 추가 공급에 한정됩니다.",
+    risks: "전국 공급 공지를 개별 농가의 배정이나 재고 보장으로 해석하면 안 됩니다.",
+    createdAt: "2026-12-07 09:13",
+    status: "제외",
+    decision: "너무 좁음: 보리·밀을 늦게 파종하는 농가에 한정됩니다.",
+  },
   {
     id: "university-ai-access-support",
     title: "대학생 AI 활용 지원 안내",

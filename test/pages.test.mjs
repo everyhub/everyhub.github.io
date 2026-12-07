@@ -17,7 +17,7 @@ import { examplePages, medianPages, navigationGroups } from '../src/navigation.m
 import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from '../src/admin-pages.mjs';
 import { officialValueEvidence } from '../src/official-value-evidence.mjs';
 import { adminTimeline, auditEvidenceLabel, auditRequest, hasCompletionEvidence, renderRequirementsAudit, sortAdminTimeline } from '../src/admin-log.mjs';
-import { adminProposals, decFifthAfternoonReview, decFifthEveningReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decSixthAfternoonReview, decSixthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
+import { adminProposals, decFifthAfternoonReview, decFifthEveningReview, decFifthMorningReview, decFourthAfternoonReview, decFourthEveningReview, decFourthMorningReview, decSixthAfternoonReview, decSixthEveningReview, decSixthMorningReview, decThirdEveningReview, sortAdminProposals } from '../src/admin-proposals.mjs';
 
 const config = { baseURL: 'https://example.com/salary-calc/' };
 
@@ -376,6 +376,7 @@ test('PDF 페이지 추출은 입력란에 연결된 범위 예를 표시한다'
   assert.match(html, /<input name="pages"[^>]*placeholder="1, 3-5" aria-describedby="pdf-page-range-help"/);
   assert.match(html, /id="pdf-page-range-help"[^>]*>[^<]*1, 3-5를 입력하면 1, 3, 4, 5쪽을 추출합니다/);
   assert.match(html, /전각 숫자와 구분 기호\(예: １，３－５\)도 입력할 수 있습니다/);
+  assert.match(html, /id="pdf-page-range-help"[^>]*>[^<]*문서에 인쇄된 번호가 아니라 PDF 파일의 첫 장을 1로 셉니다\.[^<]*같은 쪽을 여러 번 입력해도 처음 지정한 위치에 한 번만 들어갑니다\./);
 });
 test('주거 사례 제목과 도입문은 금액과 원 단위를 함께 줄바꿈한다', () => {
   const pages = extraPages(config);
@@ -531,8 +532,8 @@ test('12월 6일 오후 추천은 추가 없음과 덕적도 시범운영 제외
   assert.match(renderRequirementsAudit([row]), /47614018655[^]*?47585227382[^]*?47614817258[^]*?접근 불가/);
 });
 
-test('최신 추천과 감사는 12월 6일 저녁 점검의 제외 사유와 운영·뉴스 확인을 표시한다', () => {
-  const html = adminProposalsPage(config);
+test('추천과 감사는 12월 6일 저녁 점검의 제외 사유와 운영·뉴스 확인을 표시한다', () => {
+  const html = adminProposalsPage(config, adminProposals, decSixthEveningReview);
   assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-06 19:13 KST[^]*?HTTP 429[^]*?301→notfound\.html[^]*?접근 불가/);
   assert.match(html, /id="proposal-university-ai-access-support"[^]*?156792435[^]*?너무 좁음/);
   const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-06-evening');
@@ -551,6 +552,14 @@ test('최신 추천과 감사는 12월 6일 저녁 점검의 제외 사유와 �
   assert.match(audit, /changed=true/);
   assert.match(audit, /47640305388/);
   assert.match(html, /운영 반영을 확인했습니다[^]*?수동 실행은 예약 성공으로 세지 않습니다[^]*?47639208085[^]*?47640305388/);
+});
+
+test('최신 추천은 12월 7일 후보 제외와 기존 PDF 안내 개선을 표시한다', () => {
+  const html = adminProposalsPage(config);
+  assert.match(html, /최근 점검: 추가 없음[^]*?2026-12-07 09:13 KST[^]*?HTTP 429[^]*?접근 불가[^]*?중복 페이지/);
+  assert.match(html, /id="proposal-winter-grain-seed-supply"[^]*?156792477[^]*?너무 좁음/);
+  const row = adminTimeline.find(({ id }) => id === 'daily-feature-review-2026-12-07-morning');
+  assert.match(renderRequirementsAudit([row]), /최근 국내 도구 검색 수요 집계[^]*?156792477[^]*?PDF 페이지 추출 안내의 배포 및 운영 검증/);
 });
 
 test('디데이 계산기는 날짜 선택 안내를 입력란보다 먼저 보여 준다', () => {
