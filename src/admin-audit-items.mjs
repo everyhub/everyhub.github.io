@@ -8,6 +8,9 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
+  'portrait-primary-2026-12-19': [
+    open('전신 인물의 윤곽과 단체 사진 옵션', '중심 인물 자동 선택과 옵션 전환을 검사합니다. 서로 붙어 있는 인물은 한 영역으로 인식할 수 있습니다.', '부분', [site + '/tools/background-removal/']),
+  ],
   'portrait-auto-hair-2026-12-19': [
     open('인물 자동 기본값과 잔머리 보정', '공개 예제로 비교했으며 배포 후 운영 주소의 기본 모델과 PNG를 확인합니다.', '부분', [site + '/tools/background-removal/']),
   ],
