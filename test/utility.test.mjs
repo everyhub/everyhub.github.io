@@ -56,7 +56,7 @@ test('공개 도구는 광고 없이 렌더링하고 편집기와 Worker를 같�
   const hubs = new Set(['tools/', ...utilityGroups.map(({ path }) => path)]);
   for (const { path, html } of pages) {
     assert.ok(html.includes(`rel="canonical" href="https://example.com/subpath/${path}"`));
-    const noConnection = ['tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/stress-dsr/', 'tools/energy-requirement/', 'tools/car-tax/', 'tools/electricity-bill/', 'tools/timer-stopwatch/'].includes(path);
+    const noConnection = ['tools/background-removal/', 'tools/photo-location/', 'tools/csv-json-converter/', 'tools/deposit-interest/', 'tools/loan-interest/', 'tools/stress-dsr/', 'tools/energy-requirement/', 'tools/car-tax/', 'tools/electricity-bill/', 'tools/timer-stopwatch/'].includes(path);
     assert.ok(html.includes(noConnection ? "connect-src 'none'" : "connect-src 'self'"), path);
     assert.doesNotMatch(html, /googlesyndication|Google AdSense/);
     if (!hubs.has(path)) {
@@ -66,7 +66,7 @@ test('공개 도구는 광고 없이 렌더링하고 편집기와 Worker를 같�
   }
   const entry = new URL('../src/background-removal/', import.meta.url);
   const [editor, app, worker] = await Promise.all(['index.html', 'app.js', 'worker.js'].map((path) => readFile(new URL(path, entry), 'utf8')));
-  assert.match(editor, /connect-src 'self'/);
+  assert.match(editor, /connect-src 'none'/);
   assert.match(editor, /name="robots" content="noindex"/);
   assert.match(app, /new Worker\(new URL\('worker\.js', assetBase\)\)/);
   assert.doesNotMatch(app, /serviceWorker|localStorage|sessionStorage|indexedDB|fetch\(/);

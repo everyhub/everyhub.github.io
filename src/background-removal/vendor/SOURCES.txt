@@ -1,11 +1,19 @@
 Background remover derived from the existing 누끼 project, revision
-462df8b1da41b26f5173673930fc77f1b01985bf. The model files and runtime binaries
+462df8b1da41b26f5173673930fc77f1b01985bf. Its three original models and runtime binaries
 are unchanged from that revision.
 
 ormbg (schirrmacher), ONNX: https://huggingface.co/onnx-community/ormbg-ONNX
 MODNet (ZHKKKe), ONNX: https://huggingface.co/Xenova/modnet
 ViTMatte (HUST Vision Lab): https://huggingface.co/hustvl/vitmatte-small-composition-1k
 All three model distributions identify their license as Apache-2.0.
+
+U²-Net-small (u2netp), ONNX: https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+Source and pretrained weights: https://github.com/xuebinqin/U-2-Net (Apache-2.0;
+weight license confirmed by its author at https://github.com/xuebinqin/U-2-Net/issues/208).
+We distribute the original rembg conversion, without changes to the file.
+SHA-256: 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+Qin et al., U2-Net: Going Deeper with Nested U-Structure for Salient Object
+Detection, Pattern Recognition 106 (2020), 107404.
 
 ONNX Runtime Web 1.31.1 (Microsoft): https://github.com/microsoft/onnxruntime
 Upstream dependency notices: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
