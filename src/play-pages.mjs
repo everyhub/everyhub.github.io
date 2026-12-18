@@ -1,4 +1,4 @@
-import { layout, sourcesHTML } from './pages.mjs';
+import { escape, layout, sourcesHTML } from './pages.mjs';
 import { brand } from './tool-specs.mjs';
 import { playItems, playPath, playTools } from './play-config.mjs';
 import { lunarSources } from './lunar-calendar.mjs';
@@ -106,6 +106,17 @@ const activities = {
       <svg role="img" aria-label="사다리 연결도"></svg><div class="play-ladder-matches"></div></section>`),
 };
 
+const playUsage = {
+  'new-year-countdown': ['해외에 있는 친구와 새해 인사를 함께하려면 한국 시간으로 새해가 되는 순간을 확인하고 상대 지역의 자정과 구분하세요.', '새해까지 남은 시간은 기기의 현재 시점을 사용합니다. 시계가 틀리거나 절전 상태라면 화면 값이 늦게 갱신될 수 있습니다.'],
+  'resolution-card': ['“일주일에 세 번 산책하기”처럼 기간과 행동이 분명한 다짐을 써 보세요. 카드 만들기를 누른 뒤 글자가 모두 들어갔는지 미리보기에서 확인하고 PNG를 저장할 수 있습니다.', '카드를 공개할 예정이라면 이름, 전화번호, 주소 등의 정보가 들어 있지 않은지 확인하세요. 저장한 이미지는 기기의 사진 앱에서 다시 열 수 있습니다.'],
+  'year-in-review': ['올해 가장 기억에 남은 순간, 새로 해낸 일, 내년의 나에게 하는 말을 짧게 적으면 서로 다른 세 가지 경험을 한 장에 기록할 수 있습니다.', '세 질문을 전부 채울 필요는 없습니다. 나중에 다시 읽을 수 있도록 구체적인 계기나 감정을 담고, 카드에 잘 들어갔는지 미리 확인한 뒤 저장하세요.'],
+  'secret-santa': ['네 명이 함께 선물을 준비한다면 이름 네 개를 각각 입력하고 한 기기에서 한 사람씩 자신의 배정 결과만 확인하세요. 각자 확인을 끝낸 뒤 결과를 가리고 다음 상대에게 넘겨 주세요.', '배정은 현재 화면에서만 유지됩니다. 페이지를 새로고침하거나 다시 배정하면 이전 결과를 찾을 수 없으므로 모두가 확인할 때까지 화면을 유지하세요.'],
+  roulette: ['점심 메뉴를 정할 때 김밥, 비빔밥, 국수를 후보로 적고 룰렛을 돌려 하나를 정할 수 있습니다. 후보 목록은 결과를 뽑기 전에 함께 확인하세요.', '결과가 마음에 들지 않아 반복해서 돌리면 처음 정한 추첨 목적과 달라질 수 있습니다. 중요한 추첨에는 사전에 규칙과 기록 방식을 정하세요.'],
+  'team-draw': ['일곱 명이 세 팀으로 게임을 하려면 참가 인원 7명과 팀 수 3을 설정하세요. 결과 팀은 3명, 2명, 2명으로 나뉩니다.', '친구 관계, 실력, 역할은 자동으로 고려하지 않습니다. 균형이 필요한 경기라면 추첨 전에 팀 수와 별도의 배정 규칙을 정하세요.'],
+  'prompt-fortune-cookie': ['새로운 아이디어가 떠오르지 않을 때 관심 있는 주제를 선택하고 쿠키를 깨 보세요. 뽑은 질문을 읽은 뒤 원하는 AI에 복사해서 필요한 맥락을 덧붙이면 대화를 시작할 수 있습니다.', '외부 AI 서비스로 이동하기 전에 복사된 질문에 개인정보나 회사 내부 정보가 들어 있지 않은지 확인하세요. 답변은 사용하는 AI의 기능과 입력 내용에 따라 달라집니다.'],
+  'ladder-draw': ['세 명이 역할을 나눌 때 참가자 세 명과 도착 칸에 발표, 기록, 자료 찾기를 입력하세요. 사다리를 만든 뒤 참가자를 선택하면 결과와 이동 경로를 확인할 수 있습니다.', '도착 칸에 같은 결과를 두 번 입력하면 해당 결과가 두 명에게 돌아갈 수 있습니다. 당첨자 한 명을 뽑으려면 당첨 칸 하나와 나머지 미당첨 칸을 미리 정하세요.'],
+};
+
 export function playPages(config) {
   const home = layout({
     config, root: '../', path: playPath, title: `놀이 | ${brand}`,
@@ -129,6 +140,7 @@ export function playPages(config) {
       <noscript><p>이 놀이를 이용하려면 자바스크립트를 켜 주세요.</p></noscript>
       ${activities[id]}
       ${details[id] ?? ''}
+      ${playUsage[id] ? `<section class="panel"><h2>이렇게 활용해 보세요</h2>${playUsage[id].map((paragraph) => `<p>${escape(paragraph)}</p>`).join('')}</section>` : ''}
       <p class="play-disclosure">${id === 'prompt-fortune-cookie'
         ? '에브리허브는 뽑은 질문을 저장하거나 AI 서비스로 보내지 않습니다. 링크를 누르면 해당 서비스가 새 탭에서 열립니다.'
         : '입력한 내용은 저장하거나 서버로 보내지 않습니다.'}</p>`,

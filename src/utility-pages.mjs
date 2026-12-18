@@ -1,8 +1,9 @@
-import { calculationGuideHTML, faqHTML, layout, sourcesHTML } from './pages.mjs';
+import { calculationGuideHTML, escape, faqHTML, layout, sourcesHTML } from './pages.mjs';
 import { brand } from './tool-specs.mjs';
 import { utilityGroups, utilitySections } from './utility-config.mjs';
 import { dateInput, extraUtilityForms } from './utility-forms.mjs';
 import { maxArea } from './utility.mjs';
+import { utilityUsage } from './utility-usage.mjs';
 
 const root = '../../';
 const toolIntro = '글쓰기, 이미지·PDF, 날짜·시간, 생활 계산과 개발 도구를 브라우저에서 바로 사용하세요. 파일과 입력값은 서버로 보내지 않습니다.';
@@ -80,7 +81,7 @@ export function utilityPages(config) {
     main: `<h1>도구</h1><p class="intro">${toolIntro}</p>${cards(utilityGroups, '../')}`,
   });
   const groups = utilityGroups.map(({ name, path, description }) => ({ path, html: layout({
-    config, root, path, title: `${name} 도구 모음 | ${brand}`, description, localOnly: true,
+    config, root, path, title: `${name.endsWith('도구') ? name : `${name} 도구`} 모음 | ${brand}`, description, localOnly: true,
     main: `<p class="eyebrow"><a href="${root}tools/">도구</a></p><h1>${name}</h1><p class="intro">${description}</p>
     ${cards(utilitySections.filter(({ group }) => group === name), root)}`,
   }) }));
@@ -97,6 +98,7 @@ export function utilityPages(config) {
       ${tableConverter || id === 'photo-location' ? '' : '<p class="error utility-error" role="alert"></p>'}
       <output class="utility-result"${tableConverter ? ' data-copy-exact aria-live="off"' : ' aria-live="polite"'}></output>`}</form></section>`}
     ${calculationGuideHTML(id)}
+    ${utilityUsage[id] ? `<section class="panel"><h2>사용 예시와 확인할 점</h2>${utilityUsage[id].map((paragraph) => `<p>${escape(paragraph)}</p>`).join('')}</section>` : ''}
     ${sources ? `<section class="panel"><h2>공식 자료</h2>${sourceNote ? `<p class="note">${sourceNote}</p>` : ''}${sourcesHTML(sources)}</section>` : ''}
     ${faqHTML(faq)}`;
     return { path, html: layout({

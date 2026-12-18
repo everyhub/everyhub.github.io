@@ -46,6 +46,7 @@ export const insurance2027 = {
 
 export const insurance2027Sources = [
   { name: '국민연금공단 · 연도별 보험료율 (2026년 가입자 가이드북)', url: 'https://www.nps.or.kr/html/download/memberGuide2026.pdf', effective: '2027-01-01' },
+  { name: '보건복지부 고시 제2026-31호 · 2027년 6월까지 국민연금 기준소득월액', url: 'https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000274228', effective: '2026-07-01' },
   { name: '보건복지부 · 2027년도 건강보험료율 결정', url: 'https://www.mohw.go.kr/gallery.es?act=view&bid=0003&list_no=380402&mid=a10607030000', effective: '2027-01-01' },
   { name: '보건복지부 · 2027년도 장기요양보험료율 결정', url: 'https://www.mohw.go.kr/gallery.es?act=view&bid=0003&list_no=380579&mid=a10505000000', effective: '2027-01-01' },
 ];

@@ -163,7 +163,11 @@ function wishTreePage(config) {
           <canvas class="wish-canvas" width="420" height="432" aria-hidden="true"></canvas>
           <p class="wish-scene-caption">소원 하나하나가 모여 트리가 돼요.</p>
         </section>
-      </div>`,
+      </div>
+      <section class="panel"><h2>소원 트리 이용 방법</h2>
+        <p>올해 고마웠던 일이나 내년에 이루고 싶은 일을 한 문장으로 적고 소원 달기를 누르세요. 여러 소원을 입력하면 새로운 장식이 더해집니다. 화면의 예시 소원은 트리를 꾸미기 위해 미리 준비한 문구입니다.</p>
+        <p>소원은 현재 브라우저에만 남습니다. 함께 있는 사람과 화면을 보며 소원을 나눌 수 있고, 내 기록을 지우려면 초기화를 사용하세요.</p>
+      </section>`,
   }) };
 }
 
