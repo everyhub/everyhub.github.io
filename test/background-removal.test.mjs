@@ -2,11 +2,24 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { guidedAlpha, matteRegion } from '../src/background-removal/mask-quality.mjs';
+import { guidedAlpha, matteRegion, strandAlpha } from '../src/background-removal/mask-quality.mjs';
 import { fingerprintAssets } from '../build-assets.mjs';
 
 const root = new URL('../src/background-removal/', import.meta.url);
 const read = name => readFile(new URL(name, root), 'utf8');
+
+test('인물 자동은 한 번의 추론으로 잔머리를 다듬고 저대비 경계와 불투명한 옷을 보호한다', async () => {
+  const html = await read('index.html');
+  assert.match(html, /name="model" value="portrait" checked/);
+  assert.doesNotMatch(html, /id="precise" checked/);
+  const samples = [10,10,10,0.5, 110,110,110,0.5];
+  assert.ok(strandAlpha(0.05, 60,60,60, samples, 0) > 0.7);
+  assert.ok(strandAlpha(0.5, 220,220,220, samples, 0) < 0.1);
+  assert.equal(strandAlpha(1, 220,220,220, samples, 0), 1);
+  assert.equal(strandAlpha(0.4, 40,40,40, [10,10,10,0.5, 11,11,11,0.5], 0), 0.4);
+  const fp32 = await readFile(new URL('models/modnet-fp32.onnx', root));
+  assert.equal(createHash('sha256').update(fp32).digest('hex'), '07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9');
+});
 
 test('정밀 보정은 경계가 있을 때만 실행하고 작은 피사체 주변에 여백을 둔다', () => {
   const trimap = new Float32Array(512 * 512);
@@ -40,7 +53,7 @@ test('누끼의 이미지 처리 경로는 저장소·공유 API를 쓰지 않�
   assert.equal(worker.match(/\bfetch\s*\(/g)?.length, 1);
   assert.doesNotMatch(worker.slice(worker.indexOf("if (type === 'run')")), /getSession\(|fetch\(/);
   assert.deepEqual([...worker.matchAll(/url: '([^']+)'/g)].map(m => m[1]).sort(),
-    ['models/modnet.onnx', 'models/ormbg.onnx', 'models/u2netp.onnx', 'models/vitmatte.onnx']);
+    ['models/modnet-fp32.onnx', 'models/ormbg.onnx', 'models/u2netp.onnx', 'models/vitmatte.onnx']);
   const fast = await readFile(new URL('models/u2netp.onnx',root));
   assert.equal(createHash('sha256').update(fast).digest('hex'), '309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8');
 });

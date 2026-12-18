@@ -9,6 +9,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1f2330">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2330'/%3E%3Ccircle cx='16' cy='11' r='5' fill='white'/%3E%3Cpath d='M6 27a10 9 0 0 1 20 0' fill='white'/%3E%3C/svg%3E">
   <title>누끼 · 로컬 배경 제거</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -23,9 +24,9 @@
       <div class="field model-field">
         <span class="label">모드</span>
         <div class="seg" role="radiogroup" aria-label="모드">
-          <label><input type="radio" name="model" value="general" checked><span>일반 <small>전신·사물 (권장)</small></span></label>
+          <label><input type="radio" name="model" value="portrait" checked><span>인물 자동 <small>잔머리 보정</small></span></label>
+          <label><input type="radio" name="model" value="general"><span>일반 <small>사물·동물</small></span></label>
           <label><input type="radio" name="model" value="fast"><span>빠른 일반 <small>단순한 배경</small></span></label>
-          <label><input type="radio" name="model" value="portrait"><span>얼굴·상반신 <small>빠름</small></span></label>
         </div>
       </div>
       <div class="field">
@@ -38,8 +39,8 @@
         </div>
       </div>
       <div class="field precise">
-        <label class="precise-option"><input type="checkbox" id="precise" checked><span>정밀 보정 <small>머리카락·털</small></span></label>
-        <p class="hint">AI가 머리카락·털 경계를 한 번 더 살피고 가장자리에 남은 배경색을 줄입니다. 기본 결과를 먼저 보여 주고 정밀 보정을 이어서 진행합니다. 처음 한 번 27MB를 더 받습니다.</p>
+        <label class="precise-option"><input type="checkbox" id="precise"><span>추가 정밀 보정 <small>선택</small></span></label>
+        <p class="hint">인물 자동은 사진을 열면 잔머리와 윤곽까지 한 번에 보정합니다. 배경이 복잡하거나 털이 가늘면 추가 정밀 보정을 켜세요. 기본 결과가 먼저 보이고 보정이 이어집니다. 별도 모델(27MB)을 받아 시간이 더 걸립니다.</p>
       </div>
       <div class="field refine">
         <span class="label">잔여물 제거</span>

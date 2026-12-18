@@ -8,6 +8,9 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
+  'portrait-auto-hair-2026-12-19': [
+    open('인물 자동 기본값과 잔머리 보정', '공개 예제로 비교했으며 배포 후 운영 주소의 기본 모델과 PNG를 확인합니다.', '부분', [site + '/tools/background-removal/']),
+  ],
   'background-removal-performance-2026-12-18': [
     open('빠른 일반 모델과 정밀 보정 결과 재사용', '테스트 사진과 합성 이미지로 처리 시간을 비교했습니다. 실제 운영 주소에서 모드 전환을 확인합니다.', '부분', [site + '/tools/background-removal/']),
     open('이미지의 외부 전송과 학습 차단', '추론 전용 모델과 고정된 파일 요청 경로를 점검했습니다. 로컬 브라우저 3종에서 오프라인 배경 제거와 PNG 저장 시 요청 0건을 확인했으며 운영 검증이 남았습니다.', '부분', [site + '/assets/background-removal/']),

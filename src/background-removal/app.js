@@ -1,12 +1,12 @@
 'use strict';
 /* 모든 처리는 메모리 안에서만 이뤄집니다. 이미지 데이터를 fetch/XHR/storage에 넘기는 코드는 없습니다. */
 
-import { guidedAlpha, matteRegion } from './mask-quality.mjs';
+import { guidedAlpha, matteRegion, strandAlpha } from './mask-quality.mjs';
 
 const MAX_PIXELS = 16_000_000; // iOS 캔버스 한도 내로 유지
 const PRECISE_MAX_PIXELS = 1_048_576;
-const MODEL_LABEL = { general: '일반 모델', fast: '빠른 일반 모델', portrait: '인물 모델', matte: '정밀 보정 모델' };
-const MODEL_SIZE = { general: '44MB', fast: '4.6MB', portrait: '7MB', matte: '27MB' };
+const MODEL_LABEL = { general: '일반 모델', fast: '빠른 일반 모델', portrait: '인물 자동', matte: '정밀 보정 모델' };
+const MODEL_SIZE = { general: '44MB', fast: '4.6MB', portrait: '26MB', matte: '27MB' };
 
 const $ = (s) => document.querySelector(s);
 const listEl = $('#list');
@@ -158,9 +158,7 @@ function inputSize(model, w, h) {
   if (model === 'general') return [1024, 1024];
   if (model === 'fast') return [320, 320];
   const r32 = (v) => Math.max(32, Math.round(v / 32) * 32);
-  let s = 512 / Math.min(w, h);
-  const long = Math.max(w, h) * s;
-  if (long > 1536) s *= 1536 / long;
+  const s = Math.min(512 / Math.min(w, h), 800 / Math.max(w, h));
   return [r32(w * s), r32(h * s)];
 }
 
@@ -382,6 +380,56 @@ function boxBlur(data, w, h, radius, channels = 1) {
   return output;
 }
 
+function enhancePortrait(src, mask) {
+  const { width: mw, height: mh, alpha } = mask;
+  const [w, h] = workSize(src.width, src.height);
+  const canvas = makeCanvas(mw, mh);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0, mw, mh);
+  const low = ctx.getImageData(0, 0, mw, mh).data;
+  // Average colour * confidence in a narrow band around the model contour.
+  const samples = new Float32Array(mw * mh * 8);
+  for (let i = 0; i < alpha.length; i++) {
+    const a = alpha[i], f = a ** 3, b = (1 - a) ** 3;
+    const p = i * 4, q = i * 8;
+    for (let c = 0; c < 3; c++) {
+      samples[q + c] = low[p + c] * f;
+      samples[q + 4 + c] = low[p + c] * b;
+    }
+    samples[q + 3] = f;
+    samples[q + 7] = b;
+  }
+  const local = boxBlur(samples, mw, mh, 19, 8);
+  canvas.width = w;
+  canvas.height = h;
+  ctx.drawImage(src, 0, 0, w, h);
+  const fringe = ctx.getImageData(0, 0, w, h);
+  const guide = fringe.data;
+  const output = resizeBilinear(alpha, mw, mh, w, h);
+  for (let y = 0; y < h; y++) {
+    const row = Math.floor((y + 0.5) * mh / h) * mw;
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x, p = i * 4;
+      const q = 8 * (row + Math.floor((x + 0.5) * mw / w));
+      output[i] = strandAlpha(output[i], guide[p], guide[p + 1], guide[p + 2], local, q);
+      const a = output[i], f = local[q + 3], b = local[q + 7];
+      guide[p + 3] = 0;
+      if (a < 0.01 || a > 0.99 || f < 0.025 || b < 0.025) continue;
+      // Reuse the local colour estimates for spill suppression. Only the
+      // uncertain contour receives a correction, leaving skin and clothing intact.
+      let error = 0;
+      for (let c = 0; c < 3; c++) {
+        const fg = local[q + c] / f, bg = local[q + 4 + c] / b;
+        error += (guide[p + c] - a * fg - (1 - a) * bg) ** 2;
+        guide[p + c] += Math.max(-70, Math.min(70, (1 - a) * (fg - bg)));
+      }
+      guide[p + 3] = 220 / (1 + error / 2500);
+    }
+  }
+  ctx.putImageData(fringe, 0, 0);
+  return { alpha: output, width: w, height: h, fringe: canvas };
+}
+
 function thresholdAlpha(alpha) {
   const strength = Number($('#refine').value) / 100;
   const lo = 0.5 * strength, hi = 1 - 0.3 * strength, k = 1 / (hi - lo);
@@ -531,7 +579,7 @@ function applyMask(src, mask, precise) {
   return applyBasicMask(src, mask);
 }
 
-function applyBasicMask(src, { alpha, width: mw, height: mh }) {
+function applyBasicMask(src, { alpha, width: mw, height: mh, fringe }) {
   // 잔여물 제거: 약한 알파(배경 잔여물)는 0으로, 거의 불투명한 부분은 255로 당김
   const s = Number($('#refine').value) / 100;
   const lo = 0.5 * s, hi = 1 - 0.3 * s, k = 1 / (hi - lo);
@@ -549,6 +597,10 @@ function applyBasicMask(src, { alpha, width: mw, height: mh }) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(mc, 0, 0, src.width, src.height);
+  if (fringe) {
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.drawImage(fringe, 0, 0, src.width, src.height);
+  }
   mc.width = mc.height = 0;
   return out;
 }
@@ -679,6 +731,10 @@ async function process(item, request) {
     if (!cache.base) {
       const tensor = toTensor(item.source, model);
       cache.base = await callWorker({ type: 'run', model, data: tensor.data, width: tensor.width, height: tensor.height }, [tensor.data.buffer]);
+      if (model === 'portrait' && items.has(item)) {
+        setBusy(item, true, '잔머리와 윤곽 보정 중…');
+        cache.base = enhancePortrait(item.source, cache.base);
+      }
     }
     if (!isCurrent(item, request)) return;
     let precisionFailed = false;
@@ -702,7 +758,7 @@ async function process(item, request) {
     item.el.classList.add('done');
     item.el.querySelector('.cmp').value = 0;
     item.stage.style.setProperty('--pos', '0%');
-    const description = precisionFailed ? ' · 정밀 보정 실패, 기본 결과' : item.precise ? ' + 정밀 보정' : '';
+    const description = precisionFailed ? ' · 정밀 보정 실패, 기본 결과' : item.precise ? ' + 정밀 보정' : model === 'portrait' ? ' · 잔머리 보정' : '';
     setBusy(item, false, `${MODEL_LABEL[model]}${description}${reused ? ' · 이전 AI 결과 재사용' : ''} · ${((performance.now() - t0) / 1000).toFixed(1)}초`);
   } catch (err) {
     if (!isCurrent(item, request)) return;
@@ -739,7 +795,7 @@ function removeItem(item) {
   clearRenderPreparation(item.source);
   setUrl(item.orig, null);
   setUrl(item.res, null);
-  for (const c of [item.source, item.result]) if (c) c.width = c.height = 0;
+  for (const c of [item.source, item.result, item.cache?.base?.fringe]) if (c) c.width = c.height = 0;
   for (const mask of [item.mask, item.cache?.base, item.cache?.refined]) mask?.alpha.fill(0);
   item.source = item.result = item.file = item.mask = item.cache = null;
   item.el.remove();
@@ -1717,9 +1773,11 @@ window.addEventListener('paste', (e) => {
 });
 
 document.querySelectorAll('input[name=bg]').forEach((r) => r.addEventListener('change', () => items.forEach(applyBgTo)));
-document.querySelector('input[name=model][value=fast]').addEventListener('change', (event) => {
-  if (event.target.checked) $('#precise').checked = false;
-});
+for (const radio of document.querySelectorAll('input[name=model]')) {
+  radio.addEventListener('change', () => {
+    if (radio.checked && !$('#precise').disabled) $('#precise').checked = radio.value === 'general';
+  });
+}
 $('#bgColor').addEventListener('input', () => {
   document.querySelector('input[name=bg][value=custom]').checked = true;
   items.forEach(applyBgTo);

@@ -10,7 +10,7 @@ ort.env.wasm.numThreads = self.crossOriginIsolated
 const MODELS = {
   general: { url: 'models/ormbg.onnx', input: 'pixel_values' },
   fast: { url: 'models/u2netp.onnx', input: 'input.1' },
-  portrait: { url: 'models/modnet.onnx', input: 'input' },
+  portrait: { url: 'models/modnet-fp32.onnx', input: 'input' },
   matte: { url: 'models/vitmatte.onnx', input: 'pixel_values' },
 };
 

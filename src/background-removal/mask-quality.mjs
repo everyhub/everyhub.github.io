@@ -1,3 +1,22 @@
+// Solve I = aF + (1-a)B using nearby confident foreground and background.
+// A weak contrast or a poor colour fit makes the model's original matte safer.
+export function strandAlpha(alpha, red, green, blue, samples, offset) {
+  const f = samples[offset + 3], b = samples[offset + 7];
+  if (f < 0.025 || b < 0.025 || alpha > 0.985) return alpha;
+  const br = samples[offset + 4] / b, bg = samples[offset + 5] / b, bb = samples[offset + 6] / b;
+  const dr = samples[offset] / f - br, dg = samples[offset + 1] / f - bg, db = samples[offset + 2] / f - bb;
+  const contrast = dr * dr + dg * dg + db * db;
+  if (contrast < 625) return alpha;
+  const r = red - br, g = green - bg, v = blue - bb;
+  const projected = Math.max(0, Math.min(1, (r * dr + g * dg + v * db) / contrast));
+  const residual = (r - projected * dr) ** 2 + (g - projected * dg) ** 2 + (v - projected * db) ** 2;
+  const confidence = Math.min(1, Math.min(f, b) * 12) * contrast / (contrast + 1600) / (1 + residual / 1050);
+  // Do not promote isolated background noise or cut holes in solid clothing.
+  if (alpha < 0.01 && projected < 0.14) return alpha;
+  const amount = alpha > 0.85 ? 0.25 : alpha < 0.02 ? 0.62 : 0.9;
+  return alpha + (projected - alpha) * amount * confidence;
+}
+
 // Restrict expensive matting to the region containing foreground or undecided pixels.
 export function matteRegion(trimap, width, height) {
   let left = width, top = height, right = -1, bottom = -1;
