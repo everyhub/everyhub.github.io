@@ -1,10 +1,12 @@
 'use strict';
 /* 모든 처리는 메모리 안에서만 이뤄집니다. 이미지 데이터를 fetch/XHR/storage에 넘기는 코드는 없습니다. */
 
+import { guidedAlpha, matteRegion, strandAlpha } from './mask-quality.mjs';
+
 const MAX_PIXELS = 16_000_000; // iOS 캔버스 한도 내로 유지
 const PRECISE_MAX_PIXELS = 1_048_576;
-const MODEL_LABEL = { general: '일반 모델', portrait: '인물 모델', matte: '정밀 보정 모델' };
-const MODEL_SIZE = { general: '44MB', portrait: '7MB', matte: '27MB' };
+const MODEL_LABEL = { general: '일반 모델', fast: '빠른 일반 모델', portrait: '인물 자동', matte: '정밀 보정 모델' };
+const MODEL_SIZE = { general: '44MB', fast: '4.6MB', portrait: '26MB', matte: '27MB' };
 
 const $ = (s) => document.querySelector(s);
 const listEl = $('#list');
@@ -12,11 +14,15 @@ const tpl = $('#itemTpl');
 const fileInput = $('#file');
 const drop = $('#drop');
 
-const assetBase = new URL('./', document.currentScript.src);
+const assetBase = new URL('./', import.meta.url);
 let worker;
 const pending = new Map();
 let nextId = 1;
 const loadedModels = new Set();
+let offline = false;
+const prepareButton = $('#prepare');
+const readyText = $('#ready');
+const prepareHint = readyText.textContent;
 
 function workerMessage({ data: msg }) {
   if (msg.type === 'progress') {
@@ -32,6 +38,7 @@ function workerMessage({ data: msg }) {
 
 function getWorker() {
   if (worker) return worker;
+  if (offline) throw new Error('처리기가 중단되었습니다. 오프라인 모드를 해제하고 다시 준비해 주세요.');
   const instance = new Worker(new URL('worker.js', assetBase));
   instance.onmessage = workerMessage;
   instance.onerror = (event) => {
@@ -45,7 +52,8 @@ function getWorker() {
   return instance;
 }
 
-function callWorker(payload, transfer = []) {
+async function callWorker(payload, transfer = []) {
+  if (payload.type === 'run') await loadModel(payload.model);
   const id = nextId++;
   const instance = getWorker();
   return new Promise((resolve, reject) => {
@@ -53,6 +61,47 @@ function callWorker(payload, transfer = []) {
     instance.postMessage({ id, ...payload }, transfer);
   });
 }
+
+async function loadModel(model) {
+  if (loadedModels.has(model)) return;
+  if (offline) throw new Error('오프라인 모드를 해제한 뒤 필요한 모델을 먼저 받아 주세요.');
+  await callWorker({ type: 'load', model });
+  loadedModels.add(model);
+}
+
+function lockOptions(preparing) {
+  for (const radio of document.querySelectorAll('input[name=model]')) {
+    radio.disabled = preparing || (offline && !loadedModels.has(radio.value));
+  }
+  $('#precise').disabled = preparing || (offline && !loadedModels.has('matte'));
+  prepareButton.disabled = preparing;
+}
+
+prepareButton.addEventListener('click', async () => {
+  lockOptions(true);
+  try {
+    if (offline) {
+      if (worker) await callWorker({ type: 'offline', enabled: false });
+      offline = false;
+      readyText.textContent = prepareHint;
+    } else {
+      readyText.textContent = '이 탭에서 사용할 모델을 준비하고 있습니다…';
+      await loadModel(currentModel());
+      if ($('#precise').checked) await loadModel('matte');
+      await callWorker({ type: 'offline', enabled: true });
+      offline = true;
+      readyText.textContent = '준비 완료 · 인터넷을 끊어도 이 탭에서 사용할 수 있습니다. 새로고침하면 다시 준비해야 합니다.'
+        + (loadedModels.has('matte') ? '' : ' 머리카락 도구는 정밀 보정 모델이 필요합니다.');
+    }
+  } catch {
+    readyText.textContent = '준비하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+  } finally {
+    hideStatus();
+    prepareButton.textContent = offline ? '오프라인 모드 해제' : '오프라인 준비';
+    prepareButton.setAttribute('aria-pressed', String(offline));
+    lockOptions(false);
+  }
+});
 
 function showStatus(text, value) {
   $('#status').hidden = false;
@@ -107,10 +156,9 @@ async function decode(file) {
 
 function inputSize(model, w, h) {
   if (model === 'general') return [1024, 1024];
+  if (model === 'fast') return [320, 320];
   const r32 = (v) => Math.max(32, Math.round(v / 32) * 32);
-  let s = 512 / Math.min(w, h);
-  const long = Math.max(w, h) * s;
-  if (long > 1536) s *= 1536 / long;
+  const s = Math.min(512 / Math.min(w, h), 800 / Math.max(w, h));
   return [r32(w * s), r32(h * s)];
 }
 
@@ -123,6 +171,19 @@ function toTensor(src, model) {
   const px = ctx.getImageData(0, 0, w, h).data;
   const n = w * h;
   const out = new Float32Array(3 * n);
+  if (model === 'fast') {
+    // U²-Net's original preprocessing rescales by the image maximum and
+    // normalizes RGB with the ImageNet mean and standard deviation.
+    let maximum = 1;
+    for (let i = 0; i < n; i++) maximum = Math.max(maximum, px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+    for (let i = 0; i < n; i++) {
+      out[i] = (px[i * 4] / maximum - 0.485) / 0.229;
+      out[n + i] = (px[i * 4 + 1] / maximum - 0.456) / 0.224;
+      out[2 * n + i] = (px[i * 4 + 2] / maximum - 0.406) / 0.225;
+    }
+    c.width = c.height = 0;
+    return { data: out, width: w, height: h };
+  }
   const norm = model === 'general' ? (v) => v / 255 : (v) => v / 127.5 - 1;
   for (let i = 0; i < n; i++) {
     out[i] = norm(px[i * 4]);
@@ -225,7 +286,6 @@ async function runMatte(canvas, trimap) {
   const result = await callWorker({
     type: 'run', model: 'matte', data: input, channels: 4, width: paddedWidth, height: paddedHeight,
   }, [input.buffer]);
-  loadedModels.add('matte');
   const output = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -244,15 +304,39 @@ async function refineAlpha(src, baseAlpha, baseWidth, baseHeight) {
   workCtx.drawImage(src, 0, 0, w, h);
   const alpha = resizeBilinear(baseAlpha, baseWidth, baseHeight, w, h);
   const trimap = makeTrimap(alpha, w, h);
-  const result = runMatte(work, trimap);
-  work.width = work.height = 0;
-  const output = await result;
-  for (let i = 0; i < alpha.length; i++) {
-    if (alpha[i] >= 0.6) output[i] = Math.max(output[i], alpha[i]);
+  const region = matteRegion(trimap, w, h);
+  let crop;
+  try {
+    if (!region) return { alpha: trimap, width: w, height: h };
+    const { x, y, width, height } = region;
+    let output;
+    if (width === w && height === h) {
+      output = await runMatte(work, trimap);
+    } else {
+      crop = makeCanvas(width, height);
+      crop.getContext('2d').drawImage(work, x, y, width, height, 0, 0, width, height);
+      const cropTrimap = new Float32Array(width * height);
+      for (let row = 0; row < height; row++) {
+        cropTrimap.set(trimap.subarray((y + row) * w + x, (y + row) * w + x + width), row * width);
+      }
+      const refined = await runMatte(crop, cropTrimap);
+      output = new Float32Array(w * h);
+      for (let row = 0; row < height; row++) {
+        output.set(refined.subarray(row * width, (row + 1) * width), (y + row) * w + x);
+      }
+    }
+    // A soft segmentation edge is uncertain. Give matting room to remove
+    // background spill there, while preserving very confident foreground.
+    for (let i = 0; i < alpha.length; i++) {
+      if (trimap[i] === 0.5 && alpha[i] > 0.9) {
+        output[i] = Math.max(output[i], 0.75 * (alpha[i] - 0.9) / 0.1);
+      }
+    }
+    return { alpha: output, width: w, height: h };
+  } finally {
+    work.width = work.height = 0;
+    if (crop) crop.width = crop.height = 0;
   }
-  alpha.fill(0);
-  trimap.fill(0);
-  return { alpha: output, width: w, height: h };
 }
 
 function boxBlur(data, w, h, radius, channels = 1) {
@@ -294,6 +378,56 @@ function boxBlur(data, w, h, radius, channels = 1) {
     }
   }
   return output;
+}
+
+function enhancePortrait(src, mask) {
+  const { width: mw, height: mh, alpha } = mask;
+  const [w, h] = workSize(src.width, src.height);
+  const canvas = makeCanvas(mw, mh);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0, mw, mh);
+  const low = ctx.getImageData(0, 0, mw, mh).data;
+  // Average colour * confidence in a narrow band around the model contour.
+  const samples = new Float32Array(mw * mh * 8);
+  for (let i = 0; i < alpha.length; i++) {
+    const a = alpha[i], f = a ** 3, b = (1 - a) ** 3;
+    const p = i * 4, q = i * 8;
+    for (let c = 0; c < 3; c++) {
+      samples[q + c] = low[p + c] * f;
+      samples[q + 4 + c] = low[p + c] * b;
+    }
+    samples[q + 3] = f;
+    samples[q + 7] = b;
+  }
+  const local = boxBlur(samples, mw, mh, 19, 8);
+  canvas.width = w;
+  canvas.height = h;
+  ctx.drawImage(src, 0, 0, w, h);
+  const fringe = ctx.getImageData(0, 0, w, h);
+  const guide = fringe.data;
+  const output = resizeBilinear(alpha, mw, mh, w, h);
+  for (let y = 0; y < h; y++) {
+    const row = Math.floor((y + 0.5) * mh / h) * mw;
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x, p = i * 4;
+      const q = 8 * (row + Math.floor((x + 0.5) * mw / w));
+      output[i] = strandAlpha(output[i], guide[p], guide[p + 1], guide[p + 2], local, q);
+      const a = output[i], f = local[q + 3], b = local[q + 7];
+      guide[p + 3] = 0;
+      if (a < 0.01 || a > 0.99 || f < 0.025 || b < 0.025) continue;
+      // Reuse the local colour estimates for spill suppression. Only the
+      // uncertain contour receives a correction, leaving skin and clothing intact.
+      let error = 0;
+      for (let c = 0; c < 3; c++) {
+        const fg = local[q + c] / f, bg = local[q + 4 + c] / b;
+        error += (guide[p + c] - a * fg - (1 - a) * bg) ** 2;
+        guide[p + c] += Math.max(-70, Math.min(70, (1 - a) * (fg - bg)));
+      }
+      guide[p + 3] = 220 / (1 + error / 2500);
+    }
+  }
+  ctx.putImageData(fringe, 0, 0);
+  return { alpha: output, width: w, height: h, fringe: canvas };
 }
 
 function thresholdAlpha(alpha) {
@@ -368,19 +502,38 @@ function estimateForeground(image, alpha, w, h) {
   return { foreground: foreground2, background: background2 };
 }
 
-function applyMask(src, alpha, mw, mh) {
-  if ($('#precise').checked) {
-    const workAlpha = thresholdAlpha(alpha);
-    const [w, h] = workSize(src.width, src.height);
-    const work = makeCanvas(w, h);
-    const workCtx = work.getContext('2d', { willReadFrequently: true });
-    workCtx.imageSmoothingQuality = 'high';
-    workCtx.drawImage(src, 0, 0, w, h);
-    const workPixels = workCtx.getImageData(0, 0, w, h);
-    const workImage = workPixels.data;
-    const workMask = resizeBilinear(workAlpha, mw, mh, w, h);
-    const { foreground, background } = estimateForeground(workImage, workMask, w, h);
-    work.width = work.height = 0;
+// Keep only the most recently rendered precision result's colour estimates.
+// Changing the opacity threshold does not require re-estimating the foreground.
+let renderPreparation;
+function clearRenderPreparation(src) {
+  if (!renderPreparation || (src && renderPreparation.src !== src)) return;
+  renderPreparation.guide.fill(0);
+  renderPreparation.maskAlpha.fill(0);
+  renderPreparation.foreground.fill(0);
+  renderPreparation.background.fill(0);
+  renderPreparation = undefined;
+}
+
+function prepareMask(src, mask) {
+  if (renderPreparation?.src === src && renderPreparation.mask === mask) return renderPreparation;
+  clearRenderPreparation();
+  const [width, height] = workSize(src.width, src.height);
+  const work = makeCanvas(width, height);
+  const context = work.getContext('2d', { willReadFrequently: true });
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(src, 0, 0, width, height);
+  const guide = context.getImageData(0, 0, width, height).data;
+  const maskAlpha = resizeBilinear(mask.alpha, mask.width, mask.height, width, height);
+  const colors = estimateForeground(guide, maskAlpha, width, height);
+  work.width = work.height = 0;
+  renderPreparation = { src, mask, width, height, guide, maskAlpha, ...colors };
+  return renderPreparation;
+}
+
+function applyMask(src, mask, precise) {
+  if (precise) {
+    const { width: w, height: h, guide, maskAlpha, foreground, background } = prepareMask(src, mask);
+    const workMask = thresholdAlpha(maskAlpha);
 
     const sourceCtx = src.getContext('2d', { willReadFrequently: true });
     const source = sourceCtx.getImageData(0, 0, src.width, src.height);
@@ -392,19 +545,18 @@ function applyMask(src, alpha, mw, mh) {
         const wx = Math.max(0, (x + 0.5) * w / src.width - 0.5);
         const x0 = Math.floor(wx), x1 = Math.min(w - 1, x0 + 1), fx = wx - x0;
         const p = y * src.width + x, i = p * 4;
-        const a00 = workMask[y0 * w + x0], a10 = workMask[y0 * w + x1];
-        const a01 = workMask[y1 * w + x0], a11 = workMask[y1 * w + x1];
-        const a = (a00 * (1 - fx) + a10 * fx) * (1 - fy) + (a01 * (1 - fx) + a11 * fx) * fy;
-        if (a <= 0) {
+        const b00 = y0 * w + x0;
+        const b10 = y0 * w + x1, b01 = y1 * w + x0, b11 = y1 * w + x1;
+        const a = guidedAlpha(workMask, guide, b00, b10, b01, b11, fx, fy, pixels[i], pixels[i + 1], pixels[i + 2]);
+        const originalAlpha = pixels[i + 3];
+        if (a <= 0 || originalAlpha === 0) {
           pixels[i + 3] = 0;
           continue;
         }
-        if (a >= 1) {
-          pixels[i + 3] = 255;
+        if (a >= 1 || originalAlpha < 255) {
+          pixels[i + 3] = Math.round(originalAlpha * a);
           continue;
         }
-        const b00 = y0 * w + x0;
-        const b10 = y0 * w + x1, b01 = y1 * w + x0, b11 = y1 * w + x1;
         for (let c = 0; c < 3; c++) {
           const q00 = b00 * 3 + c, q10 = b10 * 3 + c, q01 = b01 * 3 + c, q11 = b11 * 3 + c;
           const bf0 = foreground[q00] * (1 - fx) + foreground[q10] * fx;
@@ -420,14 +572,14 @@ function applyMask(src, alpha, mw, mh) {
     }
     const out = makeCanvas(src.width, src.height);
     out.getContext('2d').putImageData(source, 0, 0);
-    workPixels.data.fill(0);
     workMask.fill(0);
-    workAlpha.fill(0);
-    foreground.fill(0);
-    background.fill(0);
     return out;
   }
 
+  return applyBasicMask(src, mask);
+}
+
+function applyBasicMask(src, { alpha, width: mw, height: mh, fringe }) {
   // 잔여물 제거: 약한 알파(배경 잔여물)는 0으로, 거의 불투명한 부분은 255로 당김
   const s = Number($('#refine').value) / 100;
   const lo = 0.5 * s, hi = 1 - 0.3 * s, k = 1 / (hi - lo);
@@ -445,6 +597,10 @@ function applyMask(src, alpha, mw, mh) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(mc, 0, 0, src.width, src.height);
+  if (fringe) {
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.drawImage(fringe, 0, 0, src.width, src.height);
+  }
   mc.width = mc.height = 0;
   return out;
 }
@@ -477,7 +633,8 @@ function outName(name) {
 
 function setUrl(img, blob) {
   if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
-  img.src = blob ? URL.createObjectURL(blob) : '';
+  if (blob) img.src = URL.createObjectURL(blob);
+  else img.removeAttribute('src');
 }
 
 function applyBgTo(item) {
@@ -500,7 +657,7 @@ async function addFile(file) {
     orig: el.querySelector('.orig'),
     res: el.querySelector('.res'),
     state: el.querySelector('.state'),
-    source: null, result: null,
+    source: null, result: null, requestVersion: 0, renderVersion: 0,
   };
   el.querySelector('.name').textContent = item.name;
   items.add(item);
@@ -510,9 +667,8 @@ async function addFile(file) {
 
   el.querySelector('.cmp').addEventListener('input', (e) => item.stage.style.setProperty('--pos', e.target.value + '%'));
   el.querySelector('.save').addEventListener('click', () => save(item));
-  el.querySelector('.share').addEventListener('click', () => share(item));
   el.querySelector('.edit').addEventListener('click', () => openEditor(item));
-  el.querySelector('.redo').addEventListener('click', () => enqueue(item));
+  el.querySelector('.redo').addEventListener('click', () => enqueue(item, true));
   el.querySelector('.remove').addEventListener('click', () => removeItem(item));
 
   item.orig.addEventListener('load', () => {
@@ -526,60 +682,124 @@ async function addFile(file) {
 function setBusy(item, busy, text) {
   item.el.classList.toggle('busy', busy);
   item.state.textContent = text;
-  for (const b of item.el.querySelectorAll('.save,.share,.edit,.redo')) b.disabled = busy || (!item.result && !b.classList.contains('redo'));
+  for (const b of item.el.querySelectorAll('.save,.edit,.redo')) b.disabled = busy || (!item.result && !b.classList.contains('redo'));
 }
 
-function enqueue(item) {
+function enqueue(item, force = false) {
+  const request = { model: currentModel(), precise: $('#precise').checked, version: ++item.requestVersion, force };
   setBusy(item, true, '대기 중');
-  queue = queue.then(() => process(item)).catch(() => {});
+  queue = queue.then(() => process(item, request)).catch(() => {});
 }
 
-async function process(item) {
-  if (!items.has(item)) return;
-  const model = currentModel();
-  const precise = $('#precise').checked;
+function isCurrent(item, request) {
+  return items.has(item) && item.requestVersion === request.version;
+}
+
+async function showPreview(item, mask, request) {
+  const src = item.source;
+  const scale = Math.min(1, 640 / Math.max(src.width, src.height));
+  const small = makeCanvas(Math.max(1, Math.round(src.width * scale)), Math.max(1, Math.round(src.height * scale)));
+  small.getContext('2d').drawImage(src, 0, 0, small.width, small.height);
+  const preview = applyBasicMask(small, mask);
+  try {
+    const blob = await canvasToBlob(preview);
+    if (!isCurrent(item, request)) return;
+    setUrl(item.res, blob);
+    item.el.classList.add('done', 'preview');
+    setBusy(item, true, '기본 결과 · 정밀 보정 중…');
+  } finally {
+    small.width = small.height = preview.width = preview.height = 0;
+  }
+}
+
+async function process(item, request) {
+  if (!isCurrent(item, request)) return;
+  const { model, precise, force } = request;
   item.el.classList.remove('error');
   try {
     setBusy(item, true, '처리 중…');
-    if (!item.source) item.source = await decode(item.file);
+    if (!item.source) {
+      const decoded = await decode(item.file);
+      if (!items.has(item)) { decoded.width = decoded.height = 0; return; }
+      item.source = decoded;
+    }
+    if (!isCurrent(item, request)) return;
     const t0 = performance.now();
-    const tensor = toTensor(item.source, model);
-    const r = await callWorker({ type: 'run', model, data: tensor.data, width: tensor.width, height: tensor.height }, [tensor.data.buffer]);
-    loadedModels.add(model);
-    if (!items.has(item)) return;
-    const mask = precise ? await refineAlpha(item.source, r.alpha, r.width, r.height) : r;
-    if (!items.has(item)) return;
-    item.mask = mask;
-    if (precise) loadedModels.add('matte');
+    if (force || item.cache?.model !== model) item.cache = { model };
+    const cache = item.cache;
+    const reused = !!cache.base;
+    if (!cache.base) {
+      const tensor = toTensor(item.source, model);
+      cache.base = await callWorker({ type: 'run', model, data: tensor.data, width: tensor.width, height: tensor.height }, [tensor.data.buffer]);
+      if (model === 'portrait' && items.has(item)) {
+        setBusy(item, true, '잔머리와 윤곽 보정 중…');
+        cache.base = enhancePortrait(item.source, cache.base);
+      }
+    }
+    if (!isCurrent(item, request)) return;
+    let precisionFailed = false;
+    if (precise && !cache.refined) {
+      if (!item.result || !reused) await showPreview(item, cache.base, request).catch(() => {});
+      if (!isCurrent(item, request)) return;
+      try {
+        cache.refined = await refineAlpha(item.source, cache.base.alpha, cache.base.width, cache.base.height);
+      } catch (error) {
+        console.warn('정밀 보정 실패, 기본 결과 사용:', error.message);
+        precisionFailed = true;
+      }
+    }
+    if (!isCurrent(item, request)) return;
+    item.precise = precise && !precisionFailed;
+    item.mask = item.precise ? cache.refined : cache.base;
     hideStatus();
     await render(item);
+    if (!isCurrent(item, request)) return;
+    item.el.classList.remove('preview');
     item.el.classList.add('done');
     item.el.querySelector('.cmp').value = 0;
     item.stage.style.setProperty('--pos', '0%');
-    setBusy(item, false, `${MODEL_LABEL[model]}${precise ? ' + 정밀 보정' : ''} · ${((performance.now() - t0) / 1000).toFixed(1)}초`);
-    const share = item.el.querySelector('.share');
-    share.hidden = !canShareFiles();
+    const description = precisionFailed ? ' · 정밀 보정 실패, 기본 결과' : item.precise ? ' + 정밀 보정' : model === 'portrait' ? ' · 잔머리 보정' : '';
+    setBusy(item, false, `${MODEL_LABEL[model]}${description}${reused ? ' · 이전 AI 결과 재사용' : ''} · ${((performance.now() - t0) / 1000).toFixed(1)}초`);
   } catch (err) {
+    if (!isCurrent(item, request)) return;
     console.error(err);
     hideStatus();
+    item.el.classList.remove('preview');
+    if (!item.result) { item.el.classList.remove('done'); setUrl(item.res, null); }
     item.el.classList.add('error');
     setBusy(item, false, '실패: ' + err.message);
   }
 }
 
 async function render(item) {
-  if (item.result) item.result.width = item.result.height = 0;
-  item.result = applyMask(item.source, item.mask.alpha, item.mask.width, item.mask.height);
-  setUrl(item.res, await canvasToBlob(item.result));
+  const version = ++item.renderVersion;
+  const source = item.source, mask = item.mask;
+  const next = applyMask(source, mask, item.precise);
+  try {
+    const blob = await canvasToBlob(next);
+    if (!items.has(item) || item.renderVersion !== version || item.mask !== mask) {
+      next.width = next.height = 0;
+      return;
+    }
+    if (item.result) item.result.width = item.result.height = 0;
+    item.result = next;
+    setUrl(item.res, blob);
+  } catch (error) {
+    next.width = next.height = 0;
+    throw error;
+  }
 }
 
 function removeItem(item) {
   items.delete(item);
+  clearRenderPreparation(item.source);
   setUrl(item.orig, null);
   setUrl(item.res, null);
-  for (const c of [item.source, item.result]) if (c) c.width = c.height = 0;
-  item.source = item.result = item.file = item.mask = null;
+  for (const c of [item.source, item.result, item.cache?.base?.fringe]) if (c) c.width = c.height = 0;
+  for (const mask of [item.mask, item.cache?.base, item.cache?.refined]) mask?.alpha.fill(0);
+  item.source = item.result = item.file = item.mask = item.cache = null;
   item.el.remove();
+  if (!items.size) hideStatus();
   updateCount();
 }
 
@@ -593,18 +813,6 @@ async function save(item) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-function canShareFiles() {
-  try {
-    return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
-  } catch { return false; }
-}
-
-async function share(item) {
-  const blob = await exportBlob(item);
-  const file = new File([blob], outName(item.name), { type: 'image/png' });
-  try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') save(item); }
 }
 
 /* ---------- editor ---------- */
@@ -638,6 +846,7 @@ function updateEditorControls() {
   const hairTool = editorTool() === 'hair';
   const pendingCount = editorState.hairPending.length;
   for (const control of editorDialog.querySelectorAll('input,button')) control.disabled = disabled;
+  editorDialog.querySelector('input[value=hair]').disabled = disabled || (offline && !loadedModels.has('matte'));
   $('#brushSize').disabled = disabled || hairTool;
   editorDialog.querySelector('.brush-control').classList.toggle('disabled', hairTool);
   $('#hairActions').hidden = !hairTool;
@@ -702,11 +911,12 @@ function openEditor(item) {
     panPointer: null, cursor: null, scale: 0, fitScale: 0, offsetX: 0, offsetY: 0,
     busy: false, dpr: 0,
   };
-  editorDialog.querySelector('input[name=tool][value=hair]').checked = true;
+  const initialTool = offline && !loadedModels.has('matte') ? 'erase' : 'hair';
+  editorDialog.querySelector(`input[name=tool][value=${initialTool}]`).checked = true;
   $('#brushSize').value = 40;
   $('#brushValue').value = '40px';
   $('#editorOverlay').checked = false;
-  showEditorHint(editorToolHints.hair);
+  showEditorHint(editorToolHints[initialTool]);
   updateEditorControls();
   updateEditorBackground();
   editorDialog.showModal();
@@ -1223,11 +1433,9 @@ async function runEditorRerun(state, stroke) {
     const model = currentModel();
     const tensor = toTensor(crop, model);
     const result = await callWorker({ type: 'run', model, data: tensor.data, width: tensor.width, height: tensor.height }, [tensor.data.buffer]);
-    loadedModels.add(model);
     let refined = result;
     if ($('#precise').checked) {
       refined = await refineAlpha(crop, result.alpha, result.width, result.height);
-      loadedModels.add('matte');
     }
     alphaResult = refined.alpha;
     contextAlpha = resizeBilinear(alphaResult, refined.width, refined.height, contextWidth, contextHeight);
@@ -1565,6 +1773,11 @@ window.addEventListener('paste', (e) => {
 });
 
 document.querySelectorAll('input[name=bg]').forEach((r) => r.addEventListener('change', () => items.forEach(applyBgTo)));
+for (const radio of document.querySelectorAll('input[name=model]')) {
+  radio.addEventListener('change', () => {
+    if (radio.checked && !$('#precise').disabled) $('#precise').checked = radio.value === 'general';
+  });
+}
 $('#bgColor').addEventListener('input', () => {
   document.querySelector('input[name=bg][value=custom]').checked = true;
   items.forEach(applyBgTo);
@@ -1581,7 +1794,9 @@ function setRefine(value) {
   for (const r of document.querySelectorAll('input[name=refineP]')) r.checked = Number(r.value) === v;
   clearTimeout(refineTimer);
   refineTimer = setTimeout(() => {
-    for (const item of items) if (item.mask && !item.el.classList.contains('busy')) render(item);
+    for (const item of items) if (item.mask && !item.el.classList.contains('busy')) render(item).catch((error) => {
+      if (items.has(item)) item.state.textContent = `보정 실패: ${error.message}`;
+    });
   }, 120);
 }
 $('#refine').addEventListener('input', (e) => setRefine(e.target.value));

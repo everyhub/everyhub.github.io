@@ -446,7 +446,7 @@ async function auditViewport(origin) {
   });
   context.on('request', (request) => {
     const url = new URL(request.url());
-    requests.push({ route, width, method: request.method(), url: url.origin + url.pathname, hasQuery: Boolean(url.search) });
+    requests.push({ route, width, method: request.method(), protocol: url.protocol, url: url.origin + url.pathname, hasQuery: Boolean(url.search) });
   });
   context.on('response', (response) => {
     if (response.status() >= 400) issue(`HTTP ${response.status()}: ${new URL(response.url()).pathname}`);
@@ -750,10 +750,37 @@ async function auditViewport(origin) {
         }
         if (route === '/tools/background-removal/') {
           const embedded = page.frameLocator('iframe');
+          if (!await embedded.locator('input[value="portrait"]').isChecked() || await embedded.locator('#precise').isChecked()) {
+            issue('Default should run one automatic portrait pass');
+          }
+          if (width === widths[0]) {
+            await embedded.locator('input[value="fast"]').check();
+            if (await embedded.locator('#precise').isChecked()) issue('Fast mode did not disable refinement');
+            await embedded.locator('#prepare').click();
+            await embedded.locator('#prepare[aria-pressed="true"]').waitFor({ timeout: 60_000 });
+            await context.setOffline(true);
+            const before = requests.length;
+            try {
+              await embedded.locator('#file').setInputFiles(imageFixture);
+              await embedded.locator('.save:enabled').waitFor({ timeout: 60_000 });
+              await embedded.locator('.edit').click();
+              await embedded.locator('#editorCancel').click();
+              const [download] = await Promise.all([page.waitForEvent('download'), embedded.locator('.save').click()]);
+              const bytes = await readFile(await download.path());
+              if (bytes.toString('hex', 0, 8) !== '89504e470d0a1a0a') issue('Invalid offline PNG');
+              await embedded.locator('#clearAll').click();
+              const traffic = requests.slice(before).filter(({ protocol }) => ['http:', 'https:'].includes(protocol));
+              if (traffic.length) issue('Background removal made a request after offline preparation: ' + traffic.map(r => r.url).join(', '));
+              cases += 4;
+            } finally { await context.setOffline(false); }
+            await embedded.locator('#prepare').click();
+            await embedded.locator('#prepare[aria-pressed="false"]').waitFor();
+          }
           await embedded.locator('input[value="portrait"]').check();
           await embedded.locator('#precise').uncheck();
           await embedded.locator('#file').setInputFiles(imageFixture);
           await embedded.locator('.save:enabled').first().waitFor({ timeout: 60_000 });
+          if (!/인물 자동 · 잔머리 보정/.test(await embedded.locator('.state').first().innerText())) issue('Automatic portrait refinement did not finish');
           cases++;
           continue;
         }

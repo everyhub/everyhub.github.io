@@ -35,11 +35,14 @@ export function fingerprintAssets(files, baseURL) {
     visiting.add(name);
     const source = files.get(name);
     let content = source;
-    if (name.endsWith('.mjs')) {
+    if (name.endsWith('.mjs') || name === 'assets/background-removal/app.js') {
       content = source.toString().replace(moduleReference, (match, prefix, quote, reference) => {
         if (!files.has(assetPath(reference, name))) throw new Error(`Missing asset import: ${name} → ${reference}`);
         return prefix + quote + versioned(reference, name) + quote;
       });
+      if (name === 'assets/background-removal/app.js') {
+        content = content.replace("new URL('worker.js', assetBase)", "new URL('" + versioned('worker.js', name) + "', assetBase)");
+      }
     } else if (name.endsWith('.webmanifest')) {
       const manifest = JSON.parse(source);
       for (const icon of manifest.icons ?? []) icon.src = versioned(icon.src, name);

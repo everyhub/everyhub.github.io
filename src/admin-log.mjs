@@ -2,6 +2,8 @@ import { auditItems, sharedWishTree, unconfirmed } from './admin-audit-items.mjs
 
 // Times are KST; when unavailable, use the nearest known milestone.
 const requests = [
+  { time: "2026-12-19 00:02", id: "portrait-auto-hair-2026-12-19", request: "인물 사진을 열면 한 번에 머리카락까지 자동으로 분리", status: "부분", reflection: "기본 인물 자동 모드는 고정밀 MODNet으로 인물을 찾고 가장자리의 원본 색으로 잔머리와 윤곽을 보정합니다. 추가 모델 실행은 선택 사항으로 남겨 두었습니다.", reason: "공개 인물 예제에서 기존 결과와 비교했습니다. 운영 주소에서 기본 동작을 확인하고, 머리카락과 배경이 비슷한 경우의 한계를 안내합니다.", links: ["https://everyhub.github.io/tools/background-removal/", "https://huggingface.co/Xenova/modnet"] },
+  { time: "2026-12-18 23:47", id: "background-removal-performance-2026-12-18", request: "누끼 처리 속도와 경계 품질 개선, 사진 외부 전송 및 학습 금지", status: "부분", reflection: "빠른 일반 모델, 정밀 보정 미리보기와 결과 재사용, 색상 경계 보정, 오프라인 준비를 추가했습니다. 외부 앱 공유를 제거하고 브라우저에서 추론만 수행합니다. 로컬 Chromium·Firefox·WebKit에서 오프라인 정밀 보정과 PNG 저장까지 HTTP 요청 0건을 확인했습니다.", reason: "배포 후 운영 주소의 오프라인 처리와 저장을 확인합니다.", links: ["https://everyhub.github.io/tools/background-removal/", "https://github.com/xuebinqin/U-2-Net/issues/208"] },
   { time: "2026-12-18 22:10", id: "adsense-review-followup-2026-12-18", request: "애드센스 심사 통지 후 전체 콘텐츠 보완", status: "부분", reflection: "기존 도구 32곳의 이용 예시·결과 확인 방법, 놀이 9곳과 홈의 활용 안내, 정책 안내의 저장 및 호스팅 정보 보강. 광고 스크립트 자동 삽입 경로를 제거하고 국민연금의 2027년 상반기 공식 고시 출처를 추가했습니다. 로컬 단위 테스트 152건과 Windows의 필수 5개 브라우저 프로필 감사를 통과했습니다.", reason: "변경 사항의 운영 배포 및 확인, AdSense 재검토 결과와 실제 검색 성과는 별도 확인이 필요합니다.", links: ["https://support.google.com/adsense/answer/7584263", "https://support.google.com/adsense/answer/10502938", "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000274228"] },
   {
     time: "2026-12-07 09:13", id: "daily-feature-review-2026-12-07-morning",
