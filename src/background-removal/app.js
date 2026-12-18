@@ -1,7 +1,7 @@
 'use strict';
 /* 모든 처리는 메모리 안에서만 이뤄집니다. 이미지 데이터를 fetch/XHR/storage에 넘기는 코드는 없습니다. */
 
-import { guidedAlpha, matteRegion, strandAlpha } from './mask-quality.mjs';
+import { guidedAlpha, matteRegion, portraitSize, primaryPortrait, strandAlpha } from './mask-quality.mjs';
 
 const MAX_PIXELS = 16_000_000; // iOS 캔버스 한도 내로 유지
 const PRECISE_MAX_PIXELS = 1_048_576;
@@ -157,9 +157,21 @@ async function decode(file) {
 function inputSize(model, w, h) {
   if (model === 'general') return [1024, 1024];
   if (model === 'fast') return [320, 320];
-  const r32 = (v) => Math.max(32, Math.round(v / 32) * 32);
-  const s = Math.min(512 / Math.min(w, h), 800 / Math.max(w, h));
-  return [r32(w * s), r32(h * s)];
+  return portraitSize(w, h);
+}
+
+// Downsample in half steps so browsers do not skip fine lines when a large
+// photo is reduced to the portrait network's input resolution.
+function drawPortraitInput(ctx, src, w, h) {
+  let image = src;
+  while (image.width >= 2 * w && image.height >= 2 * h) {
+    const next = makeCanvas(Math.floor(image.width / 2), Math.floor(image.height / 2));
+    next.getContext('2d', { willReadFrequently: true }).drawImage(image, 0, 0, next.width, next.height);
+    if (image !== src) image.width = image.height = 0;
+    image = next;
+  }
+  ctx.drawImage(image, 0, 0, w, h);
+  if (image !== src) image.width = image.height = 0;
 }
 
 function toTensor(src, model) {
@@ -167,7 +179,8 @@ function toTensor(src, model) {
   const c = makeCanvas(w, h);
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(src, 0, 0, w, h);
+  if (model === 'portrait') drawPortraitInput(ctx, src, w, h);
+  else ctx.drawImage(src, 0, 0, w, h);
   const px = ctx.getImageData(0, 0, w, h).data;
   const n = w * h;
   const out = new Float32Array(3 * n);
@@ -686,7 +699,7 @@ function setBusy(item, busy, text) {
 }
 
 function enqueue(item, force = false) {
-  const request = { model: currentModel(), precise: $('#precise').checked, version: ++item.requestVersion, force };
+  const request = { model: currentModel(), solo: $('#solo').checked, precise: $('#precise').checked, version: ++item.requestVersion, force };
   setBusy(item, true, '대기 중');
   queue = queue.then(() => process(item, request)).catch(() => {});
 }
@@ -714,7 +727,7 @@ async function showPreview(item, mask, request) {
 
 async function process(item, request) {
   if (!isCurrent(item, request)) return;
-  const { model, precise, force } = request;
+  const { model, precise, solo, force } = request;
   item.el.classList.remove('error');
   try {
     setBusy(item, true, '처리 중…');
@@ -727,14 +740,21 @@ async function process(item, request) {
     const t0 = performance.now();
     if (force || item.cache?.model !== model) item.cache = { model };
     const cache = item.cache;
-    const reused = !!cache.base;
-    if (!cache.base) {
+    const reused = !!cache.raw;
+    if (!cache.raw) {
       const tensor = toTensor(item.source, model);
-      cache.base = await callWorker({ type: 'run', model, data: tensor.data, width: tensor.width, height: tensor.height }, [tensor.data.buffer]);
-      if (model === 'portrait' && items.has(item)) {
-        setBusy(item, true, '잔머리와 윤곽 보정 중…');
-        cache.base = enhancePortrait(item.source, cache.base);
-      }
+      cache.raw = await callWorker({ type: 'run', model, data: tensor.data, width: tensor.width, height: tensor.height }, [tensor.data.buffer]);
+    }
+    if (!isCurrent(item, request)) return;
+    if (model === 'portrait' && (!cache.base || cache.solo !== solo)) {
+      setBusy(item, true, '잔머리와 윤곽 보정 중…');
+      const { alpha, width, height } = cache.raw;
+      const mask = solo ? primaryPortrait(alpha, width, height) : alpha;
+      cache.base = enhancePortrait(item.source, { alpha: mask, width, height });
+      cache.solo = solo;
+      cache.refined = null;
+    } else if (model !== 'portrait') {
+      cache.base = cache.raw;
     }
     if (!isCurrent(item, request)) return;
     let precisionFailed = false;
@@ -796,7 +816,7 @@ function removeItem(item) {
   setUrl(item.orig, null);
   setUrl(item.res, null);
   for (const c of [item.source, item.result, item.cache?.base?.fringe]) if (c) c.width = c.height = 0;
-  for (const mask of [item.mask, item.cache?.base, item.cache?.refined]) mask?.alpha.fill(0);
+  for (const mask of [item.mask, item.cache?.raw, item.cache?.base, item.cache?.refined]) mask?.alpha.fill(0);
   item.source = item.result = item.file = item.mask = item.cache = null;
   item.el.remove();
   if (!items.size) hideStatus();
@@ -1775,6 +1795,7 @@ window.addEventListener('paste', (e) => {
 document.querySelectorAll('input[name=bg]').forEach((r) => r.addEventListener('change', () => items.forEach(applyBgTo)));
 for (const radio of document.querySelectorAll('input[name=model]')) {
   radio.addEventListener('change', () => {
+    $('#soloOption').hidden = currentModel() !== 'portrait';
     if (radio.checked && !$('#precise').disabled) $('#precise').checked = radio.value === 'general';
   });
 }
@@ -1803,7 +1824,11 @@ $('#refine').addEventListener('input', (e) => setRefine(e.target.value));
 $('#refineNum').addEventListener('change', (e) => setRefine(e.target.value));
 $('#refineNum').addEventListener('input', (e) => { if (e.target.value !== '' && e.target.validity.valid) setRefine(e.target.value); });
 for (const r of document.querySelectorAll('input[name=refineP]')) r.addEventListener('change', () => setRefine(r.value));
+$('#soloOption').hidden = currentModel() !== 'portrait';
+$('#solo').addEventListener('change', () => {
+  for (const item of items) if (item.cache?.model === 'portrait' || !item.source) enqueue(item);
+});
 $('#precise').addEventListener('change', () => {
-  for (const item of items) if (item.source) enqueue(item);
+  for (const item of items) enqueue(item);
 });
 $('#clearAll').addEventListener('click', () => [...items].forEach(removeItem));

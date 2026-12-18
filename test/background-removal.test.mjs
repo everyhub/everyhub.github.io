@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { guidedAlpha, matteRegion, strandAlpha } from '../src/background-removal/mask-quality.mjs';
+import { guidedAlpha, matteRegion, portraitSize, primaryPortrait, strandAlpha } from '../src/background-removal/mask-quality.mjs';
 import { fingerprintAssets } from '../build-assets.mjs';
 
 const root = new URL('../src/background-removal/', import.meta.url);
@@ -11,14 +11,54 @@ const read = name => readFile(new URL(name, root), 'utf8');
 test('인물 자동은 한 번의 추론으로 잔머리를 다듬고 저대비 경계와 불투명한 옷을 보호한다', async () => {
   const html = await read('index.html');
   assert.match(html, /name="model" value="portrait" checked/);
+  assert.match(html, /id="solo" checked/);
   assert.doesNotMatch(html, /id="precise" checked/);
   const samples = [10,10,10,0.5, 110,110,110,0.5];
   assert.ok(strandAlpha(0.05, 60,60,60, samples, 0) > 0.7);
+  assert.equal(strandAlpha(0, 60,60,60, samples, 0), 0);
   assert.ok(strandAlpha(0.5, 220,220,220, samples, 0) < 0.1);
   assert.equal(strandAlpha(1, 220,220,220, samples, 0), 1);
   assert.equal(strandAlpha(0.4, 40,40,40, [10,10,10,0.5, 11,11,11,0.5], 0), 0.4);
   const fp32 = await readFile(new URL('models/modnet-fp32.onnx', root));
   assert.equal(createHash('sha256').update(fp32).digest('hex'), '07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9');
+});
+
+test('세로·가로 16:9 사진의 짧은 변을 유지하고 긴 파노라마의 추론 크기를 제한한다', () => {
+  assert.deepEqual(portraitSize(1080, 1920), [512, 896]);
+  assert.deepEqual(portraitSize(1920, 1080), [896, 512]);
+  assert.deepEqual(portraitSize(8000, 1000), [1024, 128]);
+});
+
+test('가는 대각선과 반투명 경계를 보존하고 낮은 신뢰도로 연결된 다른 인물은 제외한다', () => {
+  const w = 24, h = 16, alpha = new Float32Array(w * h);
+  for (let y = 5; y < 14; y++) {
+    alpha.fill(1, y * w + 8, y * w + 14);
+    alpha.fill(1, y * w + 20, y * w + 23);
+  }
+  alpha[0] = alpha[1] = 1;
+  alpha[4 * w + 7] = alpha[3 * w + 6] = 0.8;
+  alpha.fill(0.1, 9 * w + 14, 9 * w + 20);
+  const original = alpha.slice();
+  const mask = primaryPortrait(alpha, w, h);
+  assert.deepEqual(alpha, original);
+  assert.equal(mask[3 * w + 6], alpha[3 * w + 6]);
+  assert.equal(mask[9 * w + 14], alpha[9 * w + 14]);
+  for (const i of [0, 1, 9 * w + 19, 9 * w + 20]) assert.equal(mask[i], 0);
+});
+
+test('같은 크기라면 가운데 인물을 선택하고 양쪽 테두리는 서로 연결하지 않는다', () => {
+  const a = new Float32Array(100);
+  for (const i of [0, 1, 10, 11, 44, 45, 54, 55]) a[i] = 1;
+  const center = primaryPortrait(a, 10, 10);
+  assert.equal(center[0], 0);
+  assert.equal(center[44], 1);
+  a.fill(0);
+  a[49] = a[50] = a[51] = a[60] = 1;
+  const edge = primaryPortrait(a, 10, 10);
+  assert.equal(edge[49], 0);
+  assert.equal(edge[50], 1);
+  a.fill(0.2);
+  assert.deepEqual(primaryPortrait(a, 10, 10), a);
 });
 
 test('정밀 보정은 경계가 있을 때만 실행하고 작은 피사체 주변에 여백을 둔다', () => {

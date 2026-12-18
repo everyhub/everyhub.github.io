@@ -1,6 +1,65 @@
+// Preserve the short side of tall full-body photos while bounding memory use.
+export function portraitSize(width, height) {
+  const scale = Math.min(512 / Math.min(width, height), 1024 / Math.max(width, height));
+  const round32 = v => Math.max(32, Math.round(v * scale / 32) * 32);
+  return [round32(width), round32(height)];
+}
+
+// Keep the dominant connected silhouette. Strong pixels choose the subject,
+// then a bounded flood restores soft edges without following faint background
+// bridges all the way to a second person.
+export function primaryPortrait(alpha, width, height) {
+  const n = width * height;
+  const labels = new Int32Array(n);
+  const queue = new Int32Array(n);
+  let label = 0, best = 0, bestScore = 0, tail = 0;
+  function expand(i, threshold) {
+    const x = i % width;
+    const left = x ? -1 : 0, right = x + 1 < width ? 1 : 0;
+    const end = Math.min(n - 1, i + width);
+    for (let row = i >= width ? i - width : i; row <= end; row += width) {
+      for (let j = row + left; j <= row + right; j++) {
+        if (!labels[j] && alpha[j] >= threshold) {
+          labels[j] = label;
+          queue[tail++] = j;
+        }
+      }
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    if (labels[i] || alpha[i] < 0.42) continue;
+    labels[i] = ++label;
+    tail = 1;
+    queue[0] = i;
+    let score = 0;
+    for (let head = 0; head < tail; head++) {
+      const p = queue[head];
+      const x = (p % width + 0.5) / width - 0.5;
+      const y = (Math.floor(p / width) + 0.5) / height - 0.5;
+      score += alpha[p] * (1 - x * x - y * y);
+      expand(p, 0.42);
+    }
+    if (score > bestScore) { best = label; bestScore = score; }
+  }
+  if (!best || bestScore < n * 0.002) return alpha;
+  tail = 0;
+  label = best;
+  for (let i = 0; i < n; i++) if (labels[i] === best) queue[tail++] = i;
+  const radius = Math.max(3, Math.round(Math.min(width, height) * 0.012));
+  let head = 0;
+  for (let step = 0; step < radius && head < tail; step++) {
+    const stop = tail;
+    while (head < stop) expand(queue[head++], 0.008);
+  }
+  const output = new Float32Array(n);
+  for (let i = 0; i < tail; i++) output[queue[i]] = alpha[queue[i]];
+  return output;
+}
+
 // Solve I = aF + (1-a)B using nearby confident foreground and background.
 // A weak contrast or a poor colour fit makes the model's original matte safer.
 export function strandAlpha(alpha, red, green, blue, samples, offset) {
+  if (alpha < 0.006) return 0;
   const f = samples[offset + 3], b = samples[offset + 7];
   if (f < 0.025 || b < 0.025 || alpha > 0.985) return alpha;
   const br = samples[offset + 4] / b, bg = samples[offset + 5] / b, bb = samples[offset + 6] / b;
@@ -12,8 +71,7 @@ export function strandAlpha(alpha, red, green, blue, samples, offset) {
   const residual = (r - projected * dr) ** 2 + (g - projected * dg) ** 2 + (v - projected * db) ** 2;
   const confidence = Math.min(1, Math.min(f, b) * 12) * contrast / (contrast + 1600) / (1 + residual / 1050);
   // Do not promote isolated background noise or cut holes in solid clothing.
-  if (alpha < 0.01 && projected < 0.14) return alpha;
-  const amount = alpha > 0.85 ? 0.25 : alpha < 0.02 ? 0.62 : 0.9;
+  const amount = alpha > 0.85 ? 0.25 : 0.9 * Math.min(1, alpha / 0.05);
   return alpha + (projected - alpha) * amount * confidence;
 }
 

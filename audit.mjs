@@ -750,11 +750,13 @@ async function auditViewport(origin) {
         }
         if (route === '/tools/background-removal/') {
           const embedded = page.frameLocator('iframe');
-          if (!await embedded.locator('input[value="portrait"]').isChecked() || await embedded.locator('#precise').isChecked()) {
+          if (!await embedded.locator('input[value="portrait"]').isChecked() ||
+              !await embedded.locator('#solo').isChecked() || await embedded.locator('#precise').isChecked()) {
             issue('Default should run one automatic portrait pass');
           }
           if (width === widths[0]) {
             await embedded.locator('input[value="fast"]').check();
+            if (await embedded.locator('#solo').isVisible()) issue('Portrait controls visible in fast mode');
             if (await embedded.locator('#precise').isChecked()) issue('Fast mode did not disable refinement');
             await embedded.locator('#prepare').click();
             await embedded.locator('#prepare[aria-pressed="true"]').waitFor({ timeout: 60_000 });
@@ -781,6 +783,16 @@ async function auditViewport(origin) {
           await embedded.locator('#file').setInputFiles(imageFixture);
           await embedded.locator('.save:enabled').first().waitFor({ timeout: 60_000 });
           if (!/인물 자동 · 잔머리 보정/.test(await embedded.locator('.state').first().innerText())) issue('Automatic portrait refinement did not finish');
+          if (width === widths[0]) {
+            const before = requests.length;
+            for (const solo of [false, true]) {
+              await embedded.locator('#solo').setChecked(solo);
+              await embedded.locator('.save:enabled').first().waitFor({ timeout: 60_000 });
+              if (!/이전 AI 결과 재사용/.test(await embedded.locator('.state').first().innerText())) issue('Portrait option reran the model');
+            }
+            if (requests.slice(before).some(r => ['http:', 'https:'].includes(r.protocol))) issue('Portrait option made a network request');
+            cases += 2;
+          }
           cases++;
           continue;
         }
