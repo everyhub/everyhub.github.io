@@ -2,7 +2,7 @@
 
 [운영 사이트](https://everyhub.github.io/) · [저장소](https://github.com/everyhub/everyhub.github.io) · [배포 기록](https://github.com/everyhub/everyhub.github.io/actions/workflows/pages.yml)
 
-공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드만 보여 주며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 249개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
+공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드와 상황별 도구 선택 안내를 제공하며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 250개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
 
 ## 새 작업에 착수할 때
 
@@ -61,6 +61,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 - [ ] 배포 후 실제 운영 사이트에서 바뀐 동작을 다시 확인합니다. 모든 세부 요구의 운영 검사 결과와 HTTPS 근거 URL이 있어야 관리 타임라인에서 요청을 `완료`로 표시합니다. 확인하지 않은 브라우저·기기·입력이나 미해결 사항은 검증 범위와 별도로 기록합니다.
 
 로컬 기본 감사(`npm run audit`)는 미설치 Firefox·WebKit·iPhone을 건너뛸 수 있어 개발 중에만 사용합니다. **`main`에 푸시하기 전** Linux에서 필요하면 `npx playwright install --with-deps chromium firefox webkit`를 실행한 뒤 `npm test`와 `CI=true npm run audit`로 5개 프로필을 모두 통과해야 합니다. 설치가 차단되면 `main`에 푸시하지 말고 5개 프로필이 있는 환경에서 먼저 검사합니다. Pages Actions도 동일하게 배포 전에 5개 프로필을 필수로 실행합니다. **배포 확인**은 해당 커밋의 `Browser audit (5 required profiles)`와 `deploy` 성공, 운영 주소의 정상 동작을 확인하는 것입니다.
+
+Windows에서도 필수 5개 프로필의 로컬 검사를 실행할 수 있도록 경로와 OS 클립보드의 CRLF 변환을 처리합니다. Windows의 전체 검사를 통과한 변경은 실제 작업 브랜치에서 `main` 대상 PR을 열어 Ubuntu의 필수 5개 프로필 감사까지 성공한 후 병합할 수 있습니다. PR에서 Pages 아티팩트 게시와 배포는 실행하지 않습니다.
 
 한 환경만 다시 검사하려면 `AUDIT_PROFILE=chromium|firefox|webkit|iphone|pixel` 중 하나를 지정하세요(지정한 브라우저는 필수). Chromium 실행 파일은 `AUDIT_CHROMIUM_PATH`, 캡처 폴더는 `AUDIT_SCREENSHOTS`로 지정할 수 있습니다. `AUDIT_REPORT`는 매트릭스 실행에서 프로필별 JSON 파일을 만들며 쿼리 값은 제외합니다. Firefox·WebKit은 자동화가 OS 클립보드 권한을 부여할 수 없어 붙여 넣기·복사 값 검증에 메모리 클립보드를 사용합니다. 모바일 에뮬레이션은 실제 기기나 OS 클립보드 호환성을 보증하지 않습니다. 뉴스 목록까지 보려면 운영 감사 또는 `NEWS_REFRESH=1 npm run audit`를 사용합니다(피드는 브라우저가 아니라 빌드에서 수집합니다).
 
@@ -178,7 +180,9 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 - AdSense의 ‘가치가 별로 없는 콘텐츠’ 통지에 따라 숫자별 상세 140개와 뉴스 5개는 기존 URL을 유지하되 `noindex,follow`로 두고 XML 사이트맵에서 제외합니다. 대표 계산기 10개는 입력 아래에 실제 계산 로직을 사용한 풀이 예시, 적용 범위, 공식 자료와 입력 시 주의점을 제공합니다. 재검토 승인·검색 색인·실제 검색 유입은 별도로 확인해야 합니다.
 - 숫자나 가구원 수만 다른 템플릿 페이지는 새로 만들지 않습니다. 새 도구는 입력 사용법과 범위, 구체적인 예시와 주의점을 담은 직접 작성 안내를 포함하고, 계산기는 중간값과 결과를 실제 계산 로직으로 산출해 테스트합니다.
 - 사용자 요청으로 개인정보처리방침 페이지(`/privacy/`) 한 곳을 두고 메인 화면 맨 아래에서만 링크합니다. 방침 링크를 다른 화면이나 메뉴·검색·HTML 사이트맵에 추가하지 않으며, 문의·오류 제보·사이트 소개 페이지나 링크·버튼을 추가하지 않습니다.
-- AdSense 승인과 별도 활성화 결정 후에만 `ADSENSE_ENABLED=1`, `ADSENSE_CLIENT_ID`, `ADSENSE_SLOT_ID`의 배포 연결을 검토합니다. 광고는 공개 콘텐츠에만 넣고 관리 페이지와 브라우저 전용 도구에서는 로드하지 않으며, 외부 요청 감사는 필요한 AdSense 호스트만 허용하도록 갱신합니다. 먼저 [GitHub Pages 사용 제한](https://docs.github.com/ko/pages/getting-started-with-github-pages/github-pages-limits)과 개인정보·동의 요건을 확인하세요. 상업 운영 조건이 맞지 않으면 상업적 호스팅과 커스텀 도메인을 검토합니다.
+- 심사 준비 중에는 광고 스크립트를 삽입하는 경로가 없습니다. AdSense 승인과 별도 활성화 결정이 있으면 광고를 넣을 콘텐츠와 위치를 명시적으로 설계하고 관리·탐색·뉴스·브라우저 전용 도구에서 제외하세요. [Google 게시자 정책](https://support.google.com/adsense/answer/10502938), [개인정보·동의 요건](https://support.google.com/adsense/answer/13554116)과 [GitHub Pages 사용 제한](https://docs.github.com/ko/pages/getting-started-with-github-pages/github-pages-limits)을 확인한 뒤 외부 요청 감사도 조정합니다. 상업 운영 조건이 맞지 않으면 상업적 호스팅과 커스텀 도메인을 검토합니다.
+- **2026-12-18 심사 재검토 준비:** 기존 도구에 고유한 이용 예시·결과 확인 방법을 보강하고, 놀이와 소원 트리의 사용 상황 및 홈의 상황별 도구 선택 안내를 추가했습니다. `src/utility-usage.mjs`에서 계산 예시는 가능하면 실제 계산 함수를 사용합니다. 정책 안내에는 브라우저 저장 범위, 호스팅 보안 로그, 광고 쿠키·웹 비콘을 설명합니다. 검색 제외 145개 URL과 XML 사이트맵 대상은 유지합니다. 심사 결과와 색인·유입은 AdSense 및 Search Console에서 확인합니다. [AdSense 사이트 연결 및 심사](https://support.google.com/adsense/answer/7584263)
+- **2026-12-18 2027년 기준 확인:** [국민연금 기준소득월액 공단 안내](https://www.nps.or.kr/pnsinfo/ntpsklg/getOHAF0038M0.do?menuId=MN24001113&tab=tab5)와 [고시 제2026-31호](https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000274228)는 2027년 6월까지 적용하는 기존 상·하한을 확인했습니다. [건강보험 상·하한 고시](https://www.nhis.or.kr/lm/lmxsrv/law/lawFullContent.do?SEQ=39)는 2026년 적용 조문, [2027년 건강보험료율 결정](https://www.mohw.go.kr/gallery.es?act=view&bid=0003&list_no=380402&mid=a10607030000)는 기존 요율을 확인했습니다. 2027년 건강보험 상·하한, 하반기 국민연금 상·하한, 구직급여 상한 개정 및 출산전후휴가·전기요금 등 미확인 수치는 공식 확정 원문 확인 후 갱신합니다.
 
 ## 놀이
 

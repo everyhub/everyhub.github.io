@@ -48,7 +48,7 @@ test('연봉 상세의 공제 내역, 인접 연봉 링크, canonical과 FAQ', (
   assert.match(page, /"@type":"FAQPage"/);
 });
 
-test('설정한 검색 소유권 태그는 유지하되 색인 제외 페이지와 계산기에 광고를 넣지 않는다', () => {
+test('설정한 검색 소유권 태그는 유지하되 기존 광고 설정값으로 광고 스크립트를 실행하지 않는다', () => {
   const configured = {
     ...config, googleVerification: 'google-code', naverVerification: 'naver-code',
     adsenseClient: 'ca-pub-12345', adsenseSlot: '6789',
@@ -56,8 +56,11 @@ test('설정한 검색 소유권 태그는 유지하되 색인 제외 페이지�
   const page = salaryPage(configured, 4000, 20);
   assert.match(page, /name="google-site-verification" content="google-code"/);
   assert.match(page, /name="naver-site-verification" content="naver-code"/);
-  assert.match(homePage(configured), /adsbygoogle\.js\?client=ca-pub-12345/);
+  assert.doesNotMatch(homePage(configured), /adsbygoogle|data-ad-slot/);
   assert.doesNotMatch(page, /adsbygoogle|data-ad-slot/);
+  for (const { html } of [...extraPages(configured), ...utilityPages(configured), ...playPages(configured), ...informationPages(configured)]) {
+    assert.doesNotMatch(html, /adsbygoogle|data-ad-slot/);
+  }
   for (const tool of [salaryCalculatorPage(configured),
     ...extraPages(configured).filter(({ path }) => path.startsWith('tools/')).map(({ html }) => html)]) {
     assert.match(tool, /connect-src 'self'/);
@@ -98,6 +101,8 @@ test('개인정보처리방침은 승인된 세 항목만 표시하며 확인 �
     ['입력값 처리', '광고와 쿠키', '시행일']);
   assert.match(main, /브라우저에서 처리되며 서버로 전송하지 않습니다/);
   assert.match(main, /현재 광고는 게재하지 않습니다\. 광고를 게재하는 경우/);
+  assert.match(main, /최근 사용한 도구의 주소/);
+  assert.match(main, /GitHub는 보안을 위해 접속 IP 주소를 기록할 수 있습니다/);
   assert.match(main, /href="https:\/\/adssettings\.google\.com\/"/);
   assert.match(main, /href="https:\/\/policies\.google\.com\/technologies\/partner-sites\?hl=ko"/);
   assert.match(main, /<time datetime="\d{4}-\d{2}-\d{2}">/);
@@ -779,6 +784,20 @@ test('대표 계산기 10곳에서 입력 아래에 공식 계산 예시의 중�
     assert.match(html.slice(guide.index), /<h2[^>]*>공식 (자료|계산 기준)/);
     assert.doesNotMatch(html, /name="robots" content="noindex/);
   }
+});
+
+test('기존 도구는 입력 아래에 실제 활용 예시 또는 공식 계산 풀이를 표시한다', () => {
+  const pages = utilityPages(config).filter(({ html }) => html.includes('data-utility=') || html.includes('utility-editor'));
+  for (const { path, html } of pages) {
+    const guide = html.indexOf('사용 예시와 확인할 점');
+    const calculation = html.indexOf('계산 방법과 예시');
+    const form = html.indexOf(html.includes('utility-editor') ? 'utility-editor' : 'data-utility=');
+    assert.ok(guide > form || calculation > form, path);
+  }
+  const split = pages.find(({ path }) => path === 'tools/split-bill/').html;
+  assert.match(split, /16,166원/);
+  const color = pages.find(({ path }) => path === 'tools/color-converter/').html;
+  assert.match(color, /#33AA77와 rgb\(51, 170, 119\)/);
 });
 
 test('정부 지원금 일정에 접수 날짜와 개별 공식 공고를 표시', () => {

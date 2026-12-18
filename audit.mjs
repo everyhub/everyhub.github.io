@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createReadStream, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, resolve } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices, errors, firefox, webkit } from 'playwright';
 import { adminTimeline, sortAdminTimeline } from './src/admin-log.mjs';
@@ -30,7 +30,7 @@ const profile = newsOnly ? 'chromium' : process.env.AUDIT_PROFILE;
 if (profile && !Object.hasOwn(profiles, profile)) throw new Error('Unknown AUDIT_PROFILE: ' + profile);
 if (!live && !process.env.AUDIT_REUSE_BUILD) {
   execFileSync(process.execPath, [fileURLToPath(new URL('./build.mjs', import.meta.url))], {
-    stdio: 'inherit', env: { ...process.env, GITHUB_OUTPUT: '', NEWS_ONLY: '0', ADSENSE_CLIENT_ID: '', ADSENSE_SLOT_ID: '' },
+    stdio: 'inherit', env: { ...process.env, GITHUB_OUTPUT: '', NEWS_ONLY: '0' },
   });
 }
 if (!profile) {
@@ -59,7 +59,7 @@ const noindexRoutes = new Set([...newsRoutes, ...salaries.map((salary) => '/' + 
   ...[...examplePages, ...medianPages].map(({ path }) => '/' + path)]);
 const inventory = live ? [...new Set([...publicRoutes, ...noindexRoutes,
   '/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/background-removal/'])]
-  : (await readdir(dist, { recursive: true })).filter((path) => /(^|\/)index\.html$/.test(path))
+  : (await readdir(dist, { recursive: true })).map((path) => path.split(sep).join('/')).filter((path) => /(^|\/)index\.html$/.test(path))
     .map((path) => '/' + path.replace(/index\.html$/, ''));
 const routes = newsOnly ? newsRoutes :
   inventory.filter((path) => !/^\/(salary|hourly|severance|median-income)\/\d+\//.test(path)).sort();
@@ -73,7 +73,8 @@ const server = createServer(async (request, response) => {
   try {
     const path = new URL(request.url, 'http://localhost').pathname;
     const file = resolve(dist, '.' + decodeURIComponent(path), ...(path.endsWith('/') ? ['index.html'] : []));
-    if (!file.startsWith(dist + '/') || !['GET', 'HEAD'].includes(request.method)) throw new Error();
+    const inside = relative(dist, file);
+    if (!inside || isAbsolute(inside) || inside === '..' || inside.startsWith('..' + sep) || !['GET', 'HEAD'].includes(request.method)) throw new Error();
     const info = await stat(file);
     if (!info.isFile()) throw new Error();
     const { size } = info;
@@ -96,6 +97,12 @@ let route;
 let width;
 const issue = (message) => issues.push({ route, width, message });
 const caseFailures = (failures) => failures.forEach(issue);
+
+async function readClipboardText(page) {
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  // Windows converts the clipboard's logical newlines to CRLF.
+  return process.platform === 'win32' ? text.replaceAll('\r\n', '\n') : text;
+}
 
 async function waitForCase(page, label, predicate, argument) {
   try {
@@ -153,6 +160,7 @@ async function checkLinks(page, origin) {
       return [path, {
         fragments, canonical,
         robots: doc.querySelector('meta[name="robots"]')?.getAttribute('content'),
+        hasAds: Boolean(doc.querySelector('script[src*="adsbygoogle"], [data-ad-slot], [data-ad-client]')),
         hasRemovedCopy: /사이트\s*소개|개인정보 및 광고|오류\s*제보|(?:^|\s)문의(?:\s|$)/.test(doc.body.textContent)
           || (!['/', '/privacy/'].includes(path) && /개인정보\s*처리\s*방침/.test(doc.body.textContent)),
         validPrivacyPlacement: path === '/'
@@ -173,11 +181,12 @@ async function checkLinks(page, origin) {
     }
   }
   if (!pages.has('/privacy/')) issues.push({ route: '/privacy/', width: 'HTML', message: 'Missing privacy policy page' });
-  for (const [path, { hasRemovedCopy, validPrivacyPlacement }] of pages) {
+  for (const [path, { hasRemovedCopy, validPrivacyPlacement, hasAds }] of pages) {
     if (removed.test(path) || hasRemovedCopy) {
       issues.push({ route: path, width: 'HTML', message: 'Includes removed contact, report, privacy or about content' });
     }
     if (!validPrivacyPlacement) issues.push({ route: path, width: 'HTML', message: 'Expected exactly one privacy link, at the bottom of the homepage footer only' });
+    if (hasAds) issues.push({ route: path, width: 'HTML', message: 'Unexpected advertising code before AdSense approval' });
   }
   const checked = new Set();
   const linkPages = newsOnly ? [...pages].filter(([path]) => routes.includes(path)) : pages;
@@ -292,7 +301,7 @@ async function auditPlayTool(page, context) {
         if (engine === chromium) {
           await copy.click();
           await copyStatus.waitFor({ state: 'visible' });
-          if (await page.evaluate(() => navigator.clipboard.readText()) !== text) issue('Fortune cookie did not copy the displayed prompt');
+          if (await readClipboardText(page) !== text) issue('Fortune cookie did not copy the displayed prompt');
         }
         const links = await tool.locator('.fortune-links a').evaluateAll(nodes => nodes.map(node => [node.href, node.target, node.rel]));
         if (JSON.stringify(links) !== JSON.stringify(['https://chatgpt.com/', 'https://gemini.google.com/', 'https://claude.ai/']
@@ -389,7 +398,7 @@ async function auditPlayTool(page, context) {
         if (engine === chromium) {
           await copy.click();
           await tool.locator('[data-play-copy-status]').waitFor({ state: 'visible' });
-          const copied = await page.evaluate(() => navigator.clipboard.readText());
+          const copied = await readClipboardText(page);
           const expected = route === '/play/roulette/' ? await result.textContent() : '하늘';
           if (!copied.includes(expected)) issue('Game copy is missing the displayed result');
           cases++;
@@ -926,7 +935,7 @@ async function auditViewport(origin) {
                 records[1][1] >= records[1][2] || records[1][2] <= records[0][2]) issue('Lap split times and totals are inconsistent');
             await copy.click();
             await copyStatus.filter({ hasText: '랩을 복사했습니다.' }).waitFor();
-            const copied = await page.evaluate(() => navigator.clipboard.readText());
+            const copied = await readClipboardText(page);
             if (copied !== ['회차\t구간 시간\t누적 시간', ...records.map((row) => row.join('\t'))].join('\n')) issue('Copy did not preserve the lap records');
             if (await overflow() > 1) issue('Time tool overflows horizontally after recording laps');
             await page.evaluate(() => {
@@ -990,7 +999,7 @@ async function auditViewport(origin) {
             const file = await downloaded;
             if (file.suggestedFilename() !== 'converted.json' || await readFile(await file.path(), 'utf8') !== json) issue('JSON download did not match result');
             await copy.click();
-            if (await page.evaluate(() => navigator.clipboard.readText()) !== json) issue('Copy did not preserve the JSON result');
+            if (await readClipboardText(page) !== json) issue('Copy did not preserve the JSON result');
 
             await mode.selectOption('json-to-csv');
             await delimiter.selectOption('tab');
@@ -1054,6 +1063,9 @@ async function auditViewport(origin) {
         const file = form.locator('input[type="file"]');
         const hasFile = await file.count();
         if (hasFile) await file.setInputFiles(await file.getAttribute('multiple') !== null ? [fixture, fixture] : fixture);
+        for (const date of await form.locator('input[type="date"]:enabled').all()) {
+          if (await date.isVisible() && !await date.inputValue()) await date.fill('2000-01-01');
+        }
         const report = await form.evaluate((form) => {
           const failures = [];
           let cases = 0;
@@ -1076,7 +1088,10 @@ async function auditViewport(origin) {
           else if (!form.querySelector('.utility-download')) {
             form.requestSubmit();
             cases++;
-            if (!result() || badNumber.test(result())) failures.push('Missing or nonfinite result for valid fixture');
+            if (!result() || badNumber.test(result())) {
+              const feedback = form.querySelector('[role="alert"]')?.textContent?.trim();
+              failures.push('Missing or nonfinite result for valid fixture' + (feedback ? `: ${feedback}` : ''));
+            }
           }
           const fuzz = (field, values) => {
             const original = field.value;
@@ -1200,7 +1215,7 @@ async function auditViewport(origin) {
           const expected = '근무일 1일 · 총 5일\n토·일요일 2일 · 평일 공휴일 2일\n기간: 2027-05-01 ~ 2027-05-05 (시작일·종료일 포함)';
           if ((await output.textContent()).trim() !== expected) issue('Workday result is missing its inclusive date range');
           await copy.click();
-          if (await page.evaluate(() => navigator.clipboard.readText()) !== expected) issue('Workday copy is missing its date range');
+          if (await readClipboardText(page) !== expected) issue('Workday copy is missing its date range');
           await end.fill('2027-05-01');
           if (await output.textContent() || !await copy.isDisabled()) issue('Editing dates left an old copyable workday result');
           await submit.click();
@@ -1231,7 +1246,7 @@ async function auditViewport(origin) {
           if (!/뉴욕 · [^\n]+\(서울 기준 전날\)/.test(previous) ||
               !/^서울 · [^(\n]+$/m.test(previous)) issue('World time did not distinguish the previous day from the Seoul date');
           await copy.click();
-          if (await page.evaluate(() => navigator.clipboard.readText()) !== previous) issue('Copy did not include the world time day change');
+          if (await readClipboardText(page) !== previous) issue('Copy did not include the world time day change');
           await date.fill('2100-12-31');
           await time.fill('23:59');
           if (await output.textContent() || !await copy.isDisabled()) issue('Editing world time left an old copyable result');
@@ -1281,7 +1296,7 @@ async function auditViewport(origin) {
           if (!truncated.startsWith('다른 줄 101개 · 처음 100개만 표시\n') ||
               !truncated.endsWith('100행 · 비교: 비교') || truncated.includes('101행')) issue('Truncated comparison is not clearly labeled');
           await copy.click();
-          if (await page.evaluate(() => navigator.clipboard.readText()) !== truncated) issue('Copy did not include the comparison limit');
+          if (await readClipboardText(page) !== truncated) issue('Copy did not include the comparison limit');
           await form.getByRole('button', { name: '입력 초기화', exact: true }).click();
           if (await first.inputValue() || await second.inputValue() || await output.textContent() || !await copy.isDisabled()) issue('Text comparison reset left a copyable result');
           if (requests.length !== start) issue('Text comparison made a network request');
@@ -1296,7 +1311,7 @@ async function auditViewport(origin) {
           await submit.click();
           if (!/하루 필요 칼로리\(에너지필요추정량\): 2,542kcal \(저활동적, 신체활동계수 1\.11\)\n기초대사량: 1,610kcal\/일/.test(await output.textContent()) || await copy.isDisabled()) issue('Default energy requirement is not shown or copyable');
           await copy.click();
-          if (await page.evaluate(() => navigator.clipboard.readText()) !== (await output.textContent()).trim()) issue('Copy did not preserve the energy requirement result');
+          if (await readClipboardText(page) !== (await output.textContent()).trim()) issue('Copy did not preserve the energy requirement result');
           await form.locator('[name="sex"]').selectOption('female');
           if (await output.textContent() || !await copy.isDisabled()) issue('Changing sex left an old copyable energy result');
           await age.fill('24');
@@ -1322,7 +1337,7 @@ async function auditViewport(origin) {
           await submit.click();
           if (!/스트레스 DSR \(비교용\): 39\.92%/.test(await output.textContent()) || await copy.isDisabled()) issue('Default stress DSR is not correct and copyable');
           await copy.click();
-          if (await page.evaluate(() => navigator.clipboard.readText()) !== (await output.textContent()).trim()) issue('Copy did not preserve the stress DSR result');
+          if (await readClipboardText(page) !== (await output.textContent()).trim()) issue('Copy did not preserve the stress DSR result');
           await form.locator('[name="region"]').selectOption('other');
           if (await output.textContent() || !await copy.isDisabled()) issue('Changing stress DSR region left an old copyable result');
           await submit.click();
@@ -1419,7 +1434,7 @@ async function auditViewport(origin) {
           await text.fill('{"copy":1}');
           await submit.click();
           await copy.click();
-          if (await page.evaluate(() => navigator.clipboard.readText()) !== (await output.textContent()).trim()) issue('Copy did not write the actual result');
+          if (await readClipboardText(page) !== (await output.textContent()).trim()) issue('Copy did not write the actual result');
           await page.goto(origin + '/');
           const recent = page.locator('[data-recent-tools] li > a').first();
           if (await recent.getAttribute('href') !== route) issue('Recently used tool did not appear first');
@@ -1442,7 +1457,7 @@ async function auditViewport(origin) {
           await waitForCase(page, 'maternity benefit recalculation after reset', () =>
             document.querySelector('[data-result="benefit"]').textContent.includes('6,600,000') && !document.querySelector('.convenience-copy').disabled);
           await copy.click();
-          if (!/6,600,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not restore the valid maternity benefit result');
+          if (!/6,600,000\s*원/.test(await readClipboardText(page))) issue('Copy did not restore the valid maternity benefit result');
           cases += 4;
         }
         if (route === '/tools/gift-tax/') {
@@ -1479,7 +1494,7 @@ async function auditViewport(origin) {
           await waitForCase(page, 'gift tax recalculation after reset', () =>
             document.querySelector('[data-result="payableTax"]').textContent.includes('4,850,000') && !document.querySelector('.convenience-copy').disabled);
           await copy.click();
-          if (!/4,850,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not write the restored gift tax result');
+          if (!/4,850,000\s*원/.test(await readClipboardText(page))) issue('Copy did not write the restored gift tax result');
           cases += 6;
         }
         if (route === '/tools/retirement-income-tax/') {
@@ -1512,7 +1527,7 @@ async function auditViewport(origin) {
           await waitForCase(page, 'retirement income tax recalculation after reset', () =>
             document.querySelector('[data-result="calculatedTax"]').textContent.includes('1,120,000') && !document.querySelector('.convenience-copy').disabled);
           await copy.click();
-          if (!/98,768,000\s*원/.test(await page.evaluate(() => navigator.clipboard.readText()))) issue('Copy did not write the restored retirement income tax result');
+          if (!/98,768,000\s*원/.test(await readClipboardText(page))) issue('Copy did not write the restored retirement income tax result');
           cases += 5;
         }
         if (route === '/tools/salary-calculator/') {

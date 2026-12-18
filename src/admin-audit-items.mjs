@@ -8,6 +8,13 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
+  'adsense-review-followup-2026-12-18': [
+    open('홈과 기존 도구·놀이의 이용 예시 및 적용 범위', '로컬 단위 테스트 152건 및 필수 5개 브라우저 프로필의 오류 없는 감사를 확인했습니다. 실제 운영 주소의 변경된 화면은 배포 후 확인합니다.', '부분', [site + '/', site + '/tools/split-bill/', site + '/tools/color-converter/']),
+    open('정책 안내의 저장·호스팅·광고 관련 설명', '로컬 반영 후 실제 운영 화면과 명시된 홈 하단 링크를 확인해야 합니다.', '부분', [site + '/', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection']),
+    open('광고 미실행, 소유권 확인과 검색 제외 페이지 검증', '로컬 HTML 253개, 사이트맵 105개, 반복 상세 및 뉴스 145개 제외, 광고 코드 0개와 내부 링크 275개를 확인했습니다. 동일 결과를 운영 사이트에서 확인합니다.', '부분', [site + '/ads.txt', site + '/sitemap.xml']),
+    open('2027년 공식 요율과 적용일 확인', '2027년 상반기 국민연금 상·하한과 건강보험료율은 공식 자료와 일치합니다. 나머지 미확인 수치는 확정 자료를 확인한 후 반영합니다.', '부분', ['https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000274228', 'https://www.nhis.or.kr/lm/lmxsrv/law/lawFullContent.do?SEQ=39']),
+    open('AdSense 재검토와 실제 검색 성과', '심사 통지 화면은 공통 안내입니다. 배포 검증 뒤 소유자 계정에서 세부 문제, 재검토 및 검색 색인을 확인해야 합니다.', '미확인', ['https://support.google.com/adsense/answer/12176698']),
+  ],
   'daily-feature-review-2026-12-07-morning': [
     open('최근 국내 도구 검색 수요 집계', 'Google Trends API HTTP 429, 네이버 데이터랩 오류 화면·모바일 DNS 조회 실패로 비교 집계에 접근할 수 없습니다.', '접근 불가', ['https://trends.google.com/trends/explore?date=2026-11-06%202026-12-06&geo=KR&q=PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0,PDF%20%ED%8E%98%EC%9D%B4%EC%A7%80%20%EC%B6%94%EC%B6%9C,QR%20%EC%BD%94%EB%93%9C%20%EB%A6%AC%EB%8D%94', 'https://datalab.naver.com/keyword/trendSearch.naver', 'https://m.datalab.naver.com/']),
     open('동종 도구와 표준 원문', 'Adobe·ISO·덴소웨이브 원문은 DNS 조회 실패로 접근할 수 없습니다. 네이버에서 동종 도구를 찾았지만 최근 검색량 근거가 아닙니다.', '접근 불가', ['https://search.naver.com/search.naver?query=%EC%98%A8%EB%9D%BC%EC%9D%B8%20PDF%20%EC%AA%BD%20%EB%B2%88%ED%98%B8%20%EB%84%A3%EA%B8%B0', 'https://www.adobe.com/kr/acrobat/online/add-pdf-page-numbers.html', 'https://www.iso.org/standard/75839.html', 'https://www.qrcode.com/en/']),

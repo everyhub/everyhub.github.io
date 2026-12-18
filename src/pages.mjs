@@ -155,7 +155,6 @@ export function layout({ config, title, description, path, root, main, faq, calc
   <script type="module" src="${root}assets/navigation-browser.mjs"></script>
   ${script || calculator ? `<script type="module" src="${root}assets/${script ?? 'browser.mjs'}"></script>` : ''}
   ${robots !== 'noindex,nofollow' ? `<script type="module" src="${root}assets/convenience-browser.mjs"></script>` : ''}
-  ${!privatePage && !robots && config.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(config.adsenseClient)}" crossorigin="anonymous"></script>` : ''}
 </head>
 <body data-page-path="${path}"${(application || calculator) && path.startsWith('tools/') ? ' data-recent-tool' : ''}>
   <header class="site-head"><div class="wrap"><a class="brand" href="${root}" aria-label="${brand}">
@@ -220,7 +219,7 @@ export function homePage(config) {
     description: '급여·근로·주거 계산기, 사진·문서 도구, 생활 정보와 국내외 IT·AI 소식을 한곳에서 찾아보세요.',
     path: '', root: './',
     main: `<div class="home-hero"><div class="home-hero-copy"><h1>${brand}</h1>
-      <p class="intro">월급 계산과 사진 편집에 필요한 기능을&nbsp;바로 찾아보세요. 생활 정보와 IT·AI 소식도 한곳에 모았습니다.</p></div>
+      <p class="intro">월급, 주거 비용, 휴가와 생활비를 계산하고 사진·문서를 편집할 수 있습니다. 계산에 사용한 공식 기준과 적용 범위를 확인하고, 필요한 기능을&nbsp;바로 사용하세요.</p></div>
       <img class="home-hero-art" src="./${brandAssets}hero.svg" width="600" height="270" alt=""></div>
       <section aria-labelledby="shortcuts"><div class="dashboard-title"><h2 id="shortcuts">한눈에 바로가기</h2>
         <label class="dashboard-search" hidden>바로가기 검색<input id="shortcut-search" type="search" data-dashboard-search aria-controls="shortcut-results" aria-describedby="shortcut-search-help" placeholder="예: 나이, 집, PDF, ㅇㅂ" autocomplete="off" maxlength="80">
@@ -232,7 +231,15 @@ export function homePage(config) {
           <button type="button" data-shortcut-query="월급">월급</button>
           <button type="button" data-shortcut-query="PDF">PDF</button></div>
         <ul id="shortcut-results" class="dashboard-links dashboard-results" data-dashboard-results hidden>${results}</ul>${dashboard()}</section>
-      <section class="panel recent-tools" data-recent-tools hidden><h2>최근 본 도구</h2><ul class="tag-list"></ul></section>`,
+      <section class="panel recent-tools" data-recent-tools hidden><h2>최근 본 도구</h2><ul class="tag-list"></ul></section>
+      <section class="panel"><h2>상황에 맞는 도구 고르기</h2>
+        <ul>
+          <li>월급을 확인하려면 <a href="./tools/salary-calculator/">연봉 실수령액</a>으로 세전 금액과 공제액을 비교하고, 계약 시간은 <a href="./tools/minimum-wage/">최저임금</a>에서 확인하세요.</li>
+          <li>이사를 준비한다면 <a href="./housing/">주거 계산기</a>에서 보증금과 월세, 대출 부담을 비교한 뒤 계약 조건에 해당하는 공식 제도를 확인하세요.</li>
+          <li>신청 서류를 제출한다면 <a href="./tools/image-pdf/">사진·PDF 도구</a>로 크기와 페이지를 편집하고 저장한 파일을 열어 제출 조건에 맞는지 확인하세요.</li>
+        </ul>
+        <p>계산 결과는 화면에서 입력한 조건에 따른 예상값입니다. 공식 자료와 적용 날짜가 있는 도구는 본문에 출처를 표시합니다. 사진, PDF와 계산기에 입력한 내용은 브라우저에서 처리됩니다.</p>
+      </section>`,
   });
 }
 
@@ -243,14 +250,15 @@ export function privacyPage(config) {
     path: 'privacy/', root: '../', localOnly: true,
     main: `<article class="panel"><h1>개인정보처리방침</h1>
       <section><h2>입력값 처리</h2>
-        <p>계산기와 놀이에 입력한 내용은 브라우저에서 처리되며 서버로 전송하지 않습니다. 소원 트리처럼 저장 기능이 있는 경우에는 이 브라우저에만 저장되며, 해당 사이트의 브라우저 데이터를 지우면 삭제됩니다.</p>
+        <p>계산기와 놀이에 입력한 내용, 사진과 PDF 파일은 브라우저에서 처리되며 서버로 전송하지 않습니다. 소원 트리, 최근 사용한 도구의 주소와 일부 비민감 설정은 이 브라우저에만 저장되며, 사이트의 브라우저 데이터를 지우면 삭제됩니다. 저장한 파일은 기기에서 직접 관리할 수 있습니다.</p>
+        <p>에브리허브는 GitHub Pages에 게시됩니다. GitHub는 보안을 위해 접속 IP 주소를 기록할 수 있습니다. 자세한 내용은 <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages의 데이터 수집 안내</a> 및 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a>에서 확인하세요.</p>
       </section>
       <section><h2>광고와 쿠키</h2>
-        <p>현재 광고는 게재하지 않습니다. 광고를 게재하는 경우 Google과 광고 파트너는 쿠키와 IP 주소 등을 사용하며, 이 사이트나 다른 사이트의 이전 방문 기록을 바탕으로 광고를 표시할 수 있습니다.</p>
+        <p>현재 광고는 게재하지 않습니다. 광고를 게재하는 경우 Google과 광고 파트너는 브라우저에서 쿠키를 읽거나 설정하고 웹 비콘, IP 주소 등의 정보를 이용할 수 있으며, 이 사이트나 다른 사이트의 이전 방문 기록을 바탕으로 광고를 표시할 수 있습니다.</p>
         <p>맞춤 광고는 <a href="https://adssettings.google.com/">Google 광고 설정</a>에서 끌 수 있습니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 데이터 사용 안내</a></p>
       </section>
       <section><h2>시행일</h2>
-        <p><time datetime="2026-12-06">2026년 12월 6일</time>부터 적용하며, 내용이 바뀌면 이 페이지에 알립니다.</p>
+        <p><time datetime="2026-12-06">2026년 12월 6일</time>부터 적용하며, 게시된 안내의 마지막 개정일은 <time datetime="2026-12-18">2026년 12월 18일</time>입니다. 내용이 바뀌면 이 페이지에 알립니다.</p>
       </section>
     </article>`,
   });

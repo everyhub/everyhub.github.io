@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '17 3 1 * *'
   workflow_dispatch:
@@ -18,7 +20,7 @@ on:
         default: true
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -46,8 +48,6 @@ jobs:
           NEWS_ONLY: ${{ inputs.news_only == true && '1' || '0' }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
-          ADSENSE_CLIENT_ID: ${{ vars.ADSENSE_CLIENT_ID }}
-          ADSENSE_SLOT_ID: ${{ vars.ADSENSE_SLOT_ID }}
       - name: Install browser audit dependencies
         if: steps.build.outputs.publish == 'true' && inputs.news_only != true
         run: |
@@ -71,13 +71,13 @@ jobs:
           AUDIT_NEWS_ONLY: '1'
           AUDIT_REUSE_BUILD: '1'
       - uses: actions/upload-pages-artifact@v3
-        if: steps.build.outputs.publish == 'true'
+        if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true'
         with:
           path: dist
 
   deploy:
     needs: build
-    if: needs.build.outputs.publish == 'true'
+    if: github.event_name != 'pull_request' && needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

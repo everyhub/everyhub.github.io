@@ -2,6 +2,7 @@ import { auditItems, sharedWishTree, unconfirmed } from './admin-audit-items.mjs
 
 // Times are KST; when unavailable, use the nearest known milestone.
 const requests = [
+  { time: "2026-12-18 22:10", id: "adsense-review-followup-2026-12-18", request: "애드센스 심사 통지 후 전체 콘텐츠 보완", status: "부분", reflection: "기존 도구 32곳의 이용 예시·결과 확인 방법, 놀이 9곳과 홈의 활용 안내, 정책 안내의 저장 및 호스팅 정보 보강. 광고 스크립트 자동 삽입 경로를 제거하고 국민연금의 2027년 상반기 공식 고시 출처를 추가했습니다. 로컬 단위 테스트 152건과 Windows의 필수 5개 브라우저 프로필 감사를 통과했습니다.", reason: "변경 사항의 운영 배포 및 확인, AdSense 재검토 결과와 실제 검색 성과는 별도 확인이 필요합니다.", links: ["https://support.google.com/adsense/answer/7584263", "https://support.google.com/adsense/answer/10502938", "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000274228"] },
   {
     time: "2026-12-07 09:13", id: "daily-feature-review-2026-12-07-morning",
     request: "자동 기능 점검(12월 7일 09:13 예약)", status: "부분",
