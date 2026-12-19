@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile, stat, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, writeFile, stat, mkdtemp, rm } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { resolve, sep, extname, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -26,6 +26,12 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
+const failures = [];
+const recordFailure = (app, stage, error) => {
+  const message = `${app} ${stage}: ${String(error?.message ?? error)}`;
+  failures.push(message);
+  console.error('Studio FAIL: ' + message);
+};
 try {
   for (const app of studioApps) {
     const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
@@ -146,19 +152,35 @@ try {
         const fixture = join(temp, 'privacy.mp4');
         execFileSync('ffmpeg', ['-y','-f','lavfi','-i','color=c=blue:s=128x96:r=12','-t','1','-c:v','libx264','-pix_fmt','yuv420p',fixture], { stdio: 'ignore' });
         const bytes = [...await readFile(fixture)];
-        const job = await child.evaluate(async bytes => {
+        await child.evaluate(async bytes => {
           const imported = await filmcraft.importFiles([new File([new Uint8Array(bytes)], 'privacy.mp4', { type: 'video/mp4' })]);
           if (!imported.items?.length) throw new Error('Offline media import failed');
           await filmcraft.execute('file.newSequence', { fromItem: imported.items[0], name: 'Offline edit' });
-          return (await filmcraft.execute('file.exportMedia', { format: 'h264', path: '/exports/privacy.mp4', bitrateKbps: 400 })).job;
         }, bytes);
-        await child.waitForFunction(async job => (await filmcraft.execute('jobs.list')).some(item => item.id === job && item.finished), job, { timeout: 180000, polling: 500 });
-        assert.ok(await child.evaluate(() => filmcraft.readFile('/exports/privacy.mp4').length > 0), 'Offline media export missing');
-        console.log('FilmCraft actual offline import/sequence/export PASS');
+        console.log('FilmCraft actual offline import/sequence PASS');
+        // Keep the H.264 requirement: do not count an alternative codec as a passing H.264 test.
+        // Probe the independent Motion JPEG encoder as well, to identify a usable local alternative.
+        for (const [format, extension, codec] of [['h264', 'mp4', 'h264'], ['mjpeg', 'mov', 'mjpeg']]) {
+          try {
+            const path = '/exports/privacy.' + extension;
+            const job = await child.evaluate(async ({ format, path }) =>
+              (await filmcraft.execute('file.exportMedia', { format, path, bitrateKbps: 400, audio: false })).job, { format, path });
+            await child.waitForFunction(async job => (await filmcraft.execute('jobs.list')).some(item => item.id === job && item.finished), job, { timeout: 180000, polling: 500 });
+            const exported = await child.evaluate(path => Array.from(filmcraft.readFile(path)), path);
+            assert.ok(exported.length > 0, 'Offline media export missing');
+            const output = join(temp, 'export.' + extension);
+            await writeFile(output, Buffer.from(exported));
+            const info = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output], { encoding: 'utf8' }));
+            assert.ok(info.streams.some(stream => stream.codec_type === 'video' && stream.codec_name === codec && stream.width > 0 && stream.height > 0), 'Wrong or unreadable output codec');
+            console.log('FilmCraft actual offline ' + format + ' export PASS');
+          } catch (error) { recordFailure(app.id, format + ' export', error); }
+        }
       }
       assert.equal(requests.length, before, app.id + ': offline operation sent a request');
       assert.deepEqual(violations, [], app.id + ': unexpected network requests');
       console.log('Studio privacy boundary PASS: ' + app.id + ' (editor frame, sandbox, offline file probe)');
-    } finally { await context.close(); }
+    } catch (error) { recordFailure(app.id, 'privacy or functional audit', error); }
+    finally { await context.close(); }
   }
+  if (failures.length) throw new Error('Studio audit failed (' + failures.length + '):\n' + failures.join('\n'));
 } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); await rm(temp, { recursive: true, force: true }); }
