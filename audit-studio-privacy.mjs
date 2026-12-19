@@ -130,6 +130,20 @@ try {
           beacon: !navigator.sendBeacon || denied(() => navigator.sendBeacon('https://external.invalid/', 'private')) };
       });
       assert.ok(Object.values(isolation).every(Boolean), app.id + ': isolation failed ' + JSON.stringify(isolation));
+      const externalWindowBlocked = await child.evaluate(() => { try { return window.open('https://external.invalid/') === null; } catch { return true; } });
+      assert.ok(externalWindowBlocked, app.id + ': external window escaped');
+      if (app.id === 'photocraft' && !live) {
+        const prefs = await child.evaluate(() => {
+          const k = 'photocraft.preferences';
+          const old = localStorage.getItem(k);
+          localStorage.setItem(k, '{"theme":"test"}');
+          const ok = localStorage.getItem(k) === '{"theme":"test"}';
+          if (old === null) localStorage.removeItem(k); else localStorage.setItem(k, old);
+          return ok;
+        });
+        assert.ok(prefs, 'PhotoCraft memory preferences unavailable');
+        console.log('PhotoCraft volatile preference adapter PASS');
+      }
       // Prove the guard rejects requests while the network is still available.
       const onlineStart = requests.length;
       const online = await child.evaluate(async () => {
@@ -225,6 +239,22 @@ try {
       assert.equal(await iframe.getAttribute('src'), null, app.id + ': editor not closed');
       assert.ok(await page.locator('[data-studio-wrap]').isHidden());
       if (wrapper.preparedBytes !== null) assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0', app.id + ': retained prepared asset references');
+      // Check detached wrapper in a fresh context so work state and window opener are not shared.
+      if (!live) {
+        await context.setOffline(false);
+        const detached = await context.newPage();
+        try {
+          await detached.goto(origin + '/' + app.path + '?window=1');
+          await detached.waitForFunction(() => document.body.classList.contains('studio-detached-active'), null, { timeout: 180000 });
+          assert.equal(await detached.evaluate(() => window.opener), null);
+          assert.equal(await detached.locator('[data-studio-frame]').getAttribute('sandbox'), 'allow-scripts allow-downloads');
+          await detached.locator('[data-studio-frame]').contentFrame().locator('canvas').first().waitFor({ timeout: 180000 });
+          await detached.setViewportSize({ width: 900, height: 650 });
+          const dimensions = await detached.locator('[data-studio-frame]').boundingBox();
+          assert.ok(dimensions?.width > 0 && dimensions.width <= 900 && dimensions.height > 0);
+          console.log('Studio detached resize PASS: ' + app.id);
+        } finally { await detached.close(); }
+      }
       // Test cancellation without measuring the artificial delay as startup time.
       const cancel = page.locator('[data-studio-cancel]');
       if (await cancel.count()) {

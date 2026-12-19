@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { guardNetwork, studioGuardScript } from '../src/studio-runtime-guard.mjs';
+import { guardNetwork, studioGuardScript, createPhotoPreferences } from '../src/studio-runtime-guard.mjs';
 import { editorDocument } from '../build-studio.mjs';
 const root = 'https://example.com/studio-runtime/test/1/';
 const assets = [{ name: 'app.wasm', file: 'app.wasm', gzip: false, sha256: '0'.repeat(64) }];
@@ -24,4 +24,18 @@ test('editor CSP blocks direct connections; resource broker receives only fixed 
   assert.match(html, /worker-src blob:/);
   assert.doesNotMatch(html, /connect-src 'self'/);
   assert.doesNotThrow(() => new Function(studioGuardScript(assets)));
+});
+
+test('PhotoCraft preferences stay in a bounded, isolated memory-only adapter', () => {
+  const key = 'photocraft.preferences';
+  const first = createPhotoPreferences(), second = createPhotoPreferences();
+  assert.equal(first.getItem(key), null);
+  first.setItem(key, '{"theme":"dark"}');
+  assert.equal(first.getItem(key), '{"theme":"dark"}');
+  assert.equal(second.getItem(key), null);
+  assert.throws(() => first.setItem('user-document', '{}'), /storage is blocked/);
+  assert.throws(() => first.setItem(key, 'not JSON'));
+  assert.throws(() => first.setItem(key, JSON.stringify({ text: 'x'.repeat(2 * 1024 * 1024) })), /limit exceeded/);
+  first.clear();
+  assert.equal(first.getItem(key), null);
 });

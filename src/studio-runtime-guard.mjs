@@ -48,9 +48,38 @@ export function guardNetwork(scope, root, assets, ask, resolutionBase = root) {
   return { lock, blocked, indexes, base };
 }
 
+// A narrowly scoped compatibility adapter, never actual persistent storage.
+// PhotoCraft's web shell expects Storage.getItem/setItem for this exact preference key.
+export function createPhotoPreferences() {
+  let value = null;
+  const key = 'photocraft.preferences';
+  const check = name => {
+    if (String(name) !== key) throw new DOMException('Studio persistent storage is blocked', 'SecurityError');
+  };
+  return Object.freeze({
+    getItem(name) { check(name); return value; },
+    setItem(name, text) {
+      check(name);
+      const data = String(text);
+      if (data.length > 2 * 1024 * 1024) throw new DOMException('Studio preference limit exceeded', 'QuotaExceededError');
+      // Reject invalid preference payloads; no network, browser database or host bridge.
+      const parsed = JSON.parse(data);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new TypeError('Invalid PhotoCraft preferences');
+      value = data;
+    },
+    removeItem(name) { check(name); value = null; },
+    clear() { value = null; },
+    key(index) { return Number(index) === 0 && value !== null ? key : null; },
+    get length() { return value === null ? 0 : 1; },
+  });
+}
+
 export function installEditorGuard(assets, clientSource, guardSource) {
   if (window.top === window.self) { location.replace('../../../studio/'); return; }
   const base = new URL('.', location.href);
+  if (/\/studio-runtime\/photocraft\/[^/]+\/$/.test(base.pathname)) {
+    Object.defineProperty(window, 'localStorage', { value: createPhotoPreferences(), configurable: false, writable: false });
+  }
   if (new URLSearchParams(location.search).get('lang') === 'ko') {
     // Only the iframe's locale preference changes; never send text to a translation service.
     Object.defineProperty(navigator, 'language', { value: 'ko-KR', configurable: true });
@@ -60,7 +89,8 @@ export function installEditorGuard(assets, clientSource, guardSource) {
   const ask = assetClient(channel.port1);
   parent.postMessage({ type: 'everyhub-studio-assets-v1' }, base.origin, [channel.port2]);
   const { lock, blocked, indexes } = guardNetwork(window, base.href, assets, ask);
-  lock(window, 'open', blocked);
+  // Upstream help/community link handlers may call open; return null without navigating.
+  lock(window, 'open', () => null);
   document.addEventListener('click', event => {
     const a = event.target.closest?.('a[href]');
     if (!a) return;
@@ -117,7 +147,7 @@ export function installEditorGuard(assets, clientSource, guardSource) {
 }
 
 export function studioGuardScript(assets) {
-  return 'const assetClient = ' + assetClient.toString() + ';\nconst guardNetwork = ' + guardNetwork.toString() +
+  return 'const createPhotoPreferences = ' + createPhotoPreferences.toString() + ';\nconst assetClient = ' + assetClient.toString() + ';\nconst guardNetwork = ' + guardNetwork.toString() +
     ';\n(' + installEditorGuard.toString() + ')(' + JSON.stringify(assets) + ', ' +
     JSON.stringify(assetClient.toString()) + ', ' + JSON.stringify(guardNetwork.toString()) + ');';
 }
