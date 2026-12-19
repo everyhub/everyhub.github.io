@@ -132,7 +132,7 @@ try {
       assert.ok(Object.values(isolation).every(Boolean), app.id + ': isolation failed ' + JSON.stringify(isolation));
       const externalWindowBlocked = await child.evaluate(() => { try { return window.open('https://external.invalid/') === null; } catch { return true; } });
       assert.ok(externalWindowBlocked, app.id + ': external window escaped');
-      if (app.id === 'photocraft' && !live) {
+      if (app.id === 'photocraft' && wrapper.preparedBytes !== null) {
         const prefs = await child.evaluate(() => {
           const k = 'photocraft.preferences';
           const old = localStorage.getItem(k);
@@ -175,6 +175,36 @@ try {
       });
       assert.ok(Object.values(result).every(Boolean), app.id + ': offline guard failed');
       // Exercise upstream editor APIs where documented. These tests use actual local fixtures.
+      if (app.id === 'photocraft' && await page.locator('[data-studio-window]').count()) {
+        const fixture = join(temp, 'privacy-photo.png');
+        execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'color=c=blue:s=64x48', '-frames:v', '1', '-threads', '1', fixture], { stdio: 'ignore' });
+        // Exercise the native egui web UI, not just a synthetic File/Blob conversion.
+        await child.locator('canvas').first().focus();
+        const chooserPromise = page.waitForEvent('filechooser', { timeout: 15000 });
+        await page.keyboard.press('Control+o');
+        const chooser = await chooserPromise;
+        await chooser.setFiles(fixture);
+        // The pinned PhotoCraft web shell reads the file asynchronously and queues it for the next UI frame.
+        const downloadPromise = page.waitForEvent('download', { timeout: 30000 });
+        const completed = downloadPromise.then(value => ({ value }), error => ({ error }));
+        let exported;
+        for (let attempt = 0; attempt < 6; attempt++) {
+          await child.locator('canvas').first().focus();
+          await page.keyboard.press('Control+Shift+s');
+          const result = await Promise.race([completed, new Promise(resolve => setTimeout(() => resolve(null), 2000))]);
+          if (result?.error) throw result.error;
+          if (result?.value) { exported = result.value; break; }
+        }
+        if (!exported) exported = await downloadPromise;
+        assert.match(exported.suggestedFilename(), /^privacy-photo\.(?:psd|png)$/i);
+        const bytes = await readFile(await exported.path());
+        const psd = bytes.subarray(0, 4).toString() === '8BPS';
+        const png = bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+        assert.ok(psd || png, 'PhotoCraft export signature invalid');
+        assert.equal(psd ? bytes.readUInt32BE(14) : bytes.readUInt32BE(20), 48);
+        assert.equal(psd ? bytes.readUInt32BE(18) : bytes.readUInt32BE(16), 64);
+        console.log('PhotoCraft actual offline PNG open/save PASS: ' + bytes.length + ' bytes');
+      }
       if (app.id === 'effectcraft') {
         const download = page.waitForEvent('download', { timeout: 120000 });
         await child.evaluate(async () => {
@@ -240,12 +270,14 @@ try {
       assert.ok(await page.locator('[data-studio-wrap]').isHidden());
       if (wrapper.preparedBytes !== null) assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0', app.id + ': retained prepared asset references');
       // Check detached wrapper in a fresh context so work state and window opener are not shared.
-      if (!live) {
+      if (await page.locator('[data-studio-window]').count()) {
         await context.setOffline(false);
-        const detached = await context.newPage();
+        const popup = context.waitForEvent('page', { timeout: 15000 });
+        await page.locator('[data-studio-window]').first().click();
+        const detached = await popup;
         try {
-          await detached.goto(origin + '/' + app.path + '?window=1');
           await detached.waitForFunction(() => document.body.classList.contains('studio-detached-active'), null, { timeout: 180000 });
+          assert.equal(new URL(detached.url()).searchParams.get('window'), '1');
           assert.equal(await detached.evaluate(() => window.opener), null);
           assert.equal(await detached.locator('[data-studio-frame]').getAttribute('sandbox'), 'allow-scripts allow-downloads');
           await detached.locator('[data-studio-frame]').contentFrame().locator('canvas').first().waitFor({ timeout: 180000 });
