@@ -6,6 +6,7 @@ import { brand, shortcutKeywords } from './tool-specs.mjs';
 import { categoryIcon, navigationGroups, salaryCalculatorPath, siteTree } from './navigation.mjs';
 import { utilitySections } from './utility-config.mjs';
 import { playPath, playTools } from './play-config.mjs';
+import { studioPath } from './studio-config.mjs';
 import { calculationGuides } from './calculation-guides.mjs';
 
 const { year } = rates;
@@ -201,9 +202,11 @@ function dashboard() {
 
 export function homeShortcuts() {
   const groupItems = ({ name: category, items }) => items.map((item) => ({ ...item, category }));
-  const ordered = [...navigationGroups.filter(({ path }) => path !== 'tools/').flatMap(groupItems),
+  // Keep existing utility shortcuts ahead of newly added studio editors on equally ranked queries.
+  const ordered = [...navigationGroups.filter(({ path }) => path !== 'tools/' && path !== studioPath).flatMap(groupItems),
     ...utilitySections.map(({ group: category, ...item }) => ({ ...item, category })),
     ...navigationGroups.filter(({ path }) => path === 'tools/').flatMap(groupItems),
+    ...navigationGroups.filter(({ path }) => path === studioPath).flatMap(groupItems),
     ...navigationGroups.map(({ name, path }) => ({ name, path, category: name }))];
   return ordered.filter(({ path }, index) => ordered.findIndex((item) => item.path === path) === index)
     .map(({ path, name: title, category }) => ({
