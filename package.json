@@ -9,6 +9,7 @@
     "audit": "node audit.mjs",
     "build": "node build.mjs",
     "prepare:filmcraft": "bash scripts/prepare-filmcraft.sh",
+    "prepare:studios": "for id in photocraft pdfcraft vectorcraft filmcraft lightcraft designcraft effectcraft; do bash scripts/prepare-studio.sh \"$id\" || exit 1; done",
     "now": "node admin-now.mjs",
     "test": "node --test"
   },

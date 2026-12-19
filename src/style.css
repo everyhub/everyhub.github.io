@@ -466,3 +466,18 @@ button.fortune-draw, button.fortune-draw:hover { display: inline-grid; justify-i
 .studio-legal { color: var(--muted); font-size: .8rem; margin: 1rem 0; }
 .studio-legal summary { cursor: pointer; padding: .35rem 0; }
 .studio-legal pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-height: 24rem; overflow: auto; padding: .75rem; border: 1px solid var(--line); }
+
+/* Detached studio windows use the same sandbox and never move an existing work session. */
+.studio-window-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.studio-window-link { display: inline-flex; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .4rem; text-decoration: none; }
+body.studio-detached .site-head, body.studio-detached .sidebar { display: none; }
+body.studio-detached .page-grid { display: block; width: 100%; max-width: none; padding: .5rem; }
+body.studio-detached-active .studio-launch, body.studio-detached-active .studio-help, body.studio-detached-active .studio-prefs-note { display: none; }
+body.studio-detached-active .studio-workspace { padding: 0; margin: 0; }
+body.studio-detached-active .studio-editor-wrap { margin: 0; border-radius: 0; }
+body.studio-detached-active .studio-editor-wrap iframe { height: calc(100dvh - 105px); min-height: 180px; }
+body.studio-detached-active .studio-editor-wrap:fullscreen iframe { height: auto; min-height: 0; }
+
+body.studio-detached-active .studio-editor-wrap iframe { height: calc(100dvh - 110px); min-height: 180px; }
+body.studio-detached-active .studio-workspace { border: 0; }
+body.studio-detached-active .studio-legal { margin: .5rem 0; }

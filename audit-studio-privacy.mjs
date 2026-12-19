@@ -24,8 +24,15 @@ const server = createServer(async (req, res) => {
     createReadStream(file).on('error', () => res.destroy()).pipe(res);
   } catch { res.writeHead(404); res.end(); }
 });
-await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const origin = 'http://127.0.0.1:' + server.address().port;
+const live = process.env.STUDIO_AUDIT_LIVE === '1';
+if (!live) await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const origin = live ? 'https://everyhub.github.io' : 'http://127.0.0.1:' + server.address().port;
+async function readAsset(path) {
+  if (!live) return readFile(resolve(dist, '.' + path), 'utf8');
+  const response = await fetch(origin + path, { redirect: 'error', signal: AbortSignal.timeout(60000) });
+  if (!response.ok) throw new Error('Live asset HTTP ' + response.status + ': ' + path);
+  return response.text();
+}
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
 const failures = [];
 const recordFailure = (app, stage, error) => {
@@ -34,25 +41,63 @@ const recordFailure = (app, stage, error) => {
   console.error('Studio FAIL: ' + message);
 };
 try {
+  if (live) {
+    for (const path of ['/', '/studio/']) {
+      const html = await readAsset(path);
+      for (const app of studioApps) assert.ok(html.includes(app.path), path + ': missing studio link ' + app.id);
+    }
+  }
   for (const app of studioApps) {
     const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
-    const requests = [], violations = [];
+    const requests = [], violations = [], runtimeErrors = [], consoleErrors = [];
     const prefix = '/studio-runtime/' + app.id + '/' + app.version + '/';
-    const manifest = JSON.parse(await readFile(resolve(dist, '.' + prefix, 'asset-manifest.json'), 'utf8'));
+    const manifest = JSON.parse(await readAsset(prefix + 'asset-manifest.json'));
+    const editorHTML = await readAsset(prefix + 'editor.html');
+    const pinnedScriptVersion = editorHTML.match(/\bconst build = "([a-f0-9]{16,64})";/)?.[1];
+    assert.equal(manifest.version, app.version);
+    assert.equal(manifest.releaseSha256, app.sha256);
+    const requireSource = !live || process.env.STUDIO_AUDIT_REQUIRE_SOURCE === '1';
+    if (requireSource || app.id === 'filmcraft') {
+      assert.equal(manifest.runtimeSource, 'everyhub-source-build');
+    }
+    if (requireSource) {
+      assert.equal(manifest.localBuild?.id, app.id);
+      assert.match(manifest.localBuild?.recipeSha256 ?? '', /^[a-f0-9]{64}$/);
+    }
     const allowed = new Set(manifest.assets.map(asset => prefix + asset.file));
     allowed.add(prefix + 'asset-manifest.json'); allowed.add(prefix + 'editor.html');
     await context.route('**/*', async route => {
       const r = route.request(), url = new URL(r.url());
+      let fromEditor = false;
+      try { fromEditor = r.frame().url().includes(prefix + 'editor.html') || (r.isNavigationRequest() && Boolean(r.frame().parentFrame())); } catch {}
+      const pathname = decodeURIComponent(url.pathname);
+      const runtimeRequest = pathname.startsWith('/studio-runtime/');
+      const editorNavigation = pathname === prefix + 'editor.html' && r.isNavigationRequest();
+      const allowedEditorQuery = [...url.searchParams].every(([key,value]) =>
+        (key === 'nosw' && value === '') || (key === 'store' && value === 'memory') || (key === 'workers' && value === '0') || (key === 'lang' && value === 'ko') ||
+        (app.id === 'designcraft' && key === 'webgl' && value === ''));
+      // Some original shells append their fixed build ID to dynamic module imports.
+      // Accept only the version literal published in this editor document.
+      const fixedScriptQuery = r.resourceType() === 'script' && pinnedScriptVersion &&
+        [...url.searchParams].length === 1 && url.searchParams.get('v') === pinnedScriptVersion;
       const forbidden = url.origin !== origin || !['GET', 'HEAD'].includes(r.method()) || r.postData() !== null ||
-        (url.pathname.startsWith('/studio-runtime/') && !allowed.has(decodeURIComponent(url.pathname)));
-      if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname); await route.abort(); }
+        ((runtimeRequest || fromEditor) && (!allowed.has(pathname) || (url.search && !fixedScriptQuery && !(editorNavigation && allowedEditorQuery))));
+      if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname + (url.search ? ' [query present]' : '')); await route.abort(); }
       else await route.continue();
     });
     await context.routeWebSocket(/.*/, socket => { violations.push('WebSocket'); socket.close(); });
     context.on('request', request => requests.push(request.url()));
+    page.on('pageerror', error => runtimeErrors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 400)); });
+    const transferSamples = [];
+    context.on('requestfinished', request => { transferSamples.push(request.sizes().then(s => s.responseBodySize, () => null)); });
     try {
-      await page.goto(origin + '/' + app.path);
+      const pageStart = performance.now();
+      const response = await page.goto(origin + '/' + app.path);
+      assert.ok(response?.ok(), app.id + ': wrapper HTTP failure');
+      const pageMs = Math.round(performance.now() - pageStart);
+      assert.ok(!requests.some(url => new URL(url).pathname.startsWith('/studio-runtime/')), app.id + ': editor downloaded before selection');
       const iframe = page.locator('[data-studio-frame]');
       assert.match(await iframe.getAttribute('allow'), /clipboard-read 'none'; clipboard-write 'none'/);
       assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-downloads');
@@ -62,7 +107,7 @@ try {
       await legal.locator('summary').click();
       const normalize = text => text.replace(/\r\n?/g, '\n').replace(/^\n/, '');
       for (const [index, filename] of ['LICENSE-MIT', 'NOTICE'].entries()) {
-        const expected = await readFile(resolve(dist, '.' + prefix, filename), 'utf8');
+        const expected = await readAsset(prefix + filename);
         assert.ok(await legal.locator('pre').nth(index).isVisible(), app.id + ': notice not readable inline');
         assert.equal(normalize(await legal.locator('pre').nth(index).textContent()), normalize(expected), app.id + ': notice text changed');
       }
@@ -71,8 +116,10 @@ try {
       assert.equal(await legal.getAttribute('open'), null);
       const korean = ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id);
       assert.equal(await page.locator('[data-studio-language="ko"]').count(), Number(korean));
+      const start = performance.now();
       await (korean ? page.locator('[data-studio-language="ko"]') : page.locator('[data-studio-open]').first()).click();
       await page.waitForFunction(() => document.querySelector('[data-studio-frame]')?.getAttribute('src'), null, { timeout: 180000 });
+      const prepareMs = Math.round(performance.now() - start);
       const frame = iframe.contentFrame();
       await frame.locator('canvas').first().waitFor({ timeout: 180000 });
       const child = page.frames().find(item => item.url().includes(prefix + 'editor.html'));
@@ -91,14 +138,41 @@ try {
       if (app.id === 'filmcraft' || app.id === 'effectcraft') {
         await child.waitForFunction(id => !!window[id + 'Load']?.readyMs, app.id, { timeout: 180000 });
       }
+      const readyMs = Math.round(performance.now() - start);
+      const wrapper = await page.evaluate(() => ({
+        preparedBytes: document.querySelector('[data-studio-wrap]').dataset.studioPreparedBytes ?? null,
+        jsHeapBytes: performance.memory?.usedJSHeapSize ?? null
+      }));
+      const transfer = await Promise.all(transferSamples);
+      console.log('Studio performance: ' + JSON.stringify({ target: live ? 'production' : 'local', editor: app.id, pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes }));
       const isolation = await child.evaluate(() => {
         const denied = fn => { try { fn(); return false; } catch { return true; } };
-        return { parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
+        return { origin: self.origin === 'null', parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
+          sessionStorage: denied(() => sessionStorage.setItem('canary', 'private')),
+          indexedDB: denied(() => indexedDB.open('studio-canary')),
           xhr: denied(() => new XMLHttpRequest()), socket: denied(() => new WebSocket('wss://external.invalid/')),
           rtc: !window.RTCPeerConnection || denied(() => new RTCPeerConnection()),
           beacon: !navigator.sendBeacon || denied(() => navigator.sendBeacon('https://external.invalid/', 'private')) };
       });
       assert.ok(Object.values(isolation).every(Boolean), app.id + ': isolation failed ' + JSON.stringify(isolation));
+      const opfsDenied = await child.evaluate(async () => {
+        try { await navigator.storage.getDirectory(); return false; } catch { return true; }
+      });
+      assert.ok(opfsDenied, app.id + ': OPFS access was granted');
+      const externalWindowBlocked = await child.evaluate(() => { try { return window.open('https://external.invalid/') === null; } catch { return true; } });
+      assert.ok(externalWindowBlocked, app.id + ': external window escaped');
+      if (app.id === 'photocraft' && wrapper.preparedBytes !== null) {
+        const prefs = await child.evaluate(() => {
+          const k = 'photocraft.preferences';
+          const old = localStorage.getItem(k);
+          localStorage.setItem(k, '{"theme":"test"}');
+          const ok = localStorage.getItem(k) === '{"theme":"test"}';
+          if (old === null) localStorage.removeItem(k); else localStorage.setItem(k, old);
+          return ok;
+        });
+        assert.ok(prefs, 'PhotoCraft memory preferences unavailable');
+        console.log('PhotoCraft volatile preference adapter PASS');
+      }
       // Prove the guard rejects requests while the network is still available.
       const onlineStart = requests.length;
       const online = await child.evaluate(async () => {
@@ -111,12 +185,22 @@ try {
       });
       assert.ok(online.every(Boolean), app.id + ': online guard accepted an unauthorized request');
       assert.equal(requests.length, onlineStart, app.id + ': online guard emitted a request');
+      if (requireSource) {
+        const imageProbe = await child.evaluate(async () => {
+          const image = new Image();
+          const result = new Promise(ok => { image.onload = () => ok(false); image.onerror = () => ok(true); });
+          image.src = new URL('./LICENSE-MIT?studio-canary=synthetic', location.href).href;
+          return result;
+        });
+        assert.ok(imageProbe, app.id + ': child image request escaped resource policy');
+        assert.equal(requests.length, onlineStart, app.id + ': image element emitted a same-origin request');
+      }
       await context.setOffline(true);
       const before = requests.length;
       const probe = manifest.assets.find(asset => asset.name === 'LICENSE-MIT');
       assert.ok(probe, app.id + ': missing broker probe asset');
       const cached = await child.evaluate(async name => (await (await fetch('./' + name)).text()), probe.name);
-      assert.equal(cached, await readFile(resolve(dist, '.' + prefix, probe.file), 'utf8'), app.id + ': offline broker changed asset');
+      assert.equal(cached, await readAsset(prefix + probe.file), app.id + ': offline broker changed asset');
       const result = await child.evaluate(async () => {
         const denied = async fn => { try { await fn(); return false; } catch { return true; } };
         const canary = new File(['everyhub-private-canary'], 'private-canary.txt');
@@ -130,6 +214,36 @@ try {
       });
       assert.ok(Object.values(result).every(Boolean), app.id + ': offline guard failed');
       // Exercise upstream editor APIs where documented. These tests use actual local fixtures.
+      if (app.id === 'photocraft' && await page.locator('[data-studio-window]').count()) {
+        const fixture = join(temp, 'privacy-photo.png');
+        execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'color=c=blue:s=64x48', '-frames:v', '1', '-threads', '1', fixture], { stdio: 'ignore' });
+        // Exercise the native egui web UI, not just a synthetic File/Blob conversion.
+        await child.locator('canvas').first().focus();
+        const chooserPromise = page.waitForEvent('filechooser', { timeout: 15000 });
+        await page.keyboard.press('Control+o');
+        const chooser = await chooserPromise;
+        await chooser.setFiles(fixture);
+        // The pinned PhotoCraft web shell reads the file asynchronously and queues it for the next UI frame.
+        const downloadPromise = page.waitForEvent('download', { timeout: 30000 });
+        const completed = downloadPromise.then(value => ({ value }), error => ({ error }));
+        let exported;
+        for (let attempt = 0; attempt < 6; attempt++) {
+          await child.locator('canvas').first().focus();
+          await page.keyboard.press('Control+Shift+s');
+          const result = await Promise.race([completed, new Promise(resolve => setTimeout(() => resolve(null), 2000))]);
+          if (result?.error) throw result.error;
+          if (result?.value) { exported = result.value; break; }
+        }
+        if (!exported) exported = await downloadPromise;
+        assert.match(exported.suggestedFilename(), /^privacy-photo\.(?:psd|png)$/i);
+        const bytes = await readFile(await exported.path());
+        const psd = bytes.subarray(0, 4).toString() === '8BPS';
+        const png = bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+        assert.ok(psd || png, 'PhotoCraft export signature invalid');
+        assert.equal(psd ? bytes.readUInt32BE(14) : bytes.readUInt32BE(20), 48);
+        assert.equal(psd ? bytes.readUInt32BE(18) : bytes.readUInt32BE(16), 64);
+        console.log('PhotoCraft actual offline PNG open/save PASS: ' + bytes.length + ' bytes');
+      }
       if (app.id === 'effectcraft') {
         const download = page.waitForEvent('download', { timeout: 120000 });
         await child.evaluate(async () => {
@@ -188,9 +302,60 @@ try {
       }
       assert.equal(requests.length, before, app.id + ': offline operation sent a request');
       assert.deepEqual(violations, [], app.id + ': unexpected network requests');
+      assert.deepEqual(runtimeErrors, [], app.id + ': uncaught application errors');
+      console.log('Studio console diagnostics: ' + JSON.stringify({ editor: app.id, errors: consoleErrors }));
+      assert.ok(!consoleErrors.some(message => /WebAssembly\.RuntimeError|wasm trap|panicked at|unreachable executed/i.test(message)), app.id + ': WASM runtime error');
       console.log('Studio privacy boundary PASS: ' + app.id + ' (editor frame, sandbox, offline file probe)');
-    } catch (error) { recordFailure(app.id, 'privacy or functional audit', error); }
+      page.once('dialog', dialog => dialog.accept());
+      await page.locator('[data-studio-close]').click();
+      assert.equal(await iframe.getAttribute('src'), null, app.id + ': editor not closed');
+      assert.ok(await page.locator('[data-studio-wrap]').isHidden());
+      if (wrapper.preparedBytes !== null) assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0', app.id + ': retained prepared asset references');
+      // Check detached wrapper in a fresh context so work state and window opener are not shared.
+      if (await page.locator('[data-studio-window]').count()) {
+        await context.setOffline(false);
+        const popup = context.waitForEvent('page', { timeout: 15000 });
+        await page.locator('[data-studio-window]').first().click();
+        const detached = await popup;
+        try {
+          await detached.waitForFunction(() => document.body.classList.contains('studio-detached-active'), null, { timeout: 180000 });
+          assert.equal(new URL(detached.url()).pathname, '/' + app.path + 'window/');
+          assert.equal(new URL(detached.url()).searchParams.get('open'), '1');
+          assert.equal(await detached.locator('body').getAttribute('data-ad-free'), 'true');
+          assert.equal(await detached.locator('script[src*="adsbygoogle"], meta[name="google-adsense-account"], [data-ad-slot], [data-ad-client]').count(), 0);
+          assert.equal(await detached.evaluate(() => window.opener), null);
+          assert.equal(await detached.locator('[data-studio-frame]').getAttribute('sandbox'), 'allow-scripts allow-downloads');
+          await detached.locator('[data-studio-frame]').contentFrame().locator('canvas').first().waitFor({ timeout: 180000 });
+          await detached.setViewportSize({ width: 900, height: 650 });
+          const dimensions = await detached.locator('[data-studio-frame]').boundingBox();
+          assert.ok(dimensions?.width > 0 && dimensions.width <= 900 && dimensions.height > 0);
+          console.log('Studio detached resize PASS: ' + app.id);
+        } finally { await detached.close(); }
+      }
+      // Test cancellation without measuring the artificial delay as startup time.
+      const cancel = page.locator('[data-studio-cancel]');
+      if (await cancel.count()) {
+        await context.setOffline(false);
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        const hold = async route => { await gate; await route.abort().catch(() => {}); };
+        await page.route('**/asset-manifest.json', hold, { times: 1 });
+        try {
+          const request = page.waitForRequest(url => url.url().endsWith('/asset-manifest.json'), { timeout: 10000 });
+          await page.locator('[data-studio-open]').first().click();
+          await request;
+          await cancel.click();
+          assert.equal(await iframe.getAttribute('src'), null);
+          assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0');
+          assert.ok(await page.locator('[data-studio-open]').first().isEnabled());
+          console.log('Studio cancel/cleanup PASS: ' + app.id);
+        } finally { release(); await page.unroute('**/asset-manifest.json', hold); }
+      }
+    } catch (error) {
+      console.error('Studio failure diagnostics: ' + JSON.stringify({ editor: app.id, violations, runtimeErrors, consoleErrors }));
+      recordFailure(app.id, 'privacy or functional audit', error);
+    }
     finally { await context.close(); }
   }
   if (failures.length) throw new Error('Studio audit failed (' + failures.length + '):\n' + failures.join('\n'));
-} finally { await browser.close(); await new Promise(resolve => server.close(resolve)); await rm(temp, { recursive: true, force: true }); }
+} finally { await browser.close(); if (!live) await new Promise(resolve => server.close(resolve)); await rm(temp, { recursive: true, force: true }); }

@@ -1,0 +1,200 @@
+{
+  "photocraft": {
+    "version": "0.24.6",
+    "commit": "3d66f4ef4448acd3ff969884df052d4b8cacf2f7",
+    "files": [
+      {
+        "path": "crates/ui-egui/src/canvas/start_screen.rs",
+        "blob": "3fbf4973fc8dd72b0130dcc918d12445243a9a3b",
+        "edits": [
+          {
+            "before": "fn links() -> [StartLink; 2] {\n    [\n        StartLink::command(tl!(\"Home\"), Some(IconId::new(\"home\")), \"window.home\").selected(true),\n        StartLink::url(tl!(\"Learn\"), Some(IconId::new(\"sparkles\")), crate::links::TUTORIALS),\n    ]\n}\n\n/// The community pages, at the bottom of the Home rail.\nfn footer_links() -> [StartLink; 3] {\n    [\n        StartLink::url(tl!(\"Website\"), Some(IconId::new(\"link\")), crate::links::APP_PAGE),\n        // A speech bubble and a chain link, as the rail showed before the framework move (#15449).\n        StartLink::url(tl!(\"Discord\"), Some(IconId::new(\"note\")), crate::links::DISCORD),\n        StartLink::url(tl!(\"GitHub\"), Some(IconId::new(\"link_layers\")), crate::links::GITHUB),\n    ]\n}\n",
+            "after": "fn links() -> [StartLink; 1] {\n    [StartLink::command(tl!(\"Home\"), Some(IconId::new(\"home\")), \"window.home\").selected(true)]\n}\n\nfn footer_links() -> [StartLink; 0] { [] }\n"
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/dialogs/credits.rs",
+        "blob": "d3518b9f336f0ea17f58b8c108065b55ecc40341",
+        "edits": [
+          {
+            "before": "    let mut links = vec![\n        AboutLink::new(tl!(\"PhotoCraft website\"), crate::links::APP_PAGE),\n        AboutLink::new(tl!(\"GitHub\"), crate::links::GITHUB),\n        AboutLink::new(tl!(\"ArtCraft\"), crate::links::ARTCRAFT_WEBSITE),\n    ];\n    if nightly {\n        // Opens only after a user click. No diagnostics, paths or documents are sent automatically.\n        links.push(AboutLink::new(tl!(\"Report a problem\"), crate::links::ISSUES));\n    }\n",
+            "after": ""
+          },
+          {
+            "before": "        .community(AboutLink::new(tl!(\"Join us on Discord\"), crate::links::DISCORD))\n        .links(links)\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/links.rs",
+        "blob": "fd16d2d0f4ab1272f139b6d6d8d078f8d9b8a09e",
+        "edits": [
+          {
+            "before": "pub const COMMANDS: &[(&str, &str)] =\n    &[(\"help.discord\", DISCORD), (\"help.website\", APP_PAGE), (\"help.artcraftWebsite\", ARTCRAFT_WEBSITE), (\"help.github\", GITHUB), (\"help.reportIssue\", ISSUES)];\n\n",
+            "after": "pub const COMMANDS: &[(&str, &str)] = &[];\n\n"
+          }
+        ]
+      }
+    ],
+    "lock": "7b1c0fcf62f20402c37e3ae15d911b0f084bb362",
+    "rust": "1.100.0",
+    "build": "trunk",
+    "bindgen": "0.2.130",
+    "i18n": "e56d26244bbac099bfd42e23fb12f78a4be418a7"
+  },
+  "pdfcraft": {
+    "version": "0.23.2",
+    "commit": "1955e5635f37405e001a086eb00f06762d3296a7",
+    "files": [
+      {
+        "path": "crates/ui-egui/src/home.rs",
+        "blob": "7a97abd0cf16f83af367b0376a4efd7ab8e919ec",
+        "edits": [
+          {
+            "before": "let community_card = !app.community_card_closed;",
+            "after": "let community_card = false;"
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/chrome.rs",
+        "blob": "babb1ef5d0462de5649f47d774bb2eec584d4abd",
+        "edits": [
+          {
+            "before": "            Button::command(\"help.discord\").label(\"Discord\").icon(IconId::new(\"messages-square\")).tooltip(tl!(\"Join the ArtCraft Discord\")).show(ui);\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus.rs",
+        "blob": "45b2f02e256ca407bf74ea6a3197a04a38db6c18",
+        "edits": [
+          {
+            "before": "&[\"help.shortcuts\", SEP, \"help.app_page\", \"help.github\", \"help.website\", \"help.discord\", SEP, \"help.check_updates\", SEP, \"help.about\"];",
+            "after": "&[\"help.shortcuts\", SEP, \"help.about\"];"
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/dialogs/about.rs",
+        "blob": "5299221a626883341fd2c3d7cee77ca9f9b0c213",
+        "edits": [
+          {
+            "before": "    info.links(pdfcraft_engine::links::LINKS.iter().enumerate().map(|(i, l)| {\n        let label = if i == 0 { tl!(\"Join our Discord\") } else { tl!(l.label) };\n        AboutLink::new(label.to_string(), l.url).icon(IconId::new(l.icon))\n    }))\n",
+            "after": "    info\n"
+          }
+        ]
+      }
+    ],
+    "lock": "652cc3539fc5011390e9ce260ec446d373c93e97",
+    "rust": "1.95.0",
+    "build": "trunk",
+    "bindgen": "0.2.129",
+    "i18n": "866aff71dd63d8369eb100b9c432b5af1400c22a"
+  },
+  "vectorcraft": {
+    "version": "0.26.0",
+    "commit": "8b3e132210d20a4a8fbeb26c6a13215ad2b0c005",
+    "buildResources": {
+      "cargoJobs": 2,
+      "releaseLto": false,
+      "releaseCodegenUnits": 8
+    },
+    "files": [
+      {
+        "path": "apps/vectorcraft-web/index.html",
+        "blob": "965bd03ebdcc2d2a4432e396781a07c9b260ad19",
+        "edits": [
+          {
+            "before": "data-bin=\"vectorcraft-web\" data-wasm-opt=\"z\"",
+            "after": "data-bin=\"vectorcraft-web\" data-wasm-opt=\"0\""
+          },
+          {
+            "before": "data-loader-shim data-wasm-opt=\"z\"",
+            "after": "data-loader-shim data-wasm-opt=\"0\""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/canvas/home.rs",
+        "blob": "95e17fc40a06edc2083e780c9c800e71505696f4",
+        "edits": [
+          {
+            "before": "    let mut links = vec![];\n    let discord = crate::credits::discord_url(app);\n    if !discord.is_empty() {\n        links.push(StartLink::url(tl!(\"Join our Discord\"), Some(IconId::new(\"message-circle\")), discord).primary());\n    }\n",
+            "after": "    let links: Vec<StartLink> = Vec::new();\n"
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/community.rs",
+        "blob": "3672b1bb959fe895ab79f6dffe747cb4666b9098",
+        "edits": [
+          {
+            "before": "pub fn discord_button(app: &mut VectorcraftApp, ui: &mut Ui) {\n    let icon = IconSpec::svg(IconId::new(\"message-circle\")).data_color(DataColor::new(DISCORD));\n    let shown = Button::new(tl!(\"Discord\")).icon(icon).tooltip(tl!(\"Join the ArtCraft community on Discord (discord.gg/artcraft)\")).show(ui);\n    if shown.clicks > 0 {\n        app.open_link(\"help.discord\");\n    }\n}\n\n",
+            "after": "pub fn discord_button(_app: &mut VectorcraftApp, _ui: &mut Ui) {}\n\n"
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus/tree.rs",
+        "blob": "16f6ea3cc3a782a8fd9659e40f95b003c0f320af",
+        "edits": [
+          {
+            "before": "                c(\"Join Our Discord\", \"help.discord\"),\n",
+            "after": ""
+          },
+          {
+            "before": "                c(\"ArtCraft Website\", \"help.website\"),\n",
+            "after": ""
+          },
+          {
+            "before": "                c(\"VectorCraft on getartcraft.com\", \"help.appPage\"),\n",
+            "after": ""
+          },
+          {
+            "before": "                c(\"VectorCraft on GitHub\", \"help.github\"),\n",
+            "after": ""
+          },
+          {
+            "before": "        c(\"Join Our Discord\", \"help.discord\").platforms(mac),\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/credits.rs",
+        "blob": "1235e2a2fc3e8ac24bce10022d56c57a3f515a0d",
+        "edits": [
+          {
+            "before": "                .profile(format!(\"https://github.com/{}\", c.login))\n",
+            "after": ""
+          },
+          {
+            "before": "    let discord = discord_url(app);\n    let links = crate::community::link_urls(app).map(|(label, url)| AboutLink::new(tl!(label), url));\n",
+            "after": ""
+          },
+          {
+            "before": "    let mut info = AboutInfo::new",
+            "after": "    let info = AboutInfo::new"
+          },
+          {
+            "before": "        .links(links)\n",
+            "after": ""
+          },
+          {
+            "before": "    if !discord.is_empty() {\n        info = info.community(AboutLink::new(tl!(\"Join our Discord\"), discord));\n    }\n",
+            "after": ""
+          }
+        ]
+      }
+    ],
+    "lock": "89a0c44bd3bddf000eff0ff55bec49d39272c92e",
+    "rust": "1.100.0",
+    "build": "trunk",
+    "bindgen": "0.2.129",
+    "fonts": "16bbfc3d451fad51971ca3f2a28c1e69e279b67c"
+  }
+}

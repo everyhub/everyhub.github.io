@@ -9,7 +9,8 @@ import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { studioApps } from './src/studio-config.mjs';
 import { studioGuardScript } from './src/studio-runtime-guard.mjs';
-import { localFilmcraftDirectory, verifyFilmcraftRoot } from './scripts/filmcraft-local.mjs';
+import { verifyFilmcraftRoot } from './scripts/filmcraft-local.mjs';
+import { studioLocalDirectory, verifyStudioRoot } from './scripts/studio-source.mjs';
 
 const cache = fileURLToPath(new URL('./.studio-cache/', import.meta.url));
 const slash = path => path.split(sep).join('/');
@@ -52,12 +53,12 @@ export function editorDocument(html, assets) {
   // Adapt the verified upstream or locally rebuilt application hosting
   // document, remove installation hooks, and omit preloads for compressed wasm.
   html = html.replaceAll('\r\n', '\n')
-    .replace(/<link\b[^>]*\brel="(?:manifest|apple-touch-icon)"[^>]*>/gi, '')
+    .replace(/<link\b[^>]*\brel="(?:manifest|apple-touch-icon|icon|shortcut icon)"[^>]*>/gi, '')
     .replace(/<link\b[^>]*\bas="fetch"[^>]*>/gi, '');
   const inlineHashes = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(([, code]) => code).concat(hostScript)
     .map(code => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
-  const policy = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' ${inlineHashes.join(' ')}; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' blob: data:; font-src 'self' data:; media-src blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'`;
+  const policy = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' ${inlineHashes.join(' ')}; style-src 'unsafe-inline'; connect-src 'none'; img-src blob: data:; font-src blob: data:; media-src blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'`;
   const charset = /<meta charset="utf-8"\s*\/?\s*>/i;
   if (!charset.test(html)) throw new Error('Editor document has no supported charset declaration');
   return html.replace(charset, `<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${policy}"><script>${hostScript}</script>`);
@@ -68,8 +69,9 @@ export async function buildStudio(dist) {
   const notices = {};
   for (const app of studioApps) {
     const upstreamRoot = await packageRoot(app);
-    const root = app.id === 'filmcraft' ? join(cache, localFilmcraftDirectory) : upstreamRoot;
-    const localBuild = app.id === 'filmcraft' ? await verifyFilmcraftRoot(root) : null;
+    const root = join(cache, studioLocalDirectory(app.id));
+    const localBuild = await verifyStudioRoot(app.id, root);
+    if (app.id === 'filmcraft') await verifyFilmcraftRoot(root);
     const dest = join(dist, 'studio-runtime', app.id, app.version);
     await mkdir(dest, { recursive: true });
     const releaseEntries = await readdir(root, { recursive: true, withFileTypes: true });
@@ -116,7 +118,7 @@ export async function buildStudio(dist) {
       for (const name of ['LICENSE-MIT', 'NOTICE']) {
         const original = await readFile(join(upstreamRoot, name), 'utf8');
         const rebuilt = await readFile(join(root, name), 'utf8');
-        if (original !== rebuilt) throw new Error('FilmCraft source/release notice differs: ' + name + '; review before publishing');
+        if (original !== rebuilt) throw new Error('Studio source/release notice differs: ' + name + '; review before publishing');
       }
     }
     notices[app.id] = { license: await readFile(join(root, 'LICENSE-MIT'), 'utf8'), notice: await readFile(join(root, 'NOTICE'), 'utf8') };
