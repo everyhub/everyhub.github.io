@@ -739,7 +739,7 @@ async function auditViewport(origin) {
         }
         if (newsSections.some(({ path }) => '/' + path === route)) {
           const articles = page.locator('[data-news-source]');
-          const sources = [...new Set(await articles.evaluateAll(nodes => nodes.map(({ dataset }) => dataset.newsSource)))];
+          const sources = [...new Set(await articles.evaluateAll(nodes => nodes.flatMap(({ dataset }) => [dataset.newsSource, ...(dataset.newsRelated || '').split(' ').filter(Boolean)])))];
           const featured = newsFeeds.find(({ id, featured }) => featured && sources.includes(id));
           if (featured && sources[0] !== featured.id) issue('Featured news source is not first: ' + featured.id);
           const filters = page.locator('[data-news-filter]');
@@ -750,12 +750,32 @@ async function auditViewport(origin) {
               await filter.click({ timeout: 5000 });
               if (new URL(page.url()).hash !== '#source-' + source) issue('Missing shareable source tab URL: ' + source);
               await page.reload();
-              const filtered = await page.locator('[data-news-source]:visible').evaluateAll((nodes) => nodes.map(({ dataset }) => dataset.newsSource));
+              const filtered = await page.locator('[data-news-source]:visible').evaluateAll((nodes) => nodes.map(({ dataset }) => [dataset.newsSource, ...(dataset.newsRelated || '').split(' ')]));
               if (await filter.getAttribute('aria-pressed') !== 'true' ||
-                  !filtered.length || !filtered.every((id) => id === source)) issue('Incorrect source filter: ' + source);
+                  !filtered.length || !filtered.every(ids => ids.includes(source))) issue('Incorrect source filter: ' + source);
               await page.locator('[data-news-filter=""]').click();
               cases++;
             }
+          }
+          if (await articles.count()) {
+            const search = page.locator('[data-news-search]');
+            const title = (await articles.first().locator('h2').innerText()).slice(0, 30);
+            await search.fill(title);
+            if (!await page.locator('[data-news-source]:visible').count()) issue('News title search failed');
+            await search.fill('everyhub-no-such-news-fixture');
+            if (await page.locator('[data-news-source]:visible').count() || !await page.locator('[data-news-empty]').isVisible()) issue('News search empty state mismatch');
+            await page.locator('[data-news-reset]').click();
+            if (await page.locator('[data-news-source]:visible').count() !== await articles.count()) issue('News reset failed');
+            await page.locator('[data-news-sort]').selectOption('newest');
+            const dates = await articles.evaluateAll(nodes => nodes.map(node => node.dataset.newsDate));
+            if (dates.some((date, index) => index && date > dates[index - 1])) issue('News newest sort failed');
+            await page.clock.setFixedTime(new Date());
+            await page.locator('[data-news-period]').selectOption('7');
+            const outdated = await page.locator('[data-news-source]:visible').evaluateAll(nodes => nodes.some(node => Date.parse(node.dataset.newsDate) < Date.now() - 7 * 86_400_000));
+            if (outdated) issue('News period filter failed');
+            await page.locator('[data-news-reset]').click();
+            await page.clock.setFixedTime(new Date('2026-05-24T15:05:00Z'));
+            cases += 5;
           }
         }
         if (route === '/tools/background-removal/') {
