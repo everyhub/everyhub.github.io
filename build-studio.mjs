@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { studioApps } from './src/studio-config.mjs';
 import { studioGuardScript } from './src/studio-runtime-guard.mjs';
+import { localFilmcraftDirectory, verifyFilmcraftRoot } from './scripts/filmcraft-local.mjs';
 
 const cache = fileURLToPath(new URL('./.studio-cache/', import.meta.url));
 const slash = path => path.split(sep).join('/');
@@ -48,7 +49,7 @@ async function packageRoot(app) {
 
 export function editorDocument(html, assets) {
   const hostScript = studioGuardScript(assets);
-  // Keep the upstream application binaries as released. Adapt only the hosting
+  // Adapt the verified upstream or locally rebuilt application hosting
   // document, remove installation hooks, and omit preloads for compressed wasm.
   html = html.replaceAll('\r\n', '\n')
     .replace(/<link\b[^>]*\brel="(?:manifest|apple-touch-icon)"[^>]*>/gi, '')
@@ -66,7 +67,9 @@ export async function buildStudio(dist) {
   await mkdir(cache, { recursive: true });
   const notices = {};
   for (const app of studioApps) {
-    const root = await packageRoot(app);
+    const upstreamRoot = await packageRoot(app);
+    const root = app.id === 'filmcraft' ? join(cache, localFilmcraftDirectory) : upstreamRoot;
+    const localBuild = app.id === 'filmcraft' ? await verifyFilmcraftRoot(root) : null;
     const dest = join(dist, 'studio-runtime', app.id, app.version);
     await mkdir(dest, { recursive: true });
     const releaseEntries = await readdir(root, { recursive: true, withFileTypes: true });
@@ -106,8 +109,16 @@ export async function buildStudio(dist) {
       const matches = [...new Set(source.match(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|WebTransport|RTCPeerConnection|sendBeacon|serviceWorker|indexedDB|postMessage)\b/g) ?? [])];
       if (matches.length) indicators.push({ name, matches });
     }
-    await writeFile(join(dest, 'asset-manifest.json'), JSON.stringify({ version: app.version, releaseSha256: app.sha256, assets, indicators }));
+    await writeFile(join(dest, 'asset-manifest.json'), JSON.stringify({ version: app.version, releaseSha256: app.sha256, runtimeSource: localBuild ? 'everyhub-source-build' : 'upstream-release', ...(localBuild ? { localBuild } : {}), assets, indicators }));
     await writeFile(join(dest, 'editor.html'), editorDocument(html, assets));
+    if (localBuild) {
+      // Preserve release and source-build notices, even if the release bundled extra notices.
+      for (const name of ['LICENSE-MIT', 'NOTICE']) {
+        const original = await readFile(join(upstreamRoot, name), 'utf8');
+        const rebuilt = await readFile(join(root, name), 'utf8');
+        if (original !== rebuilt) throw new Error('FilmCraft source/release notice differs: ' + name + '; review before publishing');
+      }
+    }
     notices[app.id] = { license: await readFile(join(root, 'LICENSE-MIT'), 'utf8'), notice: await readFile(join(root, 'NOTICE'), 'utf8') };
     console.log(`Studio: ${app.original} v${app.version}`);
   }
