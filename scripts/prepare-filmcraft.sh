@@ -26,6 +26,7 @@ git -C "$WORK/source" checkout --detach FETCH_HEAD
 test "$(git -C "$WORK/source" rev-parse HEAD)" = "$SOURCE"
 cd "$WORK/source"
 test "$(git hash-object Cargo.lock)" = e9a8a1ef2305abe0cc92d8840fbea121b4ab1992
+node "$REPO/scripts/studio-source.mjs" patch filmcraft "$WORK/source"
 cargo fetch --locked
 # The dependency checkout belongs exclusively to this build's Cargo home.
 # Verify the complete dependency revision and exact source blob before applying our patch.
@@ -46,6 +47,8 @@ DIST="$WORK/release" bash packaging/web/package.sh --skip-build
 PACKAGE="$CARGO_TARGET_DIR/web-package/filmcraft-web-0.21.1"
 node "$REPO/scripts/filmcraft-local.mjs" record "$PACKAGE" "$ENCODER" "$WORK/source/Cargo.lock"
 node "$REPO/scripts/filmcraft-local.mjs" verify "$PACKAGE"
+node "$REPO/scripts/studio-source.mjs" record filmcraft "$PACKAGE" "$WORK/source"
+node "$REPO/scripts/studio-source.mjs" verify filmcraft "$PACKAGE"
 # Publish only the freshly built, inventoried directory into the site builder's private cache.
 mv "$PACKAGE" "$OUTPUT"
 echo "FilmCraft patched WASM package prepared: $OUTPUT"

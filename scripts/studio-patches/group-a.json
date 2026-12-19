@@ -37,7 +37,12 @@
           }
         ]
       }
-    ]
+    ],
+    "lock": "7b1c0fcf62f20402c37e3ae15d911b0f084bb362",
+    "rust": "1.100.0",
+    "build": "trunk",
+    "bindgen": "0.2.130",
+    "i18n": "e56d26244bbac099bfd42e23fb12f78a4be418a7"
   },
   "pdfcraft": {
     "version": "0.23.2",
@@ -83,7 +88,12 @@
           }
         ]
       }
-    ]
+    ],
+    "lock": "652cc3539fc5011390e9ce260ec446d373c93e97",
+    "rust": "1.95.0",
+    "build": "trunk",
+    "bindgen": "0.2.129",
+    "i18n": "866aff71dd63d8369eb100b9c432b5af1400c22a"
   },
   "vectorcraft": {
     "version": "0.26.0",
@@ -161,6 +171,11 @@
           }
         ]
       }
-    ]
+    ],
+    "lock": "89a0c44bd3bddf000eff0ff55bec49d39272c92e",
+    "rust": "1.100.0",
+    "build": "trunk",
+    "bindgen": "0.2.129",
+    "fonts": "16bbfc3d451fad51971ca3f2a28c1e69e279b67c"
   }
 }

@@ -21,10 +21,51 @@ on:
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  studio-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        editor: [photocraft, pdfcraft, vectorcraft, filmcraft, lightcraft, designcraft, effectcraft]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Restore verified source packages
+        uses: actions/cache/restore@v5
+        with:
+          path: .studio-cache/*-local-*
+          key: studio-source-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/studio-source.mjs', 'scripts/studio-patches/*.json', 'scripts/prepare-studio.sh', 'scripts/filmcraft-local.mjs', 'scripts/prepare-filmcraft.sh', '.github/workflows/pages.yml') }}
+      - name: Verify or compile pinned source
+        env:
+          EDITOR: ${{ matrix.editor }}
+        run: |
+          read -r version _ < <(node scripts/studio-source.mjs meta "$EDITOR")
+          dir=".studio-cache/$EDITOR-local-$version"
+          if ! node scripts/studio-source.mjs verify "$EDITOR" "$dir"; then
+            bash scripts/prepare-studio.sh "$EDITOR"
+          fi
+          node scripts/studio-source.mjs verify "$EDITOR" "$dir"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: studio-source-${{ matrix.editor }}
+          path: .studio-cache/${{ matrix.editor }}-local-*
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 2
+
   build:
+    needs: studio-source
     runs-on: ubuntu-24.04
     outputs:
       publish: ${{ steps.build.outputs.publish }}
@@ -45,19 +86,20 @@ jobs:
           key: studio-releases-${{ hashFiles('src/studio-config.mjs') }}
       - run: npm test
         if: inputs.news_only != true
-      - name: Restore previously verified FilmCraft package
-        id: filmcraft-cache
-        uses: actions/cache/restore@v5
+      - uses: actions/download-artifact@v7
         with:
-          path: .studio-cache/filmcraft-local-0.21.1
-          key: filmcraft-verified-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/filmcraft-local.mjs', 'scripts/prepare-filmcraft.sh', '.github/workflows/pages.yml') }}
-      - name: Verify or rebuild FilmCraft patched single-thread WASM
+          pattern: studio-source-*
+          path: .studio-build-artifacts
+      - name: Stage and verify source packages
         run: |
-          if node scripts/filmcraft-local.mjs verify .studio-cache/filmcraft-local-0.21.1; then
-            echo 'Verified exact-key FilmCraft package reused'
-          else
-            bash scripts/prepare-filmcraft.sh
-          fi
+          mkdir -p .studio-cache
+          for id in photocraft pdfcraft vectorcraft filmcraft lightcraft designcraft effectcraft; do
+            read -r version _ < <(node scripts/studio-source.mjs meta "$id")
+            dir=".studio-cache/$id-local-$version"
+            rm -rf "$dir"
+            mv ".studio-build-artifacts/studio-source-$id" "$dir"
+            node scripts/studio-source.mjs verify "$id" "$dir"
+          done
       - id: build
         run: npm run build
         env:
@@ -97,12 +139,12 @@ jobs:
         env:
           AUDIT_NEWS_ONLY: '1'
           AUDIT_REUSE_BUILD: '1'
-      - name: Save FilmCraft package only after full main audits pass
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.news_only != true && steps.build.outputs.publish == 'true' && steps.filmcraft-cache.outputs.cache-hit != 'true'
+      - name: Save source packages only after full main audits pass
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.news_only != true && steps.build.outputs.publish == 'true'
         uses: actions/cache/save@v5
         with:
-          path: .studio-cache/filmcraft-local-0.21.1
-          key: ${{ steps.filmcraft-cache.outputs.cache-primary-key }}
+          path: .studio-cache/*-local-*
+          key: studio-source-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/studio-source.mjs', 'scripts/studio-patches/*.json', 'scripts/prepare-studio.sh', 'scripts/filmcraft-local.mjs', 'scripts/prepare-filmcraft.sh', '.github/workflows/pages.yml') }}
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true'
         with:

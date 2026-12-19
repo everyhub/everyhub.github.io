@@ -34,7 +34,7 @@ async function inventory(root) {
   const entries = await readdir(root, { recursive: true, withFileTypes: true });
   if (entries.some(e => !e.isFile() && !e.isDirectory())) throw new Error('Unexpected nonregular FilmCraft build entry');
   const names = entries.filter(e => e.isFile()).map(e => slash(relative(root, join(e.parentPath, e.name))))
-    .filter(name => name !== provenanceName).sort();
+    .filter(name => name !== provenanceName && name !== 'studio-source-build.json').sort();
   return Promise.all(names.map(async name => ({ name, sha256: await sha256(join(root, name)) })));
 }
 async function recipeHash() {

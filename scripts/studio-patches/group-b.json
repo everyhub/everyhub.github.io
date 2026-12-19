@@ -61,7 +61,11 @@
           }
         ]
       }
-    ]
+    ],
+    "lock": "e9a8a1ef2305abe0cc92d8840fbea121b4ab1992",
+    "rust": "1.95.0",
+    "build": "xtask",
+    "bindgen": "0.2.129"
   },
   "lightcraft": {
     "version": "0.23.0",
@@ -117,7 +121,12 @@
           }
         ]
       }
-    ]
+    ],
+    "lock": "3a926f8fe495839d8b11f41fd17623f43f9e9669",
+    "rust": "1.95.0",
+    "build": "xtask",
+    "bindgen": "0.2.129",
+    "fonts": "b076417b5880bd4154bd22f00695b1d28c6bea83"
   },
   "designcraft": {
     "version": "0.22.0",
@@ -167,7 +176,12 @@
           }
         ]
       }
-    ]
+    ],
+    "lock": "b77607498c263c2aaca3ded8f62e4222f10923b6",
+    "rust": "1.95.0",
+    "build": "trunk",
+    "bindgen": "0.2.129",
+    "fonts": "b076417b5880bd4154bd22f00695b1d28c6bea83"
   },
   "effectcraft": {
     "version": "0.26.0",
@@ -237,6 +251,10 @@
           }
         ]
       }
-    ]
+    ],
+    "lock": "d79dc29105d68667a5a22d783dd4f8cc1214cbc9",
+    "rust": "1.95.0",
+    "build": "xtask",
+    "bindgen": "0.2.129"
   }
 }
