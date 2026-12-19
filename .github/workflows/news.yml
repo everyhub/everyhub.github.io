@@ -6,7 +6,39 @@ on:
   workflow_dispatch:
 
 jobs:
+  deployed-revision:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/configure-pages@v6
+        id: pages
+      - id: check
+        name: Avoid queuing a refresh while a new site revision awaits deployment
+        env:
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFile } from 'node:fs/promises';
+          import { readNewsSnapshot } from './src/news.mjs';
+          const base = new URL(process.env.SITE_URL);
+          if (!base.pathname.endsWith('/')) base.pathname += '/';
+          const previous = await readNewsSnapshot(base);
+          const ready = previous.revision === process.env.GITHUB_SHA;
+          if (!ready) console.log('Waiting for the new site revision to complete its full deployment.');
+          await appendFile(process.env.GITHUB_OUTPUT, `ready=${ready}\n`);
+          JS
   refresh:
+    needs: deployed-revision
+    if: needs.deployed-revision.outputs.ready == 'true'
     permissions:
       contents: read
       pages: write
