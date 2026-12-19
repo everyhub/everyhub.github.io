@@ -8,6 +8,9 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
+  'portrait-continuity-2026-12-19': [
+    open('땋은 머리의 연결과 빈틈 보존', '가는 윤곽의 연결, 밝은 부분, 끊긴 경계와 색 차이가 큰 빈틈을 검사합니다. 배경과 색이 같은 잔머리는 일부 빠질 수 있습니다.', '부분', [site + '/tools/background-removal/']),
+  ],
   'portrait-primary-2026-12-19': [
     open('전신 인물의 윤곽과 단체 사진 옵션', '중심 인물 자동 선택과 옵션 전환을 검사합니다. 서로 붙어 있는 인물은 한 영역으로 인식할 수 있습니다.', '부분', [site + '/tools/background-removal/']),
   ],
