@@ -75,6 +75,65 @@ export function strandAlpha(alpha, red, green, blue, samples, offset) {
   return alpha + (projected - alpha) * amount * confidence;
 }
 
+// Trace short runs of uncertain pixels between two solid parts of a strand.
+// Always sample the original mask so one repair cannot extend the next one.
+export function reconnectStrands(alpha, colors, width, height) {
+  const floor = new Float32Array(alpha.length);
+  const radius = Math.max(4, Math.min(18, Math.round(Math.max(width, height) / 75)));
+  // Sample every row or column, including on shallow diagonals.
+  const rays = [];
+  for (let slope = -4; slope < 4; slope++) {
+    const vertical = [], horizontal = [];
+    for (let d = 1; d <= radius + 1; d++) {
+      const shift = Math.round(d * slope / 4);
+      vertical.push(d * width + shift);
+      horizontal.push(d - shift * width);
+    }
+    rays.push(vertical, horizontal);
+  }
+  function anchor(i, ray, sign) {
+    for (let d = 0; d < radius; d++) {
+      const p = i + ray[d] * sign;
+      if (alpha[p] < 0.02) break;
+      if (alpha[p] > 0.68 && alpha[i + ray[d + 1] * sign] > 0.65) return p;
+    }
+    return -1;
+  }
+  for (let y = radius + 1; y < height - radius - 1; y++) {
+    for (let x = radius + 1; x < width - radius - 1; x++) {
+      const i = y * width + x, a = alpha[i];
+      if (a < 0.04 || a >= 0.97) continue;
+      let support = 0, count = 0;
+      for (const ray of rays) {
+        const start = anchor(i, ray, -1);
+        if (start < 0) continue;
+        const end = anchor(i, ray, 1);
+        if (end < 0) continue;
+        let error = 0;
+        for (let c = 0; c < 3; c++) {
+          const v = colors[4 * i + c];
+          error += (v - colors[4 * start + c]) ** 2 + (v - colors[4 * end + c]) ** 2;
+        }
+        count++;
+        const match = 1 / (1 + error / 10000);
+        support = Math.max(support, match);
+      }
+      // Highlights can be brighter than their neighbours. Accept them only
+      // with support on several axes, and reject strong colour mismatches.
+      if (!count) continue;
+      const neighbours = (alpha[i - width] + alpha[i + width] + alpha[i - 1] + alpha[i + 1]) / 4;
+      const interior = Math.min(1, Math.max(0, (neighbours - 0.10) / 0.16)) * Math.min(1, count / 2);
+      const colour = (support - 0.06) / 0.14;
+      const solid = (Math.min(a, neighbours) - 0.5) / 0.17;
+      const confidence = Math.min(1, Math.max(0, colour, solid));
+      if (!confidence) continue;
+      const weight = Math.min(1, (a - 0.04) / 0.14) * Math.max(interior * confidence, Math.min(1, support * 1.25));
+      floor[i] = (a + (1 - a) * weight) ** 2;
+    }
+  }
+  return floor;
+}
+
 // Restrict expensive matting to the region containing foreground or undecided pixels.
 export function matteRegion(trimap, width, height) {
   let left = width, top = height, right = -1, bottom = -1;

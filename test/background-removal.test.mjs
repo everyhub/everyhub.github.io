@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { guidedAlpha, matteRegion, portraitSize, primaryPortrait, strandAlpha } from '../src/background-removal/mask-quality.mjs';
+import { guidedAlpha, matteRegion, portraitSize, primaryPortrait, reconnectStrands, strandAlpha } from '../src/background-removal/mask-quality.mjs';
 import { fingerprintAssets } from '../build-assets.mjs';
 
 const root = new URL('../src/background-removal/', import.meta.url);
@@ -59,6 +59,38 @@ test('같은 크기라면 가운데 인물을 선택하고 양쪽 테두리는 �
   assert.equal(edge[50], 1);
   a.fill(0.2);
   assert.deepEqual(primaryPortrait(a, 10, 10), a);
+});
+
+test('밝은 결이 있는 가는 전경은 양쪽의 불투명한 부분을 따라 복원한다', () => {
+  const w = 48, n = w * w, origin = 24 * w + 24;
+  for (const step of [1, w, w - 1, w + 1]) {
+    const alpha = new Float32Array(n), colors = new Uint8ClampedArray(n * 4);
+    for (let t = -7; t <= 7; t++) alpha[origin + t * step] = Math.abs(t) <= 2 ? 0.44 : 1;
+    const copy = alpha.slice();
+    const floor = reconnectStrands(alpha, colors, w, w);
+    assert.ok(floor[origin] > 0.95);
+    assert.deepEqual(alpha, copy);
+    assert.ok(floor.every((value, i) => value >= 0 && value <= 1 && (alpha[i] || !value)));
+    alpha[origin - step] = 0;
+    assert.equal(reconnectStrands(alpha, colors, w, w)[origin], 0);
+  }
+});
+
+test('하이라이트를 보존하되 색이 다른 빈틈과 고립된 점은 채우지 않는다', () => {
+  const w = 40, i = 20 * w + 20;
+  const alpha = new Float32Array(w * w), pixels = new Uint8ClampedArray(4 * w * w);
+  alpha[i] = 0.5;
+  assert.equal(reconnectStrands(alpha, pixels, w, w)[i], 0);
+  alpha.fill(1);
+  alpha[i] = 0.5;
+  pixels.fill(55, i * 4, i * 4 + 3);
+  assert.ok(reconnectStrands(alpha, pixels, w, w)[i] > 0.9);
+  pixels.fill(254, i * 4, i * 4 + 3);
+  assert.equal(reconnectStrands(alpha, pixels, w, w)[i], 0);
+  alpha[i] = 0.8;
+  assert.ok(reconnectStrands(alpha, pixels, w, w)[i] > 0.9);
+  alpha.fill(0.5);
+  assert.ok(reconnectStrands(alpha, pixels, w, w).every(v => v === 0));
 });
 
 test('정밀 보정은 경계가 있을 때만 실행하고 작은 피사체 주변에 여백을 둔다', () => {

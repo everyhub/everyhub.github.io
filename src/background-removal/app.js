@@ -1,7 +1,7 @@
 'use strict';
 /* 모든 처리는 메모리 안에서만 이뤄집니다. 이미지 데이터를 fetch/XHR/storage에 넘기는 코드는 없습니다. */
 
-import { guidedAlpha, matteRegion, portraitSize, primaryPortrait, strandAlpha } from './mask-quality.mjs';
+import { guidedAlpha, matteRegion, portraitSize, primaryPortrait, reconnectStrands, strandAlpha } from './mask-quality.mjs';
 
 const MAX_PIXELS = 16_000_000; // iOS 캔버스 한도 내로 유지
 const PRECISE_MAX_PIXELS = 1_048_576;
@@ -418,13 +418,18 @@ function enhancePortrait(src, mask) {
   ctx.drawImage(src, 0, 0, w, h);
   const fringe = ctx.getImageData(0, 0, w, h);
   const guide = fringe.data;
-  const output = resizeBilinear(alpha, mw, mh, w, h);
+  const raw = resizeBilinear(alpha, mw, mh, w, h);
+  const output = reconnectStrands(raw, guide, w, h);
   for (let y = 0; y < h; y++) {
     const row = Math.floor((y + 0.5) * mh / h) * mw;
     for (let x = 0; x < w; x++) {
       const i = y * w + x, p = i * 4;
       const q = 8 * (row + Math.floor((x + 0.5) * mw / w));
-      output[i] = strandAlpha(output[i], guide[p], guide[p + 1], guide[p + 2], local, q);
+      const projected = strandAlpha(raw[i], guide[p], guide[p + 1], guide[p + 2], local, q);
+      // Avoid promoting faint, isolated background speckles. Keep the
+      // stronger colour estimate where the model also supports the edge.
+      const clean = projected > raw[i] ? raw[i] + (projected - raw[i]) * Math.min(1, raw[i] * 5) : projected;
+      output[i] = Math.max(output[i], clean);
       const a = output[i], f = local[q + 3], b = local[q + 7];
       guide[p + 3] = 0;
       if (a < 0.01 || a > 0.99 || f < 0.025 || b < 0.025) continue;
