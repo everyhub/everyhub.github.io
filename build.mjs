@@ -6,7 +6,7 @@ import { site } from './site.config.mjs';
 import { adsenseVerificationMeta, homePage, privacyPage, salaries, salaryCalculatorPage, salaryPage, salaryPath } from './src/pages.mjs';
 import { salaryCalculatorPath } from './src/navigation.mjs';
 import { extraPages } from './src/labor-pages.mjs';
-import { readNewsSnapshot, refreshNews } from './src/news.mjs';
+import { prepareNews } from './prepare-news.mjs';
 import { newsPages } from './src/news-pages.mjs';
 import { informationPages } from './src/information-pages.mjs';
 import { utilityPages } from './src/utility-pages.mjs';
@@ -28,31 +28,29 @@ const xmlEscape = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const signalBuild = async (value) => {
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `publish=${value}\n`);
 };
-let news = {};
 const revision = process.env.GITHUB_SHA;
-if (process.env.NEWS_REFRESH === '1') {
-  const previous = await readNewsSnapshot(baseURL);
-  const newsOnly = process.env.NEWS_ONLY === '1';
-  if (newsOnly && (!revision || revision !== previous.revision)) {
+let snapshot = { version: 1, revision, baseURL: baseURL.href, feeds: {} };
+if (process.env.NEWS_PREPARED === '1') {
+  snapshot = JSON.parse(await readFile(new URL('./.news-prepared.json', import.meta.url), 'utf8'));
+  if (snapshot.revision !== revision || snapshot.baseURL !== baseURL.href) throw new Error('Prepared news does not match this build');
+} else if (process.env.NEWS_REFRESH === '1') {
+  snapshot = await prepareNews(baseURL, revision, process.env.NEWS_ONLY === '1');
+  if (!snapshot) {
     await signalBuild(false);
-    console.log('News-only deploy skipped: this site revision has not passed full Pages deployment yet.');
     process.exit(0);
   }
-  const result = await refreshNews(previous.feeds);
-  news = result.feeds;
-  for (const { id, error, cached } of result.failures) console.warn(`News feed ${id}: ${error}; retaining ${cached.length} cached items`);
-  const items = Object.values(news).reduce((count, feed) => count + feed.length, 0);
-  const unchanged = newsOnly && !result.changed;
-  const summary = `News: ${items} items, ${result.failures.length} feed failures, changed=${result.changed}`;
-  console.log(summary);
-  if (process.env.GITHUB_ACTIONS === 'true') {
-    console.log(`::notice::${summary}${unchanged ? ' | Same content and revision, deployment skipped.' : ''}`);
+}
+if (process.env.REUSE_VERIFIED_DIST === '1') {
+  const cached = JSON.parse(await readFile(join(dist, 'news-data.json'), 'utf8'));
+  if (!revision || cached.revision !== revision || cached.baseURL !== baseURL.href) throw new Error('Cached Pages revision mismatch');
+  const versionHTML = await versionBuildAssets(dist, baseURL, { prepared: true });
+  for (const { path, html } of newsPages(config, snapshot.feeds, snapshot)) {
+    await writeFile(join(dist, path, 'index.html'), versionHTML(html, path));
   }
-  if (unchanged) {
-    await signalBuild(false);
-    console.log('News unchanged; skipping Pages artifact and deployment.');
-    process.exit(0);
-  }
+  await writeFile(join(dist, 'news-data.json'), JSON.stringify(snapshot));
+  await signalBuild(true);
+  console.log('Reused audited Pages artifact; regenerated only news pages and snapshot.');
+  process.exit(0);
 }
 
 await rm(dist, { recursive: true, force: true });
@@ -87,7 +85,7 @@ await Promise.all(salaries.map(async (salary, index) => {
 
 const additional = [{ path: salaryCalculatorPath, html: salaryCalculatorPage(config) },
   { path: 'privacy/', html: privacyPage(config) },
-  ...extraPages(config), ...newsPages(config, news), ...informationPages(config), ...utilityPages(config), ...playPages(config), ...studioPages(config, studioNotices)];
+  ...extraPages(config), ...newsPages(config, snapshot.feeds, snapshot), ...informationPages(config), ...utilityPages(config), ...playPages(config), ...studioPages(config, studioNotices)];
 await Promise.all(additional.map(async ({ path, html }) => {
   const folder = join(dist, path);
   await mkdir(folder, { recursive: true });
@@ -101,7 +99,7 @@ ${paths.map((path) => `  <url><loc>${xmlEscape(new URL(path, baseURL).href)}</lo
 </urlset>
 `);
 await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: ${baseURL.pathname}\nSitemap: ${sitemapURL.href}\n`);
-await writeFile(join(dist, 'news-data.json'), JSON.stringify({ version: 1, revision, feeds: news }));
+await writeFile(join(dist, 'news-data.json'), JSON.stringify(snapshot));
 await copyFile(join(source, 'ads.txt'), join(dist, 'ads.txt'));
 await writeFile(join(dist, '.nojekyll'), '');
 await signalBuild(true);

@@ -9,6 +9,7 @@ const rss = `<rss><channel><item><title>IT &amp; AI</title>
   </item></channel></rss>`;
 const feed = { id: 'test', url: 'https://example.com/rss' };
 const item = { title: 'IT & AI', url: 'https://example.com/post?a=1&b=2', date: '2026-11-24T01:00:00.000Z', summary: '짧은 소개' };
+const headline = { ...item, summary: '' };
 
 test('RSS·Atom의 제목·링크·시각·소개만 읽고 잘못된 피드를 거부한다', () => {
   assert.deepEqual(parseFeed(rss), [item]);
@@ -19,7 +20,7 @@ test('RSS·Atom의 제목·링크·시각·소개만 읽고 잘못된 피드를 
 });
 
 test('동일한 피드는 변경 없음, 실패한 피드는 캐시 유지, 바뀐 피드만 교체', async () => {
-  const previous = { test: [item], outage: [item] };
+  const previous = { test: [headline], outage: [headline] };
   const feeds = [feed, { id: 'outage', url: 'https://example.com/down' }];
   const fetcher = (url) => url === feed.url ? new Response(rss) : new Response(null, { status: 503 });
   const unchanged = await refreshNews(previous, { feeds, fetcher });
@@ -30,7 +31,7 @@ test('동일한 피드는 변경 없음, 실패한 피드는 캐시 유지, 바�
     url === feed.url ? new Response(rss.replace('IT &amp; AI', '업데이트')) : fetcher(url) });
   assert.equal(changed.changed, true);
   assert.equal(changed.feeds.test[0].title, '업데이트');
-  assert.deepEqual(changed.feeds.outage, [item]);
+  assert.deepEqual(changed.feeds.outage, [headline]);
 });
 
 test('과기정통부 보도자료는 원문에서 공공누리 1유형을 확인한 제목과 날짜만 제공한다', async () => {
@@ -61,7 +62,7 @@ test('피드 요청 시간이 초과되면 한 번 다시 시도한다', async (
   } });
   assert.equal(calls, 2);
   assert.deepEqual(result.failures, []);
-  assert.deepEqual(result.feeds.test, [item]);
+  assert.deepEqual(result.feeds.test, [headline]);
 });
 
 test('일시적인 HTTP 오류·연결 오류는 한 번 재시도하고 계속 실패한 피드는 캐시를 유지한다', async () => {
@@ -70,7 +71,7 @@ test('일시적인 HTTP 오류·연결 오류는 한 번 재시도하고 계속 
     () => { throw new TypeError('fetch failed'); },
   ]) {
     let calls = 0;
-    const previous = { test: [item] };
+    const previous = { test: [headline] };
     const recovered = await refreshNews(previous, { feeds: [feed], fetcher: () =>
       calls++ ? new Response(rss) : outage() });
     assert.equal(calls, 2);
@@ -115,7 +116,7 @@ test('소식 페이지는 출처와 한국시간을 표시하고 제목을 이�
   const pages = newsPages({ baseURL: 'https://example.com/subpath/' }, {
     naver: [{ ...item, title: '<script>NEWS</script>' }],
   });
-  assert.equal(pages.length, 5);
+  assert.equal(pages.length, 6);
   for (const { path, html, noindex } of pages) {
     assert.equal(noindex, true);
     assert.match(html, /name="robots" content="noindex,follow"/);
@@ -125,14 +126,15 @@ test('소식 페이지는 출처와 한국시간을 표시하고 제목을 이�
   assert.match(html, /&lt;script&gt;NEWS&lt;\/script&gt;/);
   assert.match(html, /네이버 D2 · <time datetime="2026-11-24T01:00:00.000Z"/);
   assert.match(html, /한국시간/);
-  assert.match(html, /30분마다 확인하는 것을 목표로 합니다\. 예약 실행이 지연되거나 누락될 수 있으며/);
+  assert.match(html, /15분마다 확인하는 것을 목표로 합니다\. 예약 실행이 지연되거나 누락될 수 있으며/);
+  assert.doesNotMatch(html, /짧은 소개|adsbygoogle/);
   assert.match(html, /rel="canonical" href="https:\/\/example.com\/subpath\/news\/korea\/"/);
 });
 
 test('국내 IT는 긱뉴스를 먼저 표시하고 게시물이 있는 출처만 필터링할 수 있다', () => {
   const { html } = newsPages({ baseURL: 'https://example.com/' }, {
     geeknews: [{ ...item, title: '긱뉴스 추천 글', date: '2026-11-23T01:00:00.000Z' }],
-    naver: [item],
+    naver: [{ ...item, url: 'https://example.com/other' }],
   }).find(({ path }) => path === 'news/korea/');
   assert.match(html, /news-browser\.mjs/);
   assert.match(html, /data-news-filter="" aria-pressed="true"/);
@@ -140,4 +142,33 @@ test('국내 IT는 긱뉴스를 먼저 표시하고 게시물이 있는 출처�
   assert.match(html, /data-news-filter="naver"/);
   assert.doesNotMatch(html, /data-news-filter="toss"/);
   assert.deepEqual([...html.matchAll(/data-news-source="([^"]+)"/g)].map(([, id]) => id), ['geeknews', 'naver']);
+});
+
+test('조건부 요청, 복구 이력과 실패 시 이전 목록을 보존한다', async () => {
+  const now = new Date('2026-12-19T07:00:00Z');
+  const previous = { test: [headline] };
+  const previousStatus = { test: { state: 'ok', lastSuccessAt: '2026-12-19T06:45:00.000Z', etag: '"last"' } };
+  const fresh = await refreshNews(previous, { feeds: [feed], previousStatus, now, fetcher: (url, options) => {
+    assert.equal(options.headers['If-None-Match'], '"last"');
+    return new Response(null, { status: 304 });
+  } });
+  assert.equal(fresh.changed, false);
+  assert.equal(fresh.statusChanged, false);
+  assert.equal(fresh.status.test.lastSuccessAt, now.toISOString());
+  const failed = await refreshNews(previous, { feeds: [feed], previousStatus, now, fetcher: () => new Response(null, { status: 503 }) });
+  assert.equal(failed.statusChanged, true);
+  assert.equal(failed.status.test.state, 'cached');
+  assert.equal(failed.status.test.lastSuccessAt, previousStatus.test.lastSuccessAt);
+  assert.deepEqual(failed.feeds, previous);
+});
+
+test('같은 링크는 관련 출처를 유지한 채 한 번만 표시한다', () => {
+  const { html } = newsPages({ baseURL: 'https://example.com/' }, {
+    geeknews: [headline], naver: [headline],
+  }, { checkedAt: '2026-12-19T07:00:00.000Z', status: { geeknews: { state: 'ok' }, naver: { state: 'cached' } } }).find(({ path }) => path === 'news/korea/');
+  assert.equal([...html.matchAll(/data-news-source="/g)].length, 1);
+  assert.match(html, /data-news-related="naver"/);
+  assert.match(html, /data-news-filter="naver"/);
+  assert.match(html, /마지막 반영된 수집 확인/);
+  assert.match(html, /이전 목록 유지/);
 });

@@ -1,4 +1,4 @@
-import { newsFeeds } from './news-config.mjs';
+import { newsFeeds, newsItemsPerFeed } from './news-config.mjs';
 
 const knownEntities = { amp: '&', apos: "'", quot: '"', lt: '<', gt: '>', nbsp: ' ' };
 const decode = (value) => value.replace(/&(#x[\da-f]+|#\d+|amp|apos|quot|lt|gt|nbsp);/gi, (entity, name) => {
@@ -21,13 +21,16 @@ function normalize(item) {
   try {
     const href = new URL(url);
     if (!title || href.protocol !== 'https:' || href.username || href.password) return null;
+    for (const key of [...href.searchParams.keys()]) {
+      if (/^(?:utm_.+|fbclid|gclid|mc_cid|mc_eid)$/i.test(key)) href.searchParams.delete(key);
+    }
     return { title, url: href.href, date: new Date(date).toISOString(), summary: typeof summary === 'string' ? summary : '' };
   } catch {
     return null;
   }
 }
 
-export function parseFeed(xml, { dateOnly = false, limit = 8 } = {}) {
+export function parseFeed(xml, { dateOnly = false, limit = newsItemsPerFeed, includeSummary = true } = {}) {
   if (!/<(?:rss|feed)\b/i.test(xml)) throw new Error('지원하는 RSS/Atom 문서가 아닙니다.');
   const items = [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].slice(0, 30);
   const results = items.map(([, type, entry]) => {
@@ -40,15 +43,15 @@ export function parseFeed(xml, { dateOnly = false, limit = 8 } = {}) {
       title: plain(field(entry, 'title')),
       url: decode(unwrap(href)).trim(),
       date: dateOnly ? (calendarDate ? `${calendarDate.slice(1).join('-')}T00:00:00+09:00` : '') : pubDate,
-      summary: dateOnly ? '' : excerpt(plain(field(entry, atom ? 'summary' : 'description'))),
+      summary: dateOnly || !includeSummary ? '' : excerpt(plain(field(entry, atom ? 'summary' : 'description'))),
     });
   }).filter(Boolean);
   if (!results.length) throw new Error('사용 가능한 게시물이 없습니다.');
   return [...new Map(results.map((item) => [item.url, item])).values()].slice(0, limit);
 }
 
-async function request(url, fetcher) {
-  const attempt = () => fetcher(url, { signal: AbortSignal.timeout(10_000), headers: { 'User-Agent': 'Everyhub-Public-Feed-Reader/1.0' } });
+async function request(url, fetcher, headers = {}) {
+  const attempt = () => fetcher(url, { signal: AbortSignal.timeout(15_000), headers: { 'User-Agent': 'Everyhub-Public-Feed-Reader/1.0', ...headers } });
   let response;
   try {
     response = await attempt();
@@ -57,14 +60,18 @@ async function request(url, fetcher) {
     return attempt();
   }
   if (response.status === 429 || response.status >= 500) {
+    const retryAfter = response.headers.get('Retry-After');
+    const seconds = retryAfter ? (Number(retryAfter) || (Date.parse(retryAfter) - Date.now()) / 1000) : 0;
+    if (seconds > 5) return response;
     await response.body?.cancel();
+    if (seconds > 0) await new Promise(resolve => setTimeout(resolve, seconds * 1000));
     return attempt();
   }
   return response;
 }
 
 async function msitPressReleases(body, fetcher) {
-  const candidates = parseFeed(body, { dateOnly: true, limit: 12 });
+  const candidates = parseFeed(body, { dateOnly: true, limit: 18 });
   const checked = await Promise.all(candidates.map(async (item) => {
     const url = new URL(item.url);
     if (url.origin !== 'https://www.msit.go.kr' || url.pathname !== '/bbs/view.do' ||
@@ -75,18 +82,32 @@ async function msitPressReleases(body, fetcher) {
     const html = await response.text();
     return /<div class=["']open_mark["']>\s*<img\b[^>]*\bsrc=["']\/images\/user\/nuri-img01\.jpg["']/i.test(html) ? item : null;
   }));
-  return checked.filter(Boolean).slice(0, 8);
+  const items = checked.filter(Boolean).slice(0, newsItemsPerFeed);
+  if (!items.length) throw new Error('공공누리 제1유형 게시물이 확인되지 않았습니다.');
+  return items;
 }
 
-async function fetchFeed(feed, fetcher) {
-  const response = await request(feed.url, fetcher);
+async function fetchFeed(feed, fetcher, cached, previousStatus) {
+  // Re-check licence markings and HN story details even when their indexes have not changed.
+  const headers = {};
+  if (!feed.format && cached.length) {
+    if (previousStatus.etag) headers['If-None-Match'] = previousStatus.etag;
+    if (previousStatus.modified) headers['If-Modified-Since'] = previousStatus.modified;
+  }
+  const response = await request(feed.url, fetcher, headers);
+  const validators = {
+    etag: response.headers.get('etag') || (response.status === 304 ? previousStatus.etag : undefined),
+    modified: response.headers.get('last-modified') || (response.status === 304 ? previousStatus.modified : undefined),
+  };
+  if (response.status === 304 && cached.length) return { items: cached, validators };
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   if (feed.format !== 'hn') {
     const body = await response.text();
     if (body.length > 2_000_000) throw new Error('RSS 응답이 너무 큽니다.');
-    return feed.format === 'msit' ? msitPressReleases(body, fetcher) : parseFeed(body);
+    const items = feed.format === 'msit' ? await msitPressReleases(body, fetcher) : parseFeed(body, { includeSummary: false });
+    return { items, validators };
   }
-  const ids = (await response.json()).filter(Number.isSafeInteger).slice(0, 12);
+  const ids = (await response.json()).filter(Number.isSafeInteger).slice(0, 18);
   const results = await Promise.all(ids.map(async (id) => {
     const result = await request(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, fetcher);
     if (!result.ok) throw new Error(`HTTP ${result.status}`);
@@ -98,9 +119,9 @@ async function fetchFeed(feed, fetcher) {
       date: new Date(item.time * 1_000).toISOString(),
     });
   }));
-  const items = results.filter(Boolean).slice(0, 8);
+  const items = results.filter(Boolean).slice(0, newsItemsPerFeed);
   if (!items.length) throw new Error('사용 가능한 게시물이 없습니다.');
-  return items;
+  return { items, validators };
 }
 
 export async function readNewsSnapshot(base, fetcher = fetch) {
@@ -114,18 +135,25 @@ export async function readNewsSnapshot(base, fetcher = fetch) {
   return data;
 }
 
-export async function refreshNews(previous, { feeds = newsFeeds, fetcher = fetch } = {}) {
+export async function refreshNews(previous, { feeds = newsFeeds, fetcher = fetch, previousStatus = {}, now = new Date() } = {}) {
+  const checkedAt = now.toISOString();
   const results = await Promise.all(feeds.map(async (feed) => {
-    const cached = (Array.isArray(previous[feed.id]) ? previous[feed.id] : []).map(normalize).filter(Boolean);
+    const old = (Array.isArray(previous[feed.id]) ? previous[feed.id] : []).map(normalize).filter(Boolean);
+    const cached = old.map(item => ({ ...item, summary: '' }));
+    const prior = previousStatus[feed.id] ?? {};
     try {
-      return { id: feed.id, items: await fetchFeed(feed, fetcher), cached };
+      const { items, validators } = await fetchFeed(feed, fetcher, cached, prior);
+      return { id: feed.id, items, cached, old, status: { state: 'ok', lastSuccessAt: checkedAt, ...validators } };
     } catch (error) {
-      return { id: feed.id, items: cached, cached, error: error.message };
+      return { id: feed.id, items: cached, cached, old, status: { ...prior, state: cached.length ? 'cached' : 'unavailable' }, error: error.message };
     }
   }));
   return {
     feeds: Object.fromEntries(results.map(({ id, items }) => [id, items])),
-    changed: results.some(({ items, cached }) => JSON.stringify(items) !== JSON.stringify(cached)),
+    checkedAt,
+    status: Object.fromEntries(results.map(({ id, status }) => [id, status])),
+    changed: results.some(({ items, old }) => JSON.stringify(items) !== JSON.stringify(old)),
+    statusChanged: results.some(({ id, status }) => status.state !== previousStatus[id]?.state),
     failures: results.filter(({ error }) => error),
   };
 }

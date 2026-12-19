@@ -5,7 +5,7 @@ import { join, relative, sep } from 'node:path';
 const assetType = /\.(?:css|m?js|json|svg|png|jpe?g|webp|gif|avif|ico|webmanifest)$/i;
 const moduleReference = /(^[\t ]*(?:(?:import|export)[ \t]+[^'"();]*?\bfrom\s*|import[ \t]*)|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"\s]+)\2/gm;
 
-export function fingerprintAssets(files, baseURL) {
+export function fingerprintAssets(files, baseURL, { prepared = false } = {}) {
   const versions = new Map();
   const contents = new Map();
   const visiting = new Set();
@@ -35,7 +35,7 @@ export function fingerprintAssets(files, baseURL) {
     visiting.add(name);
     const source = files.get(name);
     let content = source;
-    if (name.endsWith('.mjs') || name === 'assets/background-removal/app.js') {
+    if (!prepared && (name.endsWith('.mjs') || name === 'assets/background-removal/app.js')) {
       content = source.toString().replace(moduleReference, (match, prefix, quote, reference) => {
         if (!files.has(assetPath(reference, name))) throw new Error(`Missing asset import: ${name} → ${reference}`);
         return prefix + quote + versioned(reference, name) + quote;
@@ -43,7 +43,7 @@ export function fingerprintAssets(files, baseURL) {
       if (name === 'assets/background-removal/app.js') {
         content = content.replace("new URL('worker.js', assetBase)", "new URL('" + versioned('worker.js', name) + "', assetBase)");
       }
-    } else if (name.endsWith('.webmanifest')) {
+    } else if (!prepared && name.endsWith('.webmanifest')) {
       const manifest = JSON.parse(source);
       for (const icon of manifest.icons ?? []) icon.src = versioned(icon.src, name);
       content = JSON.stringify(manifest);
@@ -69,13 +69,13 @@ export function fingerprintAssets(files, baseURL) {
   return { contents, html };
 }
 
-export async function versionBuildAssets(dist, baseURL) {
+export async function versionBuildAssets(dist, baseURL, { prepared = false } = {}) {
   const names = (await readdir(join(dist, 'assets'), { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile() && assetType.test(entry.name))
     .map(({ parentPath, name }) => relative(dist, join(parentPath, name)).split(sep).join('/'));
   const files = new Map(await Promise.all(names.map(async (name) => [name, await readFile(join(dist, name))])));
-  const { contents, html } = fingerprintAssets(files, baseURL);
-  await Promise.all([...contents].filter(([, content]) => typeof content === 'string')
+  const { contents, html } = fingerprintAssets(files, baseURL, { prepared });
+  if (!prepared) await Promise.all([...contents].filter(([, content]) => typeof content === 'string')
     .map(([name, content]) => writeFile(join(dist, name), content)));
   return html;
 }

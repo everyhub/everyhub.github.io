@@ -39,19 +39,36 @@ jobs:
           package-manager-cache: false
       - uses: actions/configure-pages@v6
         id: pages
+      - id: news
+        name: Refresh official news before preparing site assets
+        run: node prepare-news.mjs
+        env:
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+          NEWS_ONLY: ${{ inputs.news_only == true && '1' || '0' }}
+      - uses: actions/cache/restore@v5
+        id: verified-site
+        continue-on-error: true
+        if: steps.news.outputs.publish == 'true' && inputs.news_only == true
+        with:
+          path: dist
+          key: verified-pages-v1-${{ github.sha }}-${{ vars.SITE_URL || steps.pages.outputs.base_url }}
       - uses: actions/cache@v5
+        if: steps.news.outputs.publish == 'true' && steps.verified-site.outputs.cache-hit != 'true'
         with:
           path: .studio-cache/*.zip
           key: studio-releases-${{ hashFiles('src/studio-config.mjs') }}
       - run: npm test
         if: inputs.news_only != true
       - name: Build FilmCraft patched single-thread WASM
+        if: steps.news.outputs.publish == 'true' && steps.verified-site.outputs.cache-hit != 'true'
         run: bash scripts/prepare-filmcraft.sh
       - id: build
+        if: steps.news.outputs.publish == 'true'
         run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
-          NEWS_REFRESH: '1'
+          NEWS_PREPARED: '1'
+          REUSE_VERIFIED_DIST: ${{ steps.verified-site.outputs.cache-hit == 'true' && '1' || '0' }}
           NEWS_ONLY: ${{ inputs.news_only == true && '1' || '0' }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
@@ -61,7 +78,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium firefox webkit
       - name: Install FFmpeg for synthetic studio test fixtures
-        if: steps.build.outputs.publish == 'true'
+        if: steps.build.outputs.publish == 'true' && steps.verified-site.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
@@ -72,7 +89,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
       - name: Studio privacy browser audit
-        if: steps.build.outputs.publish == 'true'
+        if: steps.build.outputs.publish == 'true' && steps.verified-site.outputs.cache-hit != 'true'
         run: node audit-studio-privacy.mjs
       - name: Browser audit (5 required profiles)
         if: steps.build.outputs.publish == 'true' && inputs.news_only != true
@@ -86,6 +103,12 @@ jobs:
         env:
           AUDIT_NEWS_ONLY: '1'
           AUDIT_REUSE_BUILD: '1'
+      - uses: actions/cache/save@v5
+        continue-on-error: true
+        if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true' && inputs.news_only != true
+        with:
+          path: dist
+          key: verified-pages-v1-${{ github.sha }}-${{ vars.SITE_URL || steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true'
         with:
