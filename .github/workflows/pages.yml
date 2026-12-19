@@ -149,6 +149,7 @@ jobs:
         if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true'
         with:
           path: dist
+          retention-days: 14
           include-hidden-files: true
 
   deploy:
