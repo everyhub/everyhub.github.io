@@ -122,6 +122,11 @@ try {
         preparedBytes: document.querySelector('[data-studio-wrap]').dataset.studioPreparedBytes ?? null,
         jsHeapBytes: performance.memory?.usedJSHeapSize ?? null
       }));
+      if (manifest.assets.every(asset => Number.isSafeInteger(asset.bytes))) {
+        assert.equal(Number(wrapper.preparedBytes), manifest.assets.reduce((n,a)=>n+a.bytes,0));
+        const guarded = await page.evaluate(() => { const e = new Event('beforeunload', {cancelable:true}); window.dispatchEvent(e); return e.defaultPrevented; });
+        assert.ok(guarded, app.id + ': active editor missing work-loss warning');
+      }
       const transfer = await Promise.all(transferSamples);
       const sample = { target: live ? 'production' : 'local', editor: app.id, pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes };
       console.log('Studio performance: ' + JSON.stringify(sample));
@@ -280,6 +285,10 @@ try {
       assert.equal(await iframe.getAttribute('src'), null, app.id + ': editor not closed');
       assert.ok(await page.locator('[data-studio-wrap]').isHidden());
       if (wrapper.preparedBytes !== null) assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0', app.id + ': retained prepared asset references');
+      if (manifest.assets.every(asset => Number.isSafeInteger(asset.bytes))) {
+        assert.equal(await page.evaluate(() => { const e = new Event('beforeunload',{cancelable:true}); window.dispatchEvent(e); return e.defaultPrevented; }),false);
+        console.log('Studio work-loss warning lifecycle PASS: ' + app.id);
+      }
       // Check detached wrapper in a fresh context so work state and window opener are not shared.
       if (await page.locator('[data-studio-window]').count()) {
         await context.setOffline(false);
