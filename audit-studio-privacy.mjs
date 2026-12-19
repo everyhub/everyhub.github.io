@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { studioApps } from './src/studio-config.mjs';
+import { waitForExportJob } from './scripts/wait-for-export-job.mjs';
 
 const dist = resolve('dist');
 const temp = await mkdtemp(join(tmpdir(), 'studio-privacy-'));
@@ -165,8 +166,7 @@ try {
             const path = '/exports/privacy.' + extension;
             const started = await child.evaluate(async ({ format, path }) =>
               filmcraft.execute('file.exportMedia', { format, path, bitrateKbps: 400, audio: false }), { format, path });
-            await child.waitForFunction(async job => (await filmcraft.execute('jobs.list')).some(item => item.id === job && item.finished), started.job, { timeout: 180000, polling: 500 });
-            const completed = await child.evaluate(async job => (await filmcraft.execute('jobs.list')).find(item => item.id === job), started.job);
+            const completed = await waitForExportJob(() => child.evaluate(() => filmcraft.execute('jobs.list')), started.job);
             assert.ok(completed?.finished && completed.result && !completed.result.error,
               'FilmCraft export job failed: ' + JSON.stringify(completed));
             assert.ok(completed.result.frames > 0 && completed.result.bytes > 0, 'FilmCraft export report has no media: ' + JSON.stringify(completed.result));
@@ -178,6 +178,8 @@ try {
             await writeFile(output, Buffer.from(exported));
             const info = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output], { encoding: 'utf8' }));
             assert.ok(info.streams.some(stream => stream.codec_type === 'video' && stream.codec_name === codec && stream.width > 0 && stream.height > 0), 'Wrong or unreadable output codec');
+            // Decode the entire synthetic output too, rather than trusting container metadata alone.
+            execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', output, '-map', '0:v:0', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 60000 });
             const video = info.streams.find(stream => stream.codec_type === 'video');
             assert.ok(Number(video.duration) > 0, 'Exported video has no positive duration');
             console.log('FilmCraft actual offline ' + format + ' export PASS: ' + JSON.stringify({ bytes: exported.length, frames: completed.result.frames, codec: video.codec_name, width: video.width, height: video.height, duration: video.duration }));
