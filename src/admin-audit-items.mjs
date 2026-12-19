@@ -8,6 +8,9 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
+  'creative-studio-2026-12-19': [
+    open('7개 웹 편집기와 브라우저 격리 실행', '스튜디오 메뉴, 편집기 실행 및 저장소 접근 차단을 검사합니다. 고급 편집 도구는 원본 웹 버전의 제약이 있습니다.', '부분', [site + '/studio/']),
+  ],
   'portrait-continuity-2026-12-19': [
     open('땋은 머리의 연결과 빈틈 보존', '가는 윤곽의 연결, 밝은 부분, 끊긴 경계와 색 차이가 큰 빈틈을 검사합니다. 배경과 색이 같은 잔머리는 일부 빠질 수 있습니다.', '부분', [site + '/tools/background-removal/']),
   ],

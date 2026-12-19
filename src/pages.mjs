@@ -6,6 +6,7 @@ import { brand, shortcutKeywords } from './tool-specs.mjs';
 import { categoryIcon, navigationGroups, salaryCalculatorPath, siteTree } from './navigation.mjs';
 import { utilitySections } from './utility-config.mjs';
 import { playPath, playTools } from './play-config.mjs';
+import { studioPath } from './studio-config.mjs';
 import { calculationGuides } from './calculation-guides.mjs';
 
 const { year } = rates;
@@ -160,6 +161,7 @@ export function layout({ config, title, description, path, root, main, faq, calc
   <header class="site-head"><div class="wrap"><a class="brand" href="${root}" aria-label="${brand}">
     <img src="${root}${brandAssets}mark.svg" width="28" height="28" alt=""><span>에브리허브 <span class="brand-latin">(EveryHub)</span></span></a>
     <button type="button" class="nav-toggle" hidden aria-controls="site-navigation" aria-expanded="false">전체 메뉴</button>
+    <a class="studio-head-link" href="${root}studio/"${path.startsWith('studio/') ? ' aria-current="page"' : ''} aria-label="크리에이티브 스튜디오"><span class="studio-head-full">크리에이티브 </span>스튜디오</a>
     <a class="play-head-link" href="${root}${playPath}"${path === playPath ? ' aria-current="page"' : ''}>놀이</a>
     <a class="home-link" href="${root}">홈</a></div></header>
   <div class="page-grid wrap">
@@ -200,9 +202,11 @@ function dashboard() {
 
 export function homeShortcuts() {
   const groupItems = ({ name: category, items }) => items.map((item) => ({ ...item, category }));
-  const ordered = [...navigationGroups.filter(({ path }) => path !== 'tools/').flatMap(groupItems),
+  // Keep existing utility shortcuts ahead of newly added studio editors on equally ranked queries.
+  const ordered = [...navigationGroups.filter(({ path }) => path !== 'tools/' && path !== studioPath).flatMap(groupItems),
     ...utilitySections.map(({ group: category, ...item }) => ({ ...item, category })),
     ...navigationGroups.filter(({ path }) => path === 'tools/').flatMap(groupItems),
+    ...navigationGroups.filter(({ path }) => path === studioPath).flatMap(groupItems),
     ...navigationGroups.map(({ name, path }) => ({ name, path, category: name }))];
   return ordered.filter(({ path }, index) => ordered.findIndex((item) => item.path === path) === index)
     .map(({ path, name: title, category }) => ({
@@ -250,7 +254,7 @@ export function privacyPage(config) {
     path: 'privacy/', root: '../', localOnly: true,
     main: `<article class="panel"><h1>개인정보처리방침</h1>
       <section><h2>입력값 처리</h2>
-        <p>계산기와 놀이에 입력한 내용, 사진과 PDF 파일은 브라우저에서 처리되며 서버로 전송하지 않습니다. 소원 트리, 최근 사용한 도구의 주소와 일부 비민감 설정은 이 브라우저에만 저장되며, 사이트의 브라우저 데이터를 지우면 삭제됩니다. 저장한 파일은 기기에서 직접 관리할 수 있습니다.</p>
+        <p>계산기와 놀이에 입력한 내용, 사진과 PDF 파일은 브라우저에서 처리되며 서버로 전송하지 않습니다. 크리에이티브 스튜디오의 편집기는 브라우저의 저장소와 분리된 영역에서 실행됩니다. 편집 내용은 사용자가 직접 내려받아 보관할 수 있습니다. 소원 트리, 최근 사용한 도구의 주소와 일부 비민감 설정은 이 브라우저에만 저장되며, 사이트의 브라우저 데이터를 지우면 삭제됩니다. 저장한 파일은 기기에서 직접 관리할 수 있습니다.</p>
         <p>에브리허브는 GitHub Pages에 게시됩니다. GitHub는 보안을 위해 접속 IP 주소를 기록할 수 있습니다. 자세한 내용은 <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages의 데이터 수집 안내</a> 및 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a>에서 확인하세요.</p>
       </section>
       <section><h2>광고와 쿠키</h2>

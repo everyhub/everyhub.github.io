@@ -24,7 +24,9 @@ test('제목 일치, 초성, 영문 대소문자와 한 글자 오타를 처리�
   assert.equal(paths('만나이계산기')[0], 'tools/age/');
   assert.equal(paths('ㅇㅂ')[0], 'tools/salary-calculator/');
   assert.equal(paths('ᄋᄇ')[0], 'tools/salary-calculator/');
-  assert.ok(paths('pdf').includes('tools/pdf-merge/'));
+  assert.deepEqual(paths('pdf').slice(0, 2), ['tools/pdf-merge/', 'tools/pdf-split/']);
+  assert.ok(paths('pdf').includes('studio/pdfcraft/'));
+  assert.equal(paths('PDF 편집')[0], 'studio/pdfcraft/');
   assert.ok(paths('ＰＤＦ').includes('tools/pdf-split/'));
   assert.ok(paths('pdf 합치기').includes('tools/pdf-merge/'));
   assert.ok(paths('디데히').includes('tools/date-difference/'));

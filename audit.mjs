@@ -15,6 +15,7 @@ import { fortuneCategories } from './src/prompt-fortune.mjs';
 import { PDFDocument } from './src/utility-vendor/pdf-lib-1.17.1.mjs';
 import { jpegLocation } from './src/photo-location.mjs';
 import { jpegWithGPS } from './test/photo-location-fixture.mjs';
+import { studioApps } from './src/studio-config.mjs';
 
 const dist = fileURLToPath(new URL('./dist', import.meta.url));
 const live = process.env.AUDIT_LIVE_URL && new URL(process.env.AUDIT_LIVE_URL);
@@ -78,7 +79,7 @@ const server = createServer(async (request, response) => {
     const info = await stat(file);
     if (!info.isFile()) throw new Error();
     const { size } = info;
-    response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream', 'Content-Length': size });
+    response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream', 'Content-Length': size, 'Access-Control-Allow-Origin': '*' });
     createReadStream(file).pipe(response);
   } catch { response.writeHead(404).end(); }
 });
@@ -498,6 +499,15 @@ async function auditViewport(origin) {
           return found;
         });
         caseFailures(layoutIssues);
+        if (route === '/studio/') {
+          if (await page.locator('.studio-card').count() !== studioApps.length) issue('Creative studio apps missing');
+          if (!await page.locator('.studio-head-link').isVisible()) issue('Creative studio header link missing');
+          cases += 2;
+        } else if (studioApps.some(app => '/' + app.path === route)) {
+          const frame = page.locator('[data-studio-frame]');
+          if (await frame.getAttribute('src') || await frame.getAttribute('sandbox') !== 'allow-scripts allow-downloads') issue('Editor should load on demand in isolated sandbox');
+          cases++;
+        }
         const aligned = route === '/assets/background-removal/' || await page.evaluate(() => {
           const edge = (selector) => document.querySelector(selector).getBoundingClientRect();
           const frame = edge('.page-grid');
