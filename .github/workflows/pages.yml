@@ -150,10 +150,15 @@ jobs:
         run: |
           set -euo pipefail
           if ! node scripts/studio-source.mjs verify "$EDITOR" "$PACKAGE"; then
-            if node scripts/studio-source.mjs verify "$EDITOR" .studio-source-recovered; then
+            recovered=.studio-source-recovered
+            # Older wildcard uploads retained the package directory in the ZIP.
+            if [[ -d "$recovered/$(basename "$PACKAGE")" ]]; then
+              recovered="$recovered/$(basename "$PACKAGE")"
+            fi
+            if node scripts/studio-source.mjs verify "$EDITOR" "$recovered"; then
               mkdir -p .studio-cache
               rm -rf "$PACKAGE"
-              mv .studio-source-recovered "$PACKAGE"
+              mv "$recovered" "$PACKAGE"
               echo "Verified recovered source artifact: $EDITOR"
             else
               if [[ "$EDITOR" == vectorcraft ]]; then
@@ -224,7 +229,11 @@ jobs:
           for id in photocraft pdfcraft vectorcraft filmcraft lightcraft designcraft effectcraft; do
             read -r version _ < <(node scripts/studio-source.mjs meta "$id")
             dir=".studio-cache/$id-local-$version"
-            mv ".studio-build-artifacts/studio-source-$id" "$dir"
+            artifact=".studio-build-artifacts/studio-source-$id"
+            if [[ -d "$artifact/$id-local-$version" ]]; then
+              artifact="$artifact/$id-local-$version"
+            fi
+            mv "$artifact" "$dir"
             node scripts/studio-source.mjs verify "$id" "$dir"
           done
       - id: build

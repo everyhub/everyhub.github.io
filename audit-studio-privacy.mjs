@@ -53,6 +53,8 @@ try {
     const requests = [], violations = [], runtimeErrors = [], consoleErrors = [];
     const prefix = '/studio-runtime/' + app.id + '/' + app.version + '/';
     const manifest = JSON.parse(await readAsset(prefix + 'asset-manifest.json'));
+    const editorHTML = await readAsset(prefix + 'editor.html');
+    const pinnedScriptVersion = editorHTML.match(/\bconst build = "([a-f0-9]{16,64})";/)?.[1];
     assert.equal(manifest.version, app.version);
     assert.equal(manifest.releaseSha256, app.sha256);
     const requireSource = !live || process.env.STUDIO_AUDIT_REQUIRE_SOURCE === '1';
@@ -73,9 +75,14 @@ try {
       const runtimeRequest = pathname.startsWith('/studio-runtime/');
       const editorNavigation = pathname === prefix + 'editor.html' && r.isNavigationRequest();
       const allowedEditorQuery = [...url.searchParams].every(([key,value]) =>
-        (key === 'nosw' && value === '') || (key === 'store' && value === 'memory') || (key === 'workers' && value === '0') || (key === 'lang' && value === 'ko'));
+        (key === 'nosw' && value === '') || (key === 'store' && value === 'memory') || (key === 'workers' && value === '0') || (key === 'lang' && value === 'ko') ||
+        (app.id === 'designcraft' && key === 'webgl' && value === ''));
+      // Some original shells append their fixed build ID to dynamic module imports.
+      // Accept only the version literal published in this editor document.
+      const fixedScriptQuery = r.resourceType() === 'script' && pinnedScriptVersion &&
+        [...url.searchParams].length === 1 && url.searchParams.get('v') === pinnedScriptVersion;
       const forbidden = url.origin !== origin || !['GET', 'HEAD'].includes(r.method()) || r.postData() !== null ||
-        ((runtimeRequest || fromEditor) && (!allowed.has(pathname) || (url.search && !(editorNavigation && allowedEditorQuery))));
+        ((runtimeRequest || fromEditor) && (!allowed.has(pathname) || (url.search && !fixedScriptQuery && !(editorNavigation && allowedEditorQuery))));
       if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname + (url.search ? ' [query present]' : '')); await route.abort(); }
       else await route.continue();
     });
@@ -344,7 +351,10 @@ try {
           console.log('Studio cancel/cleanup PASS: ' + app.id);
         } finally { release(); await page.unroute('**/asset-manifest.json', hold); }
       }
-    } catch (error) { recordFailure(app.id, 'privacy or functional audit', error); }
+    } catch (error) {
+      console.error('Studio failure diagnostics: ' + JSON.stringify({ editor: app.id, violations, runtimeErrors, consoleErrors }));
+      recordFailure(app.id, 'privacy or functional audit', error);
+    }
     finally { await context.close(); }
   }
   if (failures.length) throw new Error('Studio audit failed (' + failures.length + '):\n' + failures.join('\n'));

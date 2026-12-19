@@ -58,6 +58,7 @@ window.addEventListener('message', event => {
 async function openEditor(event) {
   if (session) return;
   const korean = event.currentTarget.dataset.studioLanguage === 'ko';
+  const compatibility = event.currentTarget.dataset.studioRenderer === 'webgl';
   const url = new URL(open.dataset.editor, location.href);
   const root = new URL('.', url);
   if (root.origin !== location.origin || !root.pathname.startsWith('/studio-runtime/')) return;
@@ -99,6 +100,7 @@ async function openEditor(event) {
     url.searchParams.set('store', 'memory');
     url.searchParams.set('workers', '0');
     if (korean) url.searchParams.set('lang', 'ko');
+    if (compatibility) url.searchParams.set('webgl', '');
     cancel.hidden = true;
     frame.src = url;
     wrap.hidden = false;
@@ -126,7 +128,9 @@ for (const link of document.querySelectorAll('[data-studio-window]')) link.addEv
 });
 if (windowMode && new URLSearchParams(location.search).get('open') === '1') {
   const korean = new URLSearchParams(location.search).get('lang') === 'ko';
-  (korean ? buttons.find(button => button.dataset.studioLanguage === 'ko') ?? open : open).click();
+  const compatibility = new URLSearchParams(location.search).get('renderer') === 'webgl';
+  (compatibility ? buttons.find(button => button.dataset.studioRenderer === 'webgl') ?? open :
+    korean ? buttons.find(button => button.dataset.studioLanguage === 'ko') ?? open : open).click();
 }
 cancel.addEventListener('click', () => {
   closeSession();

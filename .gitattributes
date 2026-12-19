@@ -1,0 +1,4 @@
+# Source-package provenance hashes must match the Linux build on Windows checkouts.
+scripts/*.mjs text eol=lf
+scripts/*.sh text eol=lf
+scripts/studio-patches/*.json text eol=lf
