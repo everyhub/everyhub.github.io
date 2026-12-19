@@ -44,6 +44,7 @@ window.addEventListener('message', event => {
 
 async function openEditor(event) {
   if (session) return;
+  const korean = event.currentTarget.dataset.studioLanguage === 'ko';
   const url = new URL(open.dataset.editor, location.href);
   const root = new URL('.', url);
   if (root.origin !== location.origin || !root.pathname.startsWith('/studio-runtime/')) return;
@@ -76,7 +77,7 @@ async function openEditor(event) {
     url.searchParams.set('nosw', '');
     url.searchParams.set('store', 'memory');
     url.searchParams.set('workers', '0');
-    if (event.currentTarget.dataset.studioLanguage === 'ko') url.searchParams.set('lang', 'ko');
+    if (korean) url.searchParams.set('lang', 'ko');
     frame.src = url;
     wrap.hidden = false;
     status.textContent = '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
