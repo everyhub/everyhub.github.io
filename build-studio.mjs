@@ -33,12 +33,14 @@ async function packageRoot(app) {
   const root = join(cache, name);
   const marker = join(cache, name + '.verified');
   if (await exists(marker) && (await readFile(marker, 'utf8')) === app.sha256 && await exists(join(root, 'index.html'))) return root;
-  const entries = execFileSync('tar', ['-tf', zip], { encoding: 'utf8' }).trim().split(/\r?\n/);
+  // GNU tar on Linux cannot read ZIP archives. Windows/macOS tar supports ZIP via libarchive.
+  const linux = process.platform === 'linux';
+  const entries = execFileSync(linux ? 'unzip' : 'tar', linux ? ['-Z', '-1', zip] : ['-tf', zip], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).trim().split(/\r?\n/);
   if (entries.some(entry => !entry.startsWith(name + '/') || entry.split('/').includes('..') || entry.includes('\\') || entry.includes(':'))) {
     throw new Error(`Unexpected archive path in ${name}`);
   }
   await mkdir(root, { recursive: true });
-  execFileSync('tar', ['-xf', zip, '-C', cache], { stdio: 'ignore' });
+  execFileSync(linux ? 'unzip' : 'tar', linux ? ['-oq', zip, '-d', cache] : ['-xf', zip, '-C', cache], { stdio: 'ignore' });
   await writeFile(marker, app.sha256);
   return root;
 }
