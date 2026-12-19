@@ -5,6 +5,8 @@ const wrap = document.querySelector('[data-studio-wrap]');
 const frame = document.querySelector('[data-studio-frame]');
 const status = document.querySelector('[data-studio-status]');
 const initial = status.textContent;
+const cancel = document.querySelector('[data-studio-cancel]');
+const showPrepared = bytes => { wrap.dataset.studioPreparedBytes = String(bytes); };
 let session = null;
 
 const safeName = value => typeof value === 'string' && value.length > 0 &&
@@ -16,7 +18,16 @@ const hashHex = bytes => crypto.subtle.digest('SHA-256', bytes).then(hash =>
 const get = (url, signal) => fetch(url, { method: 'GET', mode: 'same-origin', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal });
 
 function closeSession() {
-  if (session) { session.abort.abort(); session.port?.close(); session = null; }
+  if (session) {
+    const active = session;
+    session = null;
+    active.abort.abort();
+    active.port?.close();
+    active.prepared.length = 0;
+    active.assets = null;
+  }
+  showPrepared(0);
+  cancel.hidden = true;
   frame.removeAttribute('src');
   wrap.hidden = true;
   setDisabled(false);
@@ -50,6 +61,8 @@ async function openEditor(event) {
   if (root.origin !== location.origin || !root.pathname.startsWith('/studio-runtime/')) return;
   const active = session = { root, abort: new AbortController(), port: null, assets: null, prepared: [] };
   setDisabled(true);
+  cancel.hidden = false;
+  showPrepared(0);
   status.textContent = '검증된 편집기 자원을 준비하는 중입니다.';
   try {
     const manifest = await get(new URL('asset-manifest.json', root), active.abort.signal);
@@ -60,16 +73,22 @@ async function openEditor(event) {
       new Set(assets.map(entry => entry.name)).size !== assets.length) throw new Error('Invalid asset manifest');
     if (session !== active) return;
     // Prepare all fixed assets before the child starts. The broker never performs HTTP requests.
-    let next = 0;
-    await Promise.all(Array.from({ length: Math.min(4, assets.length) }, async () => {
-      while (next < assets.length) {
+    let next = 0, completed = 0, preparedBytes = 0;
+    // Bound concurrent allocation on constrained devices; retain every verified asset for offline work.
+    const concurrency = navigator.deviceMemory > 0 && navigator.deviceMemory <= 4 ? 2 : 4;
+    await Promise.all(Array.from({ length: Math.min(concurrency, assets.length) }, async () => {
+      while (session === active && next < assets.length) {
         const index = next++;
         const entry = assets[index];
         const response = await get(localURL(root, entry.file), active.abort.signal);
         if (!response.ok) throw new Error('Asset unavailable');
         const bytes = await response.arrayBuffer();
         if (await hashHex(bytes) !== entry.sha256) throw new Error('Asset hash mismatch');
+        if (session !== active) return;
         active.prepared[index] = { bytes, type: response.headers.get('content-type') };
+        preparedBytes += bytes.byteLength;
+        showPrepared(preparedBytes);
+        status.textContent = '검증된 편집기 자원을 준비하는 중입니다. (' + (++completed) + '/' + assets.length + ')';
       }
     }));
     if (session !== active) return;
@@ -78,6 +97,7 @@ async function openEditor(event) {
     url.searchParams.set('store', 'memory');
     url.searchParams.set('workers', '0');
     if (korean) url.searchParams.set('lang', 'ko');
+    cancel.hidden = true;
     frame.src = url;
     wrap.hidden = false;
     status.textContent = '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
@@ -86,9 +106,14 @@ async function openEditor(event) {
   }
 }
 for (const button of buttons) button.addEventListener('click', openEditor);
+cancel.addEventListener('click', () => {
+  closeSession();
+  status.textContent = '편집기 준비를 취소했습니다. 다시 열 수 있습니다.';
+});
+window.addEventListener('pagehide', () => closeSession());
 
 frame.addEventListener('load', () => {
-  if (!session) return;
+  if (!session || !frame.hasAttribute('src')) return;
   status.textContent = '편집기 초기화가 끝나면 작업을 시작할 수 있습니다. 저장한 뒤 닫아 주세요.';
 });
 

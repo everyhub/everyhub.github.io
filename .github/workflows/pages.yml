@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       publish: ${{ steps.build.outputs.publish }}
     permissions:
@@ -45,8 +45,19 @@ jobs:
           key: studio-releases-${{ hashFiles('src/studio-config.mjs') }}
       - run: npm test
         if: inputs.news_only != true
-      - name: Build FilmCraft patched single-thread WASM
-        run: bash scripts/prepare-filmcraft.sh
+      - name: Restore previously verified FilmCraft package
+        id: filmcraft-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .studio-cache/filmcraft-local-0.21.1
+          key: filmcraft-verified-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/filmcraft-local.mjs', 'scripts/prepare-filmcraft.sh', '.github/workflows/pages.yml') }}
+      - name: Verify or rebuild FilmCraft patched single-thread WASM
+        run: |
+          if node scripts/filmcraft-local.mjs verify .studio-cache/filmcraft-local-0.21.1; then
+            echo 'Verified exact-key FilmCraft package reused'
+          else
+            bash scripts/prepare-filmcraft.sh
+          fi
       - id: build
         run: npm run build
         env:
@@ -86,6 +97,12 @@ jobs:
         env:
           AUDIT_NEWS_ONLY: '1'
           AUDIT_REUSE_BUILD: '1'
+      - name: Save FilmCraft package only after full main audits pass
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.news_only != true && steps.build.outputs.publish == 'true' && steps.filmcraft-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .studio-cache/filmcraft-local-0.21.1
+          key: ${{ steps.filmcraft-cache.outputs.cache-primary-key }}
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true'
         with:
@@ -105,3 +122,9 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: deployment
+
+  live-audit:
+    needs: deploy
+    uses: ./.github/workflows/production-audit.yml
+    permissions:
+      contents: read

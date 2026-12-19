@@ -16,6 +16,8 @@ test('스튜디오는 독립된 최상위 메뉴로 7개 편집기에 연결된�
     assert.match(app.sha256, /^[a-f0-9]{64}$/);
     const editor = pages.find(page => page.path === app.path)?.html;
     assert.ok(editor.includes(`data-editor="../../studio-runtime/${app.id}/${app.version}/editor.html"`));
+    assert.match(editor, /data-studio-cancel hidden/);
+    assert.match(editor, /data-studio-prepared-bytes="0"/);
     assert.match(editor, /sandbox="allow-scripts allow-downloads"/);
     assert.doesNotMatch(editor, /<iframe[^>]*\ssrc=/);
     assert.match(editor, /clipboard-read 'none'; clipboard-write 'none'/);
