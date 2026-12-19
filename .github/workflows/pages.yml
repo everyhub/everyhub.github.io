@@ -32,13 +32,14 @@ jobs:
       contents: read
       pages: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: actions/configure-pages@v5
+          package-manager-cache: false
+      - uses: actions/configure-pages@v6
         id: pages
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: .studio-cache/*.zip
           key: studio-releases-${{ hashFiles('src/studio-config.mjs') }}
@@ -74,10 +75,11 @@ jobs:
         env:
           AUDIT_NEWS_ONLY: '1'
           AUDIT_REUSE_BUILD: '1'
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true'
         with:
           path: dist
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -90,5 +92,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment
