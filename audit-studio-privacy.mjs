@@ -277,7 +277,10 @@ try {
         const detached = await popup;
         try {
           await detached.waitForFunction(() => document.body.classList.contains('studio-detached-active'), null, { timeout: 180000 });
-          assert.equal(new URL(detached.url()).searchParams.get('window'), '1');
+          assert.equal(new URL(detached.url()).pathname, '/' + app.path + 'window/');
+          assert.equal(new URL(detached.url()).searchParams.get('open'), '1');
+          assert.equal(await detached.locator('body').getAttribute('data-ad-free'), 'true');
+          assert.equal(await detached.locator('script[src*="adsbygoogle"], meta[name="google-adsense-account"], [data-ad-slot], [data-ad-client]').count(), 0);
           assert.equal(await detached.evaluate(() => window.opener), null);
           assert.equal(await detached.locator('[data-studio-frame]').getAttribute('sandbox'), 'allow-scripts allow-downloads');
           await detached.locator('[data-studio-frame]').contentFrame().locator('canvas').first().waitFor({ timeout: 180000 });

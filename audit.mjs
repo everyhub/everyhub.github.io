@@ -58,7 +58,12 @@ const publicRoutes = live ? await liveInventory(live) : [];
 const newsRoutes = ['/news/', ...newsSections.map(({ path }) => '/' + path)];
 const noindexRoutes = new Set([...newsRoutes, ...salaries.map((salary) => '/' + salaryPath(salary)),
   ...[...examplePages, ...medianPages].map(({ path }) => '/' + path)]);
-const inventory = live ? [...new Set([...publicRoutes, ...noindexRoutes,
+const detachedRoutes = live ? (await Promise.all(studioApps.map(async app => {
+  const path = '/' + app.path + 'window/';
+  const response = await fetch(new URL(path, live), { redirect: 'error', signal: AbortSignal.timeout(15000) });
+  return response.ok ? path : null;
+}))).filter(Boolean) : [];
+const inventory = live ? [...new Set([...publicRoutes, ...noindexRoutes, ...detachedRoutes,
   '/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/background-removal/'])]
   : (await readdir(dist, { recursive: true })).map((path) => path.split(sep).join('/')).filter((path) => /(^|\/)index\.html$/.test(path))
     .map((path) => '/' + path.replace(/index\.html$/, ''));
@@ -174,6 +179,13 @@ async function checkLinks(page, origin) {
     for (const [path, data] of parsed) pages.set(path, { ...data, fragments: new Set(data.fragments) });
   }
   const canonical = pages.get('/')?.canonical && new URL(pages.get('/').canonical);
+  for (const app of studioApps) {
+    const path = '/' + app.path + 'window/';
+    if (!live || pages.has(path)) {
+      const entry = pages.get(path);
+      if (!entry || entry.robots !== 'noindex,nofollow' || entry.hasAds || sitemap.has(path)) issues.push({ route: path, width: 'HTML', message: 'Detached editor must be ad-free and excluded from sitemap' });
+    }
+  }
   if (canonical) for (const path of noindexRoutes) {
     const entry = pages.get(path);
     const expected = new URL('.' + path, canonical);

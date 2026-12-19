@@ -1,6 +1,6 @@
 const buttons = [...document.querySelectorAll('[data-studio-open]')];
 const open = buttons[0];
-const windowMode = new URLSearchParams(location.search).get('window') === '1';
+const windowMode = document.body.hasAttribute('data-ad-free') && /\/window\/$/.test(location.pathname);
 const setDisabled = value => buttons.forEach(button => { button.disabled = value; });
 const wrap = document.querySelector('[data-studio-wrap]');
 const frame = document.querySelector('[data-studio-frame]');
@@ -31,7 +31,7 @@ function closeSession() {
   cancel.hidden = true;
   frame.removeAttribute('src');
   wrap.hidden = true;
-  document.body.classList.remove('studio-detached-active');
+  document.body.classList.remove('studio-detached-active', 'studio-detached');
   setDisabled(false);
 }
 
@@ -102,7 +102,7 @@ async function openEditor(event) {
     cancel.hidden = true;
     frame.src = url;
     wrap.hidden = false;
-    if (windowMode) document.body.classList.add('studio-detached-active');
+    if (windowMode) document.body.classList.add('studio-detached', 'studio-detached-active');
     status.textContent = '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
   } catch {
     if (session === active) { closeSession(); status.textContent = '편집기 자원을 안전하게 불러오지 못했습니다. 다시 시도해 주세요.'; }
@@ -115,8 +115,7 @@ for (const link of document.querySelectorAll('[data-studio-window]')) link.addEv
   event.preventDefault();
   window.open(link.href, '_blank', 'popup,width=1200,height=850,resizable=yes,scrollbars=yes,noopener,noreferrer');
 });
-if (windowMode) {
-  document.body.classList.add('studio-detached');
+if (windowMode && new URLSearchParams(location.search).get('open') === '1') {
   const korean = new URLSearchParams(location.search).get('lang') === 'ko';
   (korean ? buttons.find(button => button.dataset.studioLanguage === 'ko') ?? open : open).click();
 }
