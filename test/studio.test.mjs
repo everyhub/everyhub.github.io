@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { studioApps, studioPath } from '../src/studio-config.mjs';
+import { studioPages } from '../src/studio-pages.mjs';
+import { navigationGroups } from '../src/navigation.mjs';
+
+test('스튜디오는 독립된 최상위 메뉴로 7개 편집기에 연결된다', () => {
+  const group = navigationGroups.find(({ path }) => path === studioPath);
+  assert.equal(group?.name, '크리에이티브 스튜디오');
+  assert.equal(group.items.length, 7);
+  assert.equal(new Set(group.items.map(app => app.path)).size, 7);
+  const pages = studioPages({ baseURL: 'https://example.com/' });
+  assert.equal(pages.length, 8);
+  for (const app of studioApps) {
+    assert.match(app.sha256, /^[a-f0-9]{64}$/);
+    const editor = pages.find(page => page.path === app.path)?.html;
+    assert.ok(editor.includes(`data-editor="../../studio-runtime/${app.id}/${app.version}/editor.html"`));
+    assert.match(editor, /sandbox="allow-scripts allow-downloads"/);
+    assert.doesNotMatch(editor, /<iframe[^>]*\ssrc=/);
+    assert.match(editor, /LICENSE-MIT/);
+    assert.match(editor, /\/NOTICE/);
+  }
+});

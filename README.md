@@ -52,6 +52,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 ## 배포 전 검수 체크리스트
 
+- 크리에이티브 스튜디오(/studio/)는 PhotoCraft, PdfCraft, VectorCraft, FilmCraft, LightCraft, DesignCraft, EffectCraft의 정식 웹 릴리스를 사용합니다. `src/studio-config.mjs`의 버전과 SHA-256으로 검증한 ZIP은 `.studio-cache/`에 보관하고 빌드할 때 배포본을 생성합니다. 방문자는 선택한 프로그램만 받습니다. 큰 WASM은 gzip으로 묶어 제공하며 실행 중 외부 서버에 파일을 보내는 기능은 제공하지 않습니다. 원본 편집기는 저장소 접근이 제한된 iframe에서 실행되므로 일부 기능과 자동 저장은 지원되지 않을 수 있습니다. 배포본에는 원본 저작권·라이선스 고지를 유지합니다.
+
 누끼의 기본 인물 모드는 한 번의 추론 후 16개 방향으로 불투명한 부분을 찾아 가는 윤곽이 중간에 흐려지는 현상을 줄입니다. 한쪽만 이어져 있거나 중간이 완전히 투명한 구간은 이 단계에서 채우지 않습니다. 합성 마스크로 대각선과 밝은 결, 배경 틈을 검사하고 공개 예제로 전체 윤곽과 투명 PNG를 확인합니다.
 
 - [ ] 시작할 때 `npm run now -- start`, 단계가 바뀔 때 `npm run now -- step`, 종료할 때 `npm run now -- done`으로 관리 페이지의 작업 기록을 갱신합니다. 단계는 커밋·푸시 후 배포되면 보입니다.

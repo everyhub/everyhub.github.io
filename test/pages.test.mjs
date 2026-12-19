@@ -113,7 +113,7 @@ test('개인정보처리방침은 승인된 세 항목만 표시하며 확인 �
 test('개인 이름 없는 브랜드와 분류 탐색 패널', () => {
   const home = homePage(config);
   assert.ok(home.includes(`<meta property="og:site_name" content="${brand}">`));
-  assert.equal(navigationGroups.length, 9);
+  assert.equal(navigationGroups.length, 10);
   for (const { path } of navigationGroups) assert.ok(home.includes(`href="./${path}"`));
   const group = extraPages(config).find(({ path }) => path === 'leave/');
   assert.match(group.html, /href="\.\.\/leave\/" aria-current="page"/);

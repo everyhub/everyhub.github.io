@@ -38,6 +38,10 @@ jobs:
           node-version: 24
       - uses: actions/configure-pages@v5
         id: pages
+      - uses: actions/cache@v4
+        with:
+          path: .studio-cache/*.zip
+          key: studio-releases-${{ hashFiles('src/studio-config.mjs') }}
       - run: npm test
         if: inputs.news_only != true
       - id: build
