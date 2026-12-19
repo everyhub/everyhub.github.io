@@ -225,6 +225,25 @@ try {
       assert.equal(await iframe.getAttribute('src'), null, app.id + ': editor not closed');
       assert.ok(await page.locator('[data-studio-wrap]').isHidden());
       if (wrapper.preparedBytes !== null) assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0', app.id + ': retained prepared asset references');
+      // Test cancellation without measuring the artificial delay as startup time.
+      const cancel = page.locator('[data-studio-cancel]');
+      if (await cancel.count()) {
+        await context.setOffline(false);
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        const hold = async route => { await gate; await route.abort().catch(() => {}); };
+        await page.route('**/asset-manifest.json', hold, { times: 1 });
+        try {
+          const request = page.waitForRequest(url => url.url().endsWith('/asset-manifest.json'), { timeout: 10000 });
+          await page.locator('[data-studio-open]').first().click();
+          await request;
+          await cancel.click();
+          assert.equal(await iframe.getAttribute('src'), null);
+          assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0');
+          assert.ok(await page.locator('[data-studio-open]').first().isEnabled());
+          console.log('Studio cancel/cleanup PASS: ' + app.id);
+        } finally { release(); await page.unroute('**/asset-manifest.json', hold); }
+      }
     } catch (error) { recordFailure(app.id, 'privacy or functional audit', error); }
     finally { await context.close(); }
   }
