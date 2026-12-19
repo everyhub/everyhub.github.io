@@ -22,6 +22,8 @@ test('editor CSP blocks direct connections; resource broker receives only fixed 
   const html = editorDocument('<meta charset="utf-8"><script>void 0</script>', assets);
   assert.match(html, /connect-src 'none'/);
   assert.match(html, /worker-src blob:/);
+  assert.match(html, /img-src blob: data:/);
+  assert.match(html, /font-src blob: data:/);
   assert.doesNotMatch(html, /connect-src 'self'/);
   assert.doesNotThrow(() => new Function(studioGuardScript(assets)));
 });

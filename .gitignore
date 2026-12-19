@@ -1,3 +1,4 @@
 /dist/
 /node_modules/
 /.studio-cache/
+/.news-prepared.json

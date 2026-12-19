@@ -51,3 +51,16 @@ test('하위 로컬 모듈이 바뀌면 동적 가져오기와 상위 모듈 URL
   assert.notEqual(before.html(template, ''), after.html(template, ''));
   assert.equal(after.html(template, ''), `<script src="./assets/wish-tree-browser.mjs?v=${version(after.contents.get(entry))}"></script>`);
 });
+
+test('검증된 사이트 재사용 때 이미 버전이 붙은 모듈과 HTML 해시는 유지된다', () => {
+  const files = new Map([
+    ['assets/news-browser.mjs', "import './helper.mjs';"],
+    ['assets/helper.mjs', 'export const value = 1;'],
+  ]);
+  const markup = '<script src="../assets/news-browser.mjs"></script>';
+  const original = fingerprintAssets(files, base);
+  const cached = new Map([...original.contents].map(([name, content]) => [name, Buffer.from(content)]));
+  const reused = fingerprintAssets(cached, base, { prepared: true });
+  assert.equal(reused.html(markup, 'news/'), original.html(markup, 'news/'));
+  assert.deepEqual(reused.contents, cached);
+});

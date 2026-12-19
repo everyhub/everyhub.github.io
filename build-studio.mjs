@@ -53,12 +53,12 @@ export function editorDocument(html, assets) {
   // Adapt the verified upstream or locally rebuilt application hosting
   // document, remove installation hooks, and omit preloads for compressed wasm.
   html = html.replaceAll('\r\n', '\n')
-    .replace(/<link\b[^>]*\brel="(?:manifest|apple-touch-icon)"[^>]*>/gi, '')
+    .replace(/<link\b[^>]*\brel="(?:manifest|apple-touch-icon|icon|shortcut icon)"[^>]*>/gi, '')
     .replace(/<link\b[^>]*\bas="fetch"[^>]*>/gi, '');
   const inlineHashes = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(([, code]) => code).concat(hostScript)
     .map(code => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
-  const policy = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' ${inlineHashes.join(' ')}; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' blob: data:; font-src 'self' data:; media-src blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'`;
+  const policy = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' ${inlineHashes.join(' ')}; style-src 'unsafe-inline'; connect-src 'none'; img-src blob: data:; font-src blob: data:; media-src blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'`;
   const charset = /<meta charset="utf-8"\s*\/?\s*>/i;
   if (!charset.test(html)) throw new Error('Editor document has no supported charset declaration');
   return html.replace(charset, `<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${policy}"><script>${hostScript}</script>`);

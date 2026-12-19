@@ -8,6 +8,16 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
+  'studio-stabilization-2026-12-20': [
+    open('VectorCraft 소스 빌드 복구 및 소스 무결성', '러너 통신 종료 주석 확인. 원본 로그 404로 상세 원인은 미확정이며 컴파일·성능을 검증합니다.', '부분', [repo + '/actions/runs/50488872325']),
+    open('7종 실제 편집·오프라인 저장·독립 창과 개인정보 보호', '합성 파일과 실제 기능을 검증합니다.', '부분', [site + '/studio/']),
+    open('전체 5개 브라우저 회귀·캐시·복구 및 운영 배포', 'PR #19를 먼저 검증하고 PR #20을 순서대로 운영에 반영합니다.', '부분', [repo + '/pull/19', repo + '/pull/20']),
+  ],
+  'news-upgrade-2026-12-20': [
+    open('뉴스 대시보드·검색·출처·기간·정렬, 보안 분야', '운영 화면에서 모바일과 데스크톱 동작을 확인합니다.', '부분', [site + '/news/']),
+    open('17개 공식 출처 수집, 상태·캐시 복구 및 15분 예약', '실제 수집 건수와 예약·수동 결과를 배포 뒤 확인합니다.', '부분', [repo + '/actions/workflows/news.yml']),
+    open('뉴스 광고 미게재와 출처·원문·자체 이용 가이드', '뉴스 광고 스크립트 및 검색 제외를 확인하고 Google 심사 결과를 별도로 확인합니다.', '부분', ['https://support.google.com/publisherpolicies/answer/11190248?hl=ko']),
+  ],
   'creative-studio-2026-12-19': [
     open('7개 웹 편집기와 브라우저 격리 실행', '스튜디오 메뉴, 편집기 실행 및 저장소 접근 차단을 검사합니다. 고급 편집 도구는 원본 웹 버전의 제약이 있습니다.', '부분', [site + '/studio/']),
   ],

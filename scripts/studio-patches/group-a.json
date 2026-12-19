@@ -98,7 +98,26 @@
   "vectorcraft": {
     "version": "0.26.0",
     "commit": "8b3e132210d20a4a8fbeb26c6a13215ad2b0c005",
+    "buildResources": {
+      "cargoJobs": 2,
+      "releaseLto": false,
+      "releaseCodegenUnits": 8
+    },
     "files": [
+      {
+        "path": "apps/vectorcraft-web/index.html",
+        "blob": "965bd03ebdcc2d2a4432e396781a07c9b260ad19",
+        "edits": [
+          {
+            "before": "data-bin=\"vectorcraft-web\" data-wasm-opt=\"z\"",
+            "after": "data-bin=\"vectorcraft-web\" data-wasm-opt=\"0\""
+          },
+          {
+            "before": "data-loader-shim data-wasm-opt=\"z\"",
+            "after": "data-loader-shim data-wasm-opt=\"0\""
+          }
+        ]
+      },
       {
         "path": "crates/ui-egui/src/canvas/home.rs",
         "blob": "95e17fc40a06edc2083e780c9c800e71505696f4",

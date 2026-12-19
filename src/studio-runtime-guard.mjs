@@ -75,7 +75,7 @@ export function createPhotoPreferences() {
 }
 
 export function installEditorGuard(assets, clientSource, guardSource) {
-  if (window.top === window.self) { location.replace('../../../studio/'); return; }
+  if (window.top === window.self || self.origin !== 'null') { location.replace('../../../studio/'); return; }
   const base = new URL('.', location.href);
   if (/\/studio-runtime\/photocraft\/[^/]+\/$/.test(base.pathname)) {
     Object.defineProperty(window, 'localStorage', { value: createPhotoPreferences(), configurable: false, writable: false });

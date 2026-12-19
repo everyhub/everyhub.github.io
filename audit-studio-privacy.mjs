@@ -50,23 +50,39 @@ try {
   for (const app of studioApps) {
     const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
-    const requests = [], violations = [];
+    const requests = [], violations = [], runtimeErrors = [], consoleErrors = [];
     const prefix = '/studio-runtime/' + app.id + '/' + app.version + '/';
     const manifest = JSON.parse(await readAsset(prefix + 'asset-manifest.json'));
     assert.equal(manifest.version, app.version);
     assert.equal(manifest.releaseSha256, app.sha256);
-    if (app.id === 'filmcraft') assert.equal(manifest.runtimeSource, 'everyhub-source-build');
+    const requireSource = !live || process.env.STUDIO_AUDIT_REQUIRE_SOURCE === '1';
+    if (requireSource || app.id === 'filmcraft') {
+      assert.equal(manifest.runtimeSource, 'everyhub-source-build');
+    }
+    if (requireSource) {
+      assert.equal(manifest.localBuild?.id, app.id);
+      assert.match(manifest.localBuild?.recipeSha256 ?? '', /^[a-f0-9]{64}$/);
+    }
     const allowed = new Set(manifest.assets.map(asset => prefix + asset.file));
     allowed.add(prefix + 'asset-manifest.json'); allowed.add(prefix + 'editor.html');
     await context.route('**/*', async route => {
       const r = route.request(), url = new URL(r.url());
+      let fromEditor = false;
+      try { fromEditor = r.frame().url().includes(prefix + 'editor.html') || (r.isNavigationRequest() && Boolean(r.frame().parentFrame())); } catch {}
+      const pathname = decodeURIComponent(url.pathname);
+      const runtimeRequest = pathname.startsWith('/studio-runtime/');
+      const editorNavigation = pathname === prefix + 'editor.html' && r.isNavigationRequest();
+      const allowedEditorQuery = [...url.searchParams].every(([key,value]) =>
+        (key === 'nosw' && value === '') || (key === 'store' && value === 'memory') || (key === 'workers' && value === '0') || (key === 'lang' && value === 'ko'));
       const forbidden = url.origin !== origin || !['GET', 'HEAD'].includes(r.method()) || r.postData() !== null ||
-        (url.pathname.startsWith('/studio-runtime/') && !allowed.has(decodeURIComponent(url.pathname)));
-      if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname); await route.abort(); }
+        ((runtimeRequest || fromEditor) && (!allowed.has(pathname) || (url.search && !(editorNavigation && allowedEditorQuery))));
+      if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname + (url.search ? ' [query present]' : '')); await route.abort(); }
       else await route.continue();
     });
     await context.routeWebSocket(/.*/, socket => { violations.push('WebSocket'); socket.close(); });
     context.on('request', request => requests.push(request.url()));
+    page.on('pageerror', error => runtimeErrors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 400)); });
     const transferSamples = [];
     context.on('requestfinished', request => { transferSamples.push(request.sizes().then(s => s.responseBodySize, () => null)); });
     try {
@@ -124,12 +140,18 @@ try {
       console.log('Studio performance: ' + JSON.stringify({ target: live ? 'production' : 'local', editor: app.id, pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes }));
       const isolation = await child.evaluate(() => {
         const denied = fn => { try { fn(); return false; } catch { return true; } };
-        return { parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
+        return { origin: self.origin === 'null', parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
+          sessionStorage: denied(() => sessionStorage.setItem('canary', 'private')),
+          indexedDB: denied(() => indexedDB.open('studio-canary')),
           xhr: denied(() => new XMLHttpRequest()), socket: denied(() => new WebSocket('wss://external.invalid/')),
           rtc: !window.RTCPeerConnection || denied(() => new RTCPeerConnection()),
           beacon: !navigator.sendBeacon || denied(() => navigator.sendBeacon('https://external.invalid/', 'private')) };
       });
       assert.ok(Object.values(isolation).every(Boolean), app.id + ': isolation failed ' + JSON.stringify(isolation));
+      const opfsDenied = await child.evaluate(async () => {
+        try { await navigator.storage.getDirectory(); return false; } catch { return true; }
+      });
+      assert.ok(opfsDenied, app.id + ': OPFS access was granted');
       const externalWindowBlocked = await child.evaluate(() => { try { return window.open('https://external.invalid/') === null; } catch { return true; } });
       assert.ok(externalWindowBlocked, app.id + ': external window escaped');
       if (app.id === 'photocraft' && wrapper.preparedBytes !== null) {
@@ -156,6 +178,16 @@ try {
       });
       assert.ok(online.every(Boolean), app.id + ': online guard accepted an unauthorized request');
       assert.equal(requests.length, onlineStart, app.id + ': online guard emitted a request');
+      if (requireSource) {
+        const imageProbe = await child.evaluate(async () => {
+          const image = new Image();
+          const result = new Promise(ok => { image.onload = () => ok(false); image.onerror = () => ok(true); });
+          image.src = new URL('./LICENSE-MIT?studio-canary=synthetic', location.href).href;
+          return result;
+        });
+        assert.ok(imageProbe, app.id + ': child image request escaped resource policy');
+        assert.equal(requests.length, onlineStart, app.id + ': image element emitted a same-origin request');
+      }
       await context.setOffline(true);
       const before = requests.length;
       const probe = manifest.assets.find(asset => asset.name === 'LICENSE-MIT');
@@ -263,6 +295,9 @@ try {
       }
       assert.equal(requests.length, before, app.id + ': offline operation sent a request');
       assert.deepEqual(violations, [], app.id + ': unexpected network requests');
+      assert.deepEqual(runtimeErrors, [], app.id + ': uncaught application errors');
+      console.log('Studio console diagnostics: ' + JSON.stringify({ editor: app.id, errors: consoleErrors }));
+      assert.ok(!consoleErrors.some(message => /WebAssembly\.RuntimeError|wasm trap|panicked at|unreachable executed/i.test(message)), app.id + ': WASM runtime error');
       console.log('Studio privacy boundary PASS: ' + app.id + ' (editor frame, sandbox, offline file probe)');
       page.once('dialog', dialog => dialog.accept());
       await page.locator('[data-studio-close]').click();

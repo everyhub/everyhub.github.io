@@ -112,8 +112,17 @@ for (const button of buttons) button.addEventListener('click', openEditor);
 // A new trusted wrapper, not an unsandboxed editor. No opener or shared work state.
 for (const link of document.querySelectorAll('[data-studio-window]')) link.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  const target = new URL(link.href, location.href);
+  if (target.origin !== location.origin || !target.pathname.endsWith('/window/')) return;
+  // Open a blank same-origin window first so blocked popups can fall back to the native link.
+  const popup = window.open('about:blank', '_blank', 'popup,width=1200,height=850,resizable=yes,scrollbars=yes');
+  if (!popup) {
+    status.textContent = '팝업이 차단되면 새 탭으로 열기 링크를 사용해 주세요.';
+    return;
+  }
   event.preventDefault();
-  window.open(link.href, '_blank', 'popup,width=1200,height=850,resizable=yes,scrollbars=yes,noopener,noreferrer');
+  popup.opener = null;
+  popup.location.replace(target.href);
 });
 if (windowMode && new URLSearchParams(location.search).get('open') === '1') {
   const korean = new URLSearchParams(location.search).get('lang') === 'ko';

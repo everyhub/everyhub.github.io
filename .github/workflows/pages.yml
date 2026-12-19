@@ -24,11 +24,80 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  studio-source:
+  prepare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
     permissions:
       contents: read
+      pages: read
+      actions: read
+    outputs:
+      publish: ${{ steps.news.outputs.publish }}
+      reuse: ${{ steps.verified-site.outputs.cache-hit }}
+      source-run: ${{ steps.previous-source.outputs.run }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/configure-pages@v6
+        id: pages
+      - id: news
+        run: node prepare-news.mjs
+        env:
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+          NEWS_ONLY: ${{ inputs.news_only == true && '1' || '0' }}
+      - uses: actions/cache/restore@v5
+        id: verified-site
+        if: steps.news.outputs.publish == 'true' && inputs.news_only == true
+        continue-on-error: true
+        with:
+          path: dist
+          key: verified-pages-v1-${{ github.sha }}-${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+          lookup-only: true
+      - name: Locate successful source artifacts from the merged PR
+        id: previous-source
+        if: steps.news.outputs.publish == 'true' && steps.verified-site.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          candidate=""
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            if parent=$(git rev-parse --verify HEAD^2 2>/dev/null); then
+              candidate=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs" \
+                -f head_sha="$parent" -f event=pull_request -f status=success \
+                --jq '.workflow_runs[] | select(.conclusion == "success" and .head_repository.full_name == .repository.full_name) | .id' | head -n 1) || true
+            fi
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "${{ github.event.pull_request.number }}" == 19 ]]; then
+            # Recover successful packages from the same PR during stabilization.
+            # Every package must still match the current pinned recipe and inventory.
+            candidate=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs" \
+              -f branch="$GITHUB_HEAD_REF" -f event=pull_request -f per_page=20 \
+              --jq '.workflow_runs[] | select((.conclusion == "success" or .conclusion == "failure") and .head_repository.full_name == .repository.full_name) | .id' | head -n 1) || true
+            candidate="${candidate:-50488872325}"
+          fi
+          echo "run=$candidate" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v6
+        if: steps.news.outputs.publish == 'true'
+        with:
+          name: prepared-news
+          path: .news-prepared.json
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 2
+
+  studio-source:
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true' && needs.prepare.outputs.reuse != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.editor == 'vectorcraft' && 150 || 90 }}
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -41,31 +110,74 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Restore verified source packages
-        uses: actions/cache/restore@v5
-        with:
-          path: .studio-cache/*-local-*
-          key: studio-source-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/studio-source.mjs', 'scripts/studio-patches/*.json', 'scripts/prepare-studio.sh', 'scripts/filmcraft-local.mjs', 'scripts/prepare-filmcraft.sh', '.github/workflows/pages.yml') }}
-      - name: Verify or compile pinned source
+      - id: package
         env:
           EDITOR: ${{ matrix.editor }}
         run: |
           read -r version _ < <(node scripts/studio-source.mjs meta "$EDITOR")
-          dir=".studio-cache/$EDITOR-local-$version"
-          if ! node scripts/studio-source.mjs verify "$EDITOR" "$dir"; then
-            bash scripts/prepare-studio.sh "$EDITOR"
+          echo "dir=.studio-cache/$EDITOR-local-$version" >> "$GITHUB_OUTPUT"
+      - name: Restore verified main source package inventory
+        id: source-cache
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: .studio-cache/*-local-*
+          key: studio-source-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/studio-source.mjs', 'scripts/studio-patches/*.json', 'scripts/prepare-studio.sh', 'scripts/filmcraft-local.mjs', 'scripts/prepare-filmcraft.sh') }}
+          restore-keys: |
+            studio-source-v3-${{ runner.os }}-${{ runner.arch }}-
+      - id: verify-cache
+        env:
+          EDITOR: ${{ matrix.editor }}
+          PACKAGE: ${{ steps.package.outputs.dir }}
+        run: |
+          if node scripts/studio-source.mjs verify "$EDITOR" "$PACKAGE"; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+            echo "Verified main cache: $EDITOR"
           fi
-          node scripts/studio-source.mjs verify "$EDITOR" "$dir"
+      - name: Recover a previously compiled source artifact
+        if: steps.verify-cache.outputs.ready != 'true' && needs.prepare.outputs.source-run != ''
+        uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: studio-source-${{ matrix.editor }}
+          path: .studio-source-recovered
+          run-id: ${{ needs.prepare.outputs.source-run }}
+          github-token: ${{ github.token }}
+      - name: Verify or compile pinned source
+        env:
+          EDITOR: ${{ matrix.editor }}
+          PACKAGE: ${{ steps.package.outputs.dir }}
+        run: |
+          set -euo pipefail
+          if ! node scripts/studio-source.mjs verify "$EDITOR" "$PACKAGE"; then
+            if node scripts/studio-source.mjs verify "$EDITOR" .studio-source-recovered; then
+              mkdir -p .studio-cache
+              rm -rf "$PACKAGE"
+              mv .studio-source-recovered "$PACKAGE"
+              echo "Verified recovered source artifact: $EDITOR"
+            else
+              if [[ "$EDITOR" == vectorcraft ]]; then
+                read -r jobs lto units < <(node --input-type=module -e 'import {recipe} from "./scripts/studio-source.mjs"; const p=recipe("vectorcraft").buildResources; console.log(p.cargoJobs,p.releaseLto,p.releaseCodegenUnits)')
+                export CARGO_BUILD_JOBS="$jobs" CARGO_PROFILE_RELEASE_LTO="$lto" CARGO_PROFILE_RELEASE_CODEGEN_UNITS="$units" BINARYEN_CORES=1
+              fi
+              (while true; do date -u; free -m; df -h "$RUNNER_TEMP"; ps -eo pid,comm,rss,pcpu --sort=-rss | sed -n '1,12p'; sleep 60; done) &
+              monitor=$!
+              trap 'kill "$monitor" 2>/dev/null || true' EXIT
+              bash -x scripts/prepare-studio.sh "$EDITOR"
+            fi
+          fi
+          node scripts/studio-source.mjs verify "$EDITOR" "$PACKAGE"
       - uses: actions/upload-artifact@v6
         with:
           name: studio-source-${{ matrix.editor }}
-          path: .studio-cache/${{ matrix.editor }}-local-*
+          path: ${{ steps.package.outputs.dir }}
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 2
 
   build:
-    needs: studio-source
+    needs: [prepare, studio-source]
+    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.publish == 'true' && (needs.studio-source.result == 'success' || (needs.prepare.outputs.reuse == 'true' && needs.studio-source.result == 'skipped'))
     runs-on: ubuntu-24.04
     outputs:
       publish: ${{ steps.build.outputs.publish }}
@@ -74,29 +186,44 @@ jobs:
       pages: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           package-manager-cache: false
       - uses: actions/configure-pages@v6
         id: pages
+      - uses: actions/download-artifact@v7
+        with:
+          name: prepared-news
+          path: .
+      - uses: actions/cache/restore@v5
+        id: verified-site
+        if: needs.prepare.outputs.reuse == 'true'
+        with:
+          path: dist
+          key: verified-pages-v1-${{ github.sha }}-${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+          fail-on-cache-miss: true
       - uses: actions/cache@v5
+        if: steps.verified-site.outputs.cache-hit != 'true'
         with:
           path: .studio-cache/*.zip
           key: studio-releases-${{ hashFiles('src/studio-config.mjs') }}
       - run: npm test
         if: inputs.news_only != true
       - uses: actions/download-artifact@v7
+        if: steps.verified-site.outputs.cache-hit != 'true'
         with:
           pattern: studio-source-*
           path: .studio-build-artifacts
       - name: Stage and verify source packages
+        if: steps.verified-site.outputs.cache-hit != 'true'
         run: |
           mkdir -p .studio-cache
           for id in photocraft pdfcraft vectorcraft filmcraft lightcraft designcraft effectcraft; do
             read -r version _ < <(node scripts/studio-source.mjs meta "$id")
             dir=".studio-cache/$id-local-$version"
-            rm -rf "$dir"
             mv ".studio-build-artifacts/studio-source-$id" "$dir"
             node scripts/studio-source.mjs verify "$id" "$dir"
           done
@@ -104,37 +231,38 @@ jobs:
         run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
-          NEWS_REFRESH: '1'
+          NEWS_PREPARED: '1'
+          REUSE_VERIFIED_DIST: ${{ steps.verified-site.outputs.cache-hit == 'true' && '1' || '0' }}
           NEWS_ONLY: ${{ inputs.news_only == true && '1' || '0' }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
       - name: Install browser audit dependencies
-        if: steps.build.outputs.publish == 'true' && inputs.news_only != true
+        if: inputs.news_only != true
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox webkit
+      - name: Install Chromium for news-only browser audit
+        if: inputs.news_only == true
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
       - name: Install FFmpeg for synthetic studio test fixtures
-        if: steps.build.outputs.publish == 'true'
+        if: steps.verified-site.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version
-      - name: Install Chromium for news-only studio audit
-        if: steps.build.outputs.publish == 'true' && inputs.news_only == true
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
       - name: Studio privacy browser audit
-        if: steps.build.outputs.publish == 'true'
+        if: steps.verified-site.outputs.cache-hit != 'true'
         run: node audit-studio-privacy.mjs
       - name: Browser audit (5 required profiles)
-        if: steps.build.outputs.publish == 'true' && inputs.news_only != true
+        if: inputs.news_only != true
         run: npm run audit
         env:
           CI: 'true'
           AUDIT_REUSE_BUILD: '1'
       - name: News browser audit (Chromium)
-        if: steps.build.outputs.publish == 'true' && inputs.news_only == true
+        if: inputs.news_only == true
         run: npm run audit
         env:
           AUDIT_NEWS_ONLY: '1'
@@ -142,9 +270,16 @@ jobs:
       - name: Save source packages only after full main audits pass
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.news_only != true && steps.build.outputs.publish == 'true'
         uses: actions/cache/save@v5
+        continue-on-error: true
         with:
           path: .studio-cache/*-local-*
-          key: studio-source-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/studio-source.mjs', 'scripts/studio-patches/*.json', 'scripts/prepare-studio.sh', 'scripts/filmcraft-local.mjs', 'scripts/prepare-filmcraft.sh', '.github/workflows/pages.yml') }}
+          key: studio-source-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/studio-source.mjs', 'scripts/studio-patches/*.json', 'scripts/prepare-studio.sh', 'scripts/filmcraft-local.mjs', 'scripts/prepare-filmcraft.sh') }}
+      - uses: actions/cache/save@v5
+        if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true' && inputs.news_only != true
+        continue-on-error: true
+        with:
+          path: dist
+          key: verified-pages-v1-${{ github.sha }}-${{ vars.SITE_URL || steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true'
         with:
@@ -167,6 +302,9 @@ jobs:
 
   live-audit:
     needs: deploy
+    if: inputs.news_only != true
     uses: ./.github/workflows/production-audit.yml
+    with:
+      require_source: true
     permissions:
       contents: read
