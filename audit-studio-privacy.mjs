@@ -163,16 +163,24 @@ try {
         for (const [format, extension, codec] of [['h264', 'mp4', 'h264'], ['mjpeg', 'mov', 'mjpeg']]) {
           try {
             const path = '/exports/privacy.' + extension;
-            const job = await child.evaluate(async ({ format, path }) =>
-              (await filmcraft.execute('file.exportMedia', { format, path, bitrateKbps: 400, audio: false })).job, { format, path });
-            await child.waitForFunction(async job => (await filmcraft.execute('jobs.list')).some(item => item.id === job && item.finished), job, { timeout: 180000, polling: 500 });
-            const exported = await child.evaluate(path => Array.from(filmcraft.readFile(path)), path);
-            assert.ok(exported.length > 0, 'Offline media export missing');
+            const started = await child.evaluate(async ({ format, path }) =>
+              filmcraft.execute('file.exportMedia', { format, path, bitrateKbps: 400, audio: false }), { format, path });
+            await child.waitForFunction(async job => (await filmcraft.execute('jobs.list')).some(item => item.id === job && item.finished), started.job, { timeout: 180000, polling: 500 });
+            const completed = await child.evaluate(async job => (await filmcraft.execute('jobs.list')).find(item => item.id === job), started.job);
+            assert.ok(completed?.finished && completed.result && !completed.result.error,
+              'FilmCraft export job failed: ' + JSON.stringify(completed));
+            assert.ok(completed.result.frames > 0 && completed.result.bytes > 0, 'FilmCraft export report has no media: ' + JSON.stringify(completed.result));
+            assert.equal(completed.result.path, started.path, 'Unexpected export output path');
+            // Upstream readFile() returns Promise<Uint8Array>, not Uint8Array.
+            const exported = await child.evaluate(async path => Array.from(await filmcraft.readFile(path)), completed.result.path);
+            assert.equal(exported.length, completed.result.bytes, 'Offline media bytes differ from completed export report');
             const output = join(temp, 'export.' + extension);
             await writeFile(output, Buffer.from(exported));
             const info = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output], { encoding: 'utf8' }));
             assert.ok(info.streams.some(stream => stream.codec_type === 'video' && stream.codec_name === codec && stream.width > 0 && stream.height > 0), 'Wrong or unreadable output codec');
-            console.log('FilmCraft actual offline ' + format + ' export PASS');
+            const video = info.streams.find(stream => stream.codec_type === 'video');
+            assert.ok(Number(video.duration) > 0, 'Exported video has no positive duration');
+            console.log('FilmCraft actual offline ' + format + ' export PASS: ' + JSON.stringify({ bytes: exported.length, frames: completed.result.frames, codec: video.codec_name, width: video.width, height: video.height, duration: video.duration }));
           } catch (error) { recordFailure(app.id, format + ' export', error); }
         }
       }
