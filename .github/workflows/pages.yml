@@ -58,6 +58,9 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox webkit
+      - name: Studio privacy browser audit
+        if: steps.build.outputs.publish == 'true' && inputs.news_only != true
+        run: node audit-studio-privacy.mjs
       - name: Browser audit (5 required profiles)
         if: steps.build.outputs.publish == 'true' && inputs.news_only != true
         run: npm run audit

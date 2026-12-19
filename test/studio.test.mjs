@@ -9,7 +9,8 @@ test('스튜디오는 독립된 최상위 메뉴로 7개 편집기에 연결된�
   assert.equal(group?.name, '크리에이티브 스튜디오');
   assert.equal(group.items.length, 7);
   assert.equal(new Set(group.items.map(app => app.path)).size, 7);
-  const pages = studioPages({ baseURL: 'https://example.com/' });
+  const notices = Object.fromEntries(studioApps.map(app => [app.id, { license: 'MIT test & copyright', notice: 'Third party <notice>' }]));
+  const pages = studioPages({ baseURL: 'https://example.com/' }, notices);
   assert.equal(pages.length, 8);
   for (const app of studioApps) {
     assert.match(app.sha256, /^[a-f0-9]{64}$/);
@@ -17,7 +18,10 @@ test('스튜디오는 독립된 최상위 메뉴로 7개 편집기에 연결된�
     assert.ok(editor.includes(`data-editor="../../studio-runtime/${app.id}/${app.version}/editor.html"`));
     assert.match(editor, /sandbox="allow-scripts allow-downloads"/);
     assert.doesNotMatch(editor, /<iframe[^>]*\ssrc=/);
-    assert.match(editor, /LICENSE-MIT/);
-    assert.match(editor, /\/NOTICE/);
+    assert.match(editor, /clipboard-read 'none'; clipboard-write 'none'/);
+    assert.match(editor, /<details class="studio-legal">/);
+    assert.match(editor, /MIT test &amp; copyright/);
+    assert.match(editor, /Third party &lt;notice&gt;/);
+    assert.equal(editor.includes('data-studio-language="ko"'), ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id));
   }
 });

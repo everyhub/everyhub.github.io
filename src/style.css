@@ -435,3 +435,7 @@ button.fortune-draw, button.fortune-draw:hover { display: inline-grid; justify-i
   .admin-cell-label { display: block; color: var(--muted); font-size: var(--text-small); font-weight: 750; }
 }
 .foot-list { padding-left: 1.3rem; }
+
+.studio-legal { color: var(--muted); font-size: .8rem; margin: 1rem 0; }
+.studio-legal summary { cursor: pointer; padding: .35rem 0; }
+.studio-legal pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-height: 24rem; overflow: auto; padding: .75rem; border: 1px solid var(--line); }

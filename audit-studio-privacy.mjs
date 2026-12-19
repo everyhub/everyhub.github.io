@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, stat, mkdtemp, rm } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { resolve, sep, extname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { chromium } from 'playwright';
+import { studioApps } from './src/studio-config.mjs';
+
+const dist = resolve('dist');
+const temp = await mkdtemp(join(tmpdir(), 'studio-privacy-'));
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain' };
+const server = createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    let file = resolve(dist, '.' + pathname);
+    if (!file.startsWith(dist + sep) && file !== dist) throw new Error('path');
+    if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
+    await stat(file);
+    res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  } catch { res.writeHead(404); res.end(); }
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const origin = 'http://127.0.0.1:' + server.address().port;
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
+try {
+  for (const app of studioApps) {
+    const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const requests = [], violations = [];
+    const prefix = '/studio-runtime/' + app.id + '/' + app.version + '/';
+    const manifest = JSON.parse(await readFile(resolve(dist, '.' + prefix, 'asset-manifest.json'), 'utf8'));
+    const allowed = new Set(manifest.assets.map(asset => prefix + asset.file));
+    allowed.add(prefix + 'asset-manifest.json'); allowed.add(prefix + 'editor.html');
+    await context.route('**/*', async route => {
+      const r = route.request(), url = new URL(r.url());
+      const forbidden = url.origin !== origin || !['GET', 'HEAD'].includes(r.method()) || r.postData() !== null ||
+        (url.pathname.startsWith('/studio-runtime/') && !allowed.has(decodeURIComponent(url.pathname)));
+      if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname); await route.abort(); }
+      else await route.continue();
+    });
+    await context.routeWebSocket(/.*/, socket => { violations.push('WebSocket'); socket.close(); });
+    context.on('request', request => requests.push(request.url()));
+    try {
+      await page.goto(origin + '/' + app.path);
+      const iframe = page.locator('[data-studio-frame]');
+      assert.match(await iframe.getAttribute('allow'), /clipboard-read 'none'; clipboard-write 'none'/);
+      assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-downloads');
+      await page.locator('.studio-legal summary').click();
+      assert.ok(await page.locator('.studio-legal pre').first().isVisible(), app.id + ': license not readable inline');
+      await page.locator('.studio-legal summary').click();
+      await page.locator('[data-studio-open]').first().click();
+      await page.waitForFunction(() => document.querySelector('[data-studio-frame]')?.getAttribute('src'), null, { timeout: 180000 });
+      const frame = iframe.contentFrame();
+      await frame.locator('canvas').first().waitFor({ timeout: 180000 });
+      const child = page.frames().find(item => item.url().includes(prefix + 'editor.html'));
+      assert.ok(child, app.id + ': missing editor frame');
+      await child.waitForFunction(() => {
+        const nodes = [...document.querySelectorAll('[id$="_loading"], #loading')];
+        return nodes.every(node => node.hidden || getComputedStyle(node).display === 'none' || getComputedStyle(node).visibility === 'hidden');
+      }, null, { timeout: 180000 });
+      if (app.id === 'filmcraft' || app.id === 'effectcraft') {
+        await child.waitForFunction(id => !!window[id + 'Load']?.readyMs, app.id, { timeout: 180000 });
+      }
+      const isolation = await child.evaluate(() => {
+        const denied = fn => { try { fn(); return false; } catch { return true; } };
+        return { parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
+          xhr: denied(() => new XMLHttpRequest()), socket: denied(() => new WebSocket('wss://external.invalid/')),
+          rtc: !window.RTCPeerConnection || denied(() => new RTCPeerConnection()),
+          beacon: !navigator.sendBeacon || denied(() => navigator.sendBeacon('https://external.invalid/', 'private')) };
+      });
+      assert.ok(Object.values(isolation).every(Boolean), app.id + ': isolation failed ' + JSON.stringify(isolation));
+      await context.setOffline(true);
+      const before = requests.length;
+      const result = await child.evaluate(async () => {
+        const denied = async fn => { try { await fn(); return false; } catch { return true; } };
+        const canary = new File(['everyhub-private-canary'], 'private-canary.txt');
+        const bytes = await canary.arrayBuffer();
+        const local = new Blob([bytes]);
+        const href = URL.createObjectURL(local);
+        URL.revokeObjectURL(href);
+        return { external: await denied(() => fetch('https://external.invalid/private-canary')),
+          post: await denied(() => fetch(location.href, { method: 'POST', body: canary })),
+          unknown: await denied(() => fetch('./private-canary.txt')), local: await local.text() === 'everyhub-private-canary' };
+      });
+      assert.ok(Object.values(result).every(Boolean), app.id + ': offline guard failed');
+      // Exercise upstream editor APIs where documented. These tests use actual local fixtures.
+      if (app.id === 'effectcraft') {
+        const download = page.waitForEvent('download', { timeout: 120000 });
+        await child.evaluate(async () => {
+          const rate = 8000, n = 800, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+          const text = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+          text(0, 'RIFF'); v.setUint32(4, b.byteLength - 8, true); text(8, 'WAVE'); text(12, 'fmt ');
+          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+          v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true);
+          v.setUint16(34, 16, true); text(36, 'data'); v.setUint32(40, n * 2, true);
+          await effectcraft.addFile(new File([b], 'privacy-tone.wav', { type: 'audio/wav' }));
+          await effectcraft.execute('layer.addItem', { item: 'privacy-tone.wav', time: 0 });
+          await effectcraft.execute('layer.newSolid', { name: 'Offline edit', color: '#3366cc', width: 120, height: 80 });
+          await effectcraft.execute('file.saveAs', { path: '/privacy.ecproj' });
+        });
+        const file = await download;
+        assert.match(file.suggestedFilename(), /\.ecproj$/i);
+        assert.ok((await stat(await file.path())).size > 0);
+        console.log('EffectCraft actual offline import/edit/project save PASS');
+      }
+      if (app.id === 'filmcraft') {
+        const fixture = join(temp, 'privacy.mp4');
+        execFileSync('ffmpeg', ['-y','-f','lavfi','-i','color=c=blue:s=128x96:r=12','-t','1','-c:v','libx264','-pix_fmt','yuv420p',fixture], { stdio: 'ignore' });
+        const bytes = [...await readFile(fixture)];
+        const job = await child.evaluate(async bytes => {
+          const imported = await filmcraft.importFiles([new File([new Uint8Array(bytes)], 'privacy.mp4', { type: 'video/mp4' })]);
+          if (!imported.items?.length) throw new Error('Offline media import failed');
+          await filmcraft.execute('file.newSequence', { fromItem: imported.items[0], name: 'Offline edit' });
+          return (await filmcraft.execute('file.exportMedia', { format: 'h264', path: '/exports/privacy.mp4', bitrateKbps: 400 })).job;
+        }, bytes);
+        await child.waitForFunction(async job => (await filmcraft.execute('jobs.list')).some(item => item.id === job && item.finished), job, { timeout: 180000, polling: 500 });
+        assert.ok(await child.evaluate(() => filmcraft.readFile('/exports/privacy.mp4').length > 0), 'Offline media export missing');
+        console.log('FilmCraft actual offline import/sequence/export PASS');
+      }
+      assert.equal(requests.length, before, app.id + ': offline operation sent a request');
+      assert.deepEqual(violations, [], app.id + ': unexpected network requests');
+      console.log('Studio privacy boundary PASS: ' + app.id + ' (editor frame, sandbox, offline file probe)');
+    } finally { await context.close(); }
+  }
+} finally { await browser.close(); await new Promise(resolve => server.close(resolve)); await rm(temp, { recursive: true, force: true }); }
