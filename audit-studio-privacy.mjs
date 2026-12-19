@@ -1,0 +1,196 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, writeFile, stat, mkdtemp, rm } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { resolve, sep, extname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { chromium } from 'playwright';
+import { studioApps } from './src/studio-config.mjs';
+import { waitForExportJob } from './scripts/wait-for-export-job.mjs';
+
+const dist = resolve('dist');
+const temp = await mkdtemp(join(tmpdir(), 'studio-privacy-'));
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain' };
+const server = createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    let file = resolve(dist, '.' + pathname);
+    if (!file.startsWith(dist + sep) && file !== dist) throw new Error('path');
+    if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
+    await stat(file);
+    res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  } catch { res.writeHead(404); res.end(); }
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const origin = 'http://127.0.0.1:' + server.address().port;
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
+const failures = [];
+const recordFailure = (app, stage, error) => {
+  const message = `${app} ${stage}: ${String(error?.message ?? error)}`;
+  failures.push(message);
+  console.error('Studio FAIL: ' + message);
+};
+try {
+  for (const app of studioApps) {
+    const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const requests = [], violations = [];
+    const prefix = '/studio-runtime/' + app.id + '/' + app.version + '/';
+    const manifest = JSON.parse(await readFile(resolve(dist, '.' + prefix, 'asset-manifest.json'), 'utf8'));
+    const allowed = new Set(manifest.assets.map(asset => prefix + asset.file));
+    allowed.add(prefix + 'asset-manifest.json'); allowed.add(prefix + 'editor.html');
+    await context.route('**/*', async route => {
+      const r = route.request(), url = new URL(r.url());
+      const forbidden = url.origin !== origin || !['GET', 'HEAD'].includes(r.method()) || r.postData() !== null ||
+        (url.pathname.startsWith('/studio-runtime/') && !allowed.has(decodeURIComponent(url.pathname)));
+      if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname); await route.abort(); }
+      else await route.continue();
+    });
+    await context.routeWebSocket(/.*/, socket => { violations.push('WebSocket'); socket.close(); });
+    context.on('request', request => requests.push(request.url()));
+    try {
+      await page.goto(origin + '/' + app.path);
+      const iframe = page.locator('[data-studio-frame]');
+      assert.match(await iframe.getAttribute('allow'), /clipboard-read 'none'; clipboard-write 'none'/);
+      assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-downloads');
+      const legal = page.locator('.studio-legal');
+      assert.equal(await legal.getAttribute('open'), null, app.id + ': notice must be collapsed initially');
+      assert.equal(await legal.locator('pre').count(), 2, app.id + ': missing full notices');
+      await legal.locator('summary').click();
+      const normalize = text => text.replace(/\r\n?/g, '\n').replace(/^\n/, '');
+      for (const [index, filename] of ['LICENSE-MIT', 'NOTICE'].entries()) {
+        const expected = await readFile(resolve(dist, '.' + prefix, filename), 'utf8');
+        assert.ok(await legal.locator('pre').nth(index).isVisible(), app.id + ': notice not readable inline');
+        assert.equal(normalize(await legal.locator('pre').nth(index).textContent()), normalize(expected), app.id + ': notice text changed');
+      }
+      assert.equal(await legal.locator('a[download]').count(), 0);
+      await legal.locator('summary').click();
+      assert.equal(await legal.getAttribute('open'), null);
+      const korean = ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id);
+      assert.equal(await page.locator('[data-studio-language="ko"]').count(), Number(korean));
+      await (korean ? page.locator('[data-studio-language="ko"]') : page.locator('[data-studio-open]').first()).click();
+      await page.waitForFunction(() => document.querySelector('[data-studio-frame]')?.getAttribute('src'), null, { timeout: 180000 });
+      const frame = iframe.contentFrame();
+      await frame.locator('canvas').first().waitFor({ timeout: 180000 });
+      const child = page.frames().find(item => item.url().includes(prefix + 'editor.html'));
+      assert.ok(child, app.id + ': missing editor frame');
+      assert.equal(new URL(child.url()).searchParams.get('lang'), korean ? 'ko' : null);
+      if (korean) {
+        const locale = await child.evaluate(() => ({ language: navigator.language, languages: [...navigator.languages] }));
+        assert.equal(locale.language, 'ko-KR', app.id + ': Korean locale was not applied');
+        assert.equal(locale.languages[0], 'ko-KR');
+      }
+      console.log('Studio legal/locale PASS: ' + app.id + ' (full inline notices; locale preference, not visual translation)');
+      await child.waitForFunction(() => {
+        const nodes = [...document.querySelectorAll('[id$="_loading"], #loading')];
+        return nodes.every(node => node.hidden || getComputedStyle(node).display === 'none' || getComputedStyle(node).visibility === 'hidden');
+      }, null, { timeout: 180000 });
+      if (app.id === 'filmcraft' || app.id === 'effectcraft') {
+        await child.waitForFunction(id => !!window[id + 'Load']?.readyMs, app.id, { timeout: 180000 });
+      }
+      const isolation = await child.evaluate(() => {
+        const denied = fn => { try { fn(); return false; } catch { return true; } };
+        return { parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
+          xhr: denied(() => new XMLHttpRequest()), socket: denied(() => new WebSocket('wss://external.invalid/')),
+          rtc: !window.RTCPeerConnection || denied(() => new RTCPeerConnection()),
+          beacon: !navigator.sendBeacon || denied(() => navigator.sendBeacon('https://external.invalid/', 'private')) };
+      });
+      assert.ok(Object.values(isolation).every(Boolean), app.id + ': isolation failed ' + JSON.stringify(isolation));
+      // Prove the guard rejects requests while the network is still available.
+      const onlineStart = requests.length;
+      const online = await child.evaluate(async () => {
+        const denied = async fn => { try { await fn(); return false; } catch { return true; } };
+        return [
+          await denied(() => fetch('https://external.invalid/privacy-canary')),
+          await denied(() => fetch(location.href, { method: 'POST', body: 'privacy-canary' })),
+          await denied(() => fetch('./unlisted-privacy-canary'))
+        ];
+      });
+      assert.ok(online.every(Boolean), app.id + ': online guard accepted an unauthorized request');
+      assert.equal(requests.length, onlineStart, app.id + ': online guard emitted a request');
+      await context.setOffline(true);
+      const before = requests.length;
+      const probe = manifest.assets.find(asset => asset.name === 'LICENSE-MIT');
+      assert.ok(probe, app.id + ': missing broker probe asset');
+      const cached = await child.evaluate(async name => (await (await fetch('./' + name)).text()), probe.name);
+      assert.equal(cached, await readFile(resolve(dist, '.' + prefix, probe.file), 'utf8'), app.id + ': offline broker changed asset');
+      const result = await child.evaluate(async () => {
+        const denied = async fn => { try { await fn(); return false; } catch { return true; } };
+        const canary = new File(['everyhub-private-canary'], 'private-canary.txt');
+        const bytes = await canary.arrayBuffer();
+        const local = new Blob([bytes]);
+        const href = URL.createObjectURL(local);
+        URL.revokeObjectURL(href);
+        return { external: await denied(() => fetch('https://external.invalid/private-canary')),
+          post: await denied(() => fetch(location.href, { method: 'POST', body: canary })),
+          unknown: await denied(() => fetch('./private-canary.txt')), local: await local.text() === 'everyhub-private-canary' };
+      });
+      assert.ok(Object.values(result).every(Boolean), app.id + ': offline guard failed');
+      // Exercise upstream editor APIs where documented. These tests use actual local fixtures.
+      if (app.id === 'effectcraft') {
+        const download = page.waitForEvent('download', { timeout: 120000 });
+        await child.evaluate(async () => {
+          const rate = 8000, n = 800, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+          const text = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+          text(0, 'RIFF'); v.setUint32(4, b.byteLength - 8, true); text(8, 'WAVE'); text(12, 'fmt ');
+          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+          v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true);
+          v.setUint16(34, 16, true); text(36, 'data'); v.setUint32(40, n * 2, true);
+          await effectcraft.addFile(new File([b], 'privacy-tone.wav', { type: 'audio/wav' }));
+          await effectcraft.execute('layer.addItem', { item: 'privacy-tone.wav', time: 0 });
+          await effectcraft.execute('layer.newSolid', { name: 'Offline edit', color: '#3366cc', width: 120, height: 80 });
+          await effectcraft.execute('file.saveAs', { path: '/privacy.ecproj' });
+        });
+        const file = await download;
+        assert.match(file.suggestedFilename(), /\.ecproj$/i);
+        assert.ok((await stat(await file.path())).size > 0);
+        console.log('EffectCraft actual offline import/edit/project save PASS');
+      }
+      if (app.id === 'filmcraft') {
+        const fixture = join(temp, 'privacy.mp4');
+        execFileSync('ffmpeg', ['-y','-f','lavfi','-i','color=c=blue:s=128x96:r=12','-t','1','-c:v','libx264','-pix_fmt','yuv420p',fixture], { stdio: 'ignore' });
+        const bytes = [...await readFile(fixture)];
+        await child.evaluate(async bytes => {
+          const imported = await filmcraft.importFiles([new File([new Uint8Array(bytes)], 'privacy.mp4', { type: 'video/mp4' })]);
+          if (!imported.items?.length) throw new Error('Offline media import failed');
+          await filmcraft.execute('file.newSequence', { fromItem: imported.items[0], name: 'Offline edit' });
+        }, bytes);
+        console.log('FilmCraft actual offline import/sequence PASS');
+        // Keep the H.264 requirement: do not count an alternative codec as a passing H.264 test.
+        // Probe the independent Motion JPEG encoder as well, to identify a usable local alternative.
+        for (const [format, extension, codec] of [['h264', 'mp4', 'h264'], ['mjpeg', 'mov', 'mjpeg']]) {
+          try {
+            const path = '/exports/privacy.' + extension;
+            const started = await child.evaluate(async ({ format, path }) =>
+              filmcraft.execute('file.exportMedia', { format, path, bitrateKbps: 400, audio: false }), { format, path });
+            const completed = await waitForExportJob(() => child.evaluate(() => filmcraft.execute('jobs.list')), started.job);
+            assert.ok(completed?.finished && completed.result && !completed.result.error,
+              'FilmCraft export job failed: ' + JSON.stringify(completed));
+            assert.ok(completed.result.frames > 0 && completed.result.bytes > 0, 'FilmCraft export report has no media: ' + JSON.stringify(completed.result));
+            assert.equal(completed.result.path, started.path, 'Unexpected export output path');
+            // Upstream readFile() returns Promise<Uint8Array>, not Uint8Array.
+            const exported = await child.evaluate(async path => Array.from(await filmcraft.readFile(path)), completed.result.path);
+            assert.equal(exported.length, completed.result.bytes, 'Offline media bytes differ from completed export report');
+            const output = join(temp, 'export.' + extension);
+            await writeFile(output, Buffer.from(exported));
+            const info = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', output], { encoding: 'utf8' }));
+            assert.ok(info.streams.some(stream => stream.codec_type === 'video' && stream.codec_name === codec && stream.width > 0 && stream.height > 0), 'Wrong or unreadable output codec');
+            // Decode the entire synthetic output too, rather than trusting container metadata alone.
+            execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', output, '-map', '0:v:0', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 60000 });
+            const video = info.streams.find(stream => stream.codec_type === 'video');
+            assert.ok(Number(video.duration) > 0, 'Exported video has no positive duration');
+            console.log('FilmCraft actual offline ' + format + ' export PASS: ' + JSON.stringify({ bytes: exported.length, frames: completed.result.frames, codec: video.codec_name, width: video.width, height: video.height, duration: video.duration }));
+          } catch (error) { recordFailure(app.id, format + ' export', error); }
+        }
+      }
+      assert.equal(requests.length, before, app.id + ': offline operation sent a request');
+      assert.deepEqual(violations, [], app.id + ': unexpected network requests');
+      console.log('Studio privacy boundary PASS: ' + app.id + ' (editor frame, sandbox, offline file probe)');
+    } catch (error) { recordFailure(app.id, 'privacy or functional audit', error); }
+    finally { await context.close(); }
+  }
+  if (failures.length) throw new Error('Studio audit failed (' + failures.length + '):\n' + failures.join('\n'));
+} finally { await browser.close(); await new Promise(resolve => server.close(resolve)); await rm(temp, { recursive: true, force: true }); }

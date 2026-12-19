@@ -8,6 +8,8 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { studioApps } from './src/studio-config.mjs';
+import { studioGuardScript } from './src/studio-runtime-guard.mjs';
+import { localFilmcraftDirectory, verifyFilmcraftRoot } from './scripts/filmcraft-local.mjs';
 
 const cache = fileURLToPath(new URL('./.studio-cache/', import.meta.url));
 const slash = path => path.split(sep).join('/');
@@ -45,61 +47,17 @@ async function packageRoot(app) {
   return root;
 }
 
-function editorDocument(html, files, compressed) {
-  const hostScript = `
-(() => {
-  if (window.top === window.self) { location.replace('../../../studio/'); return; }
-  // The enclosing sandbox gives this document an opaque origin. Requests made
-  // by the editor itself are limited to versioned, fixed, local assets.
-  const assetNames = new Set(${JSON.stringify(files)});
-  const compressedNames = new Set(${JSON.stringify(compressed)});
-  const nativeFetch = window.fetch.bind(window);
-  const base = new URL('.', location.href);
-  window.fetch = async (input, options = {}) => {
-    const url = new URL(input instanceof Request ? input.url : String(input), base);
-    const name = decodeURIComponent(url.pathname.slice(base.pathname.length));
-    if ((options.method || (input instanceof Request ? input.method : 'GET')).toUpperCase() !== 'GET' ||
-        options.body || url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
-      throw new TypeError('External or non-GET request blocked by the editor');
-    }
-    if (name === 'fonts/manifest.txt' && !assetNames.has(name)) return new Response('', { status: 200 });
-    const zipped = compressedNames.has(name);
-    if (!assetNames.has(name) && !zipped) throw new TypeError('Unknown editor asset');
-    if (zipped) url.pathname += '.gz';
-    url.search = '';
-    url.hash = '';
-    const response = await nativeFetch(url, { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
-    if (!zipped || !response.ok) return response;
-    return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), {
-      headers: { 'Content-Type': 'application/wasm' }
-    });
-  };
-  // Opaque-origin sandboxed documents cannot construct a worker directly from
-  // a same-site URL. Bootstrap only bundled module workers via a local blob.
-  const NativeWorker = window.Worker;
-  if (NativeWorker) window.Worker = class extends NativeWorker {
-    constructor(script, options) {
-      const url = new URL(script, base);
-      const name = decodeURIComponent(url.pathname.slice(base.pathname.length));
-      if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname) ||
-          !assetNames.has(name) || !name.endsWith('.js') || options?.type !== 'module') {
-        throw new DOMException('Only bundled module workers are allowed', 'SecurityError');
-      }
-      const bootstrap = URL.createObjectURL(new Blob(['import ' + JSON.stringify(url.href) + ';'], { type: 'text/javascript' }));
-      try { super(bootstrap, options); }
-      finally { URL.revokeObjectURL(bootstrap); }
-    }
-  };
-})();`;
-  // Keep the upstream application binaries as released. Adapt only the hosting
+export function editorDocument(html, assets) {
+  const hostScript = studioGuardScript(assets);
+  // Adapt the verified upstream or locally rebuilt application hosting
   // document, remove installation hooks, and omit preloads for compressed wasm.
   html = html.replaceAll('\r\n', '\n')
     .replace(/<link\b[^>]*\brel="(?:manifest|apple-touch-icon)"[^>]*>/gi, '')
-    .replace(/<link\b[^>]*\bas="fetch"[^>]*>/gi, tag => compressed.some(name => tag.includes(name)) ? '' : tag);
+    .replace(/<link\b[^>]*\bas="fetch"[^>]*>/gi, '');
   const inlineHashes = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(([, code]) => code).concat(hostScript)
     .map(code => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
-  const policy = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' ${inlineHashes.join(' ')}; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; media-src blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'`;
+  const policy = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' ${inlineHashes.join(' ')}; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' blob: data:; font-src 'self' data:; media-src blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'`;
   const charset = /<meta charset="utf-8"\s*\/?\s*>/i;
   if (!charset.test(html)) throw new Error('Editor document has no supported charset declaration');
   return html.replace(charset, `<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${policy}"><script>${hostScript}</script>`);
@@ -107,13 +65,18 @@ function editorDocument(html, files, compressed) {
 
 export async function buildStudio(dist) {
   await mkdir(cache, { recursive: true });
+  const notices = {};
   for (const app of studioApps) {
-    const root = await packageRoot(app);
+    const upstreamRoot = await packageRoot(app);
+    const root = app.id === 'filmcraft' ? join(cache, localFilmcraftDirectory) : upstreamRoot;
+    const localBuild = app.id === 'filmcraft' ? await verifyFilmcraftRoot(root) : null;
     const dest = join(dist, 'studio-runtime', app.id, app.version);
     await mkdir(dest, { recursive: true });
+    const releaseEntries = await readdir(root, { recursive: true, withFileTypes: true });
+    if (releaseEntries.some(entry => !entry.isFile() && !entry.isDirectory())) throw new Error('Unexpected archive entry: ' + app.id);
     await cp(root, dest, { recursive: true, filter: path => {
       const name = slash(relative(root, path));
-      return !['index.html', '_headers', '.htaccess', 'sw.js'].includes(name)
+      return !/(?:^|\/)(?:_headers|\.htaccess|sw\.js|service-worker\.js)$/i.test(name) && !/\.html?$/i.test(name)
         && !/\.(br|gz)$/.test(name);
     } });
     // PhotoCraft's release zip omitted the glue's relative snippets directory.
@@ -134,7 +97,30 @@ export async function buildStudio(dist) {
       await rm(path);
     }
     const html = await readFile(join(root, 'index.html'), 'utf8');
-    await writeFile(join(dest, 'editor.html'), editorDocument(html, files, compressed));
+    const assets = await Promise.all(files.sort().map(async name => {
+      const gzip = compressed.includes(name);
+      const file = gzip ? name + '.gz' : name;
+      return { name, file, gzip, sha256: await hashFile(join(dest, file)) };
+    }));
+    const indicators = [];
+    for (const { name, file } of assets) {
+      if (!/\.(?:m?js|css)$/i.test(name)) continue;
+      const source = await readFile(join(dest, file), 'utf8');
+      const matches = [...new Set(source.match(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|WebTransport|RTCPeerConnection|sendBeacon|serviceWorker|indexedDB|postMessage)\b/g) ?? [])];
+      if (matches.length) indicators.push({ name, matches });
+    }
+    await writeFile(join(dest, 'asset-manifest.json'), JSON.stringify({ version: app.version, releaseSha256: app.sha256, runtimeSource: localBuild ? 'everyhub-source-build' : 'upstream-release', ...(localBuild ? { localBuild } : {}), assets, indicators }));
+    await writeFile(join(dest, 'editor.html'), editorDocument(html, assets));
+    if (localBuild) {
+      // Preserve release and source-build notices, even if the release bundled extra notices.
+      for (const name of ['LICENSE-MIT', 'NOTICE']) {
+        const original = await readFile(join(upstreamRoot, name), 'utf8');
+        const rebuilt = await readFile(join(root, name), 'utf8');
+        if (original !== rebuilt) throw new Error('FilmCraft source/release notice differs: ' + name + '; review before publishing');
+      }
+    }
+    notices[app.id] = { license: await readFile(join(root, 'LICENSE-MIT'), 'utf8'), notice: await readFile(join(root, 'NOTICE'), 'utf8') };
     console.log(`Studio: ${app.original} v${app.version}`);
   }
+  return notices;
 }

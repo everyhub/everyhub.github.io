@@ -45,6 +45,8 @@ jobs:
           key: studio-releases-${{ hashFiles('src/studio-config.mjs') }}
       - run: npm test
         if: inputs.news_only != true
+      - name: Build FilmCraft patched single-thread WASM
+        run: bash scripts/prepare-filmcraft.sh
       - id: build
         run: npm run build
         env:
@@ -58,17 +60,26 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium firefox webkit
+      - name: Install FFmpeg for synthetic studio test fixtures
+        if: steps.build.outputs.publish == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+      - name: Install Chromium for news-only studio audit
+        if: steps.build.outputs.publish == 'true' && inputs.news_only == true
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Studio privacy browser audit
+        if: steps.build.outputs.publish == 'true'
+        run: node audit-studio-privacy.mjs
       - name: Browser audit (5 required profiles)
         if: steps.build.outputs.publish == 'true' && inputs.news_only != true
         run: npm run audit
         env:
           CI: 'true'
           AUDIT_REUSE_BUILD: '1'
-      - name: Install Chromium for news audit
-        if: steps.build.outputs.publish == 'true' && inputs.news_only == true
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
       - name: News browser audit (Chromium)
         if: steps.build.outputs.publish == 'true' && inputs.news_only == true
         run: npm run audit

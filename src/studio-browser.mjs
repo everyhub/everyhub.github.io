@@ -1,23 +1,95 @@
-const open = document.querySelector('[data-studio-open]');
+const buttons = [...document.querySelectorAll('[data-studio-open]')];
+const open = buttons[0];
+const setDisabled = value => buttons.forEach(button => { button.disabled = value; });
 const wrap = document.querySelector('[data-studio-wrap]');
 const frame = document.querySelector('[data-studio-frame]');
 const status = document.querySelector('[data-studio-status]');
 const initial = status.textContent;
+let session = null;
 
-open.addEventListener('click', () => {
-  const url = new URL(open.dataset.editor, location.href);
-  url.searchParams.set('nosw', '');
-  url.searchParams.set('store', 'memory');
-  url.searchParams.set('workers', '0');
-  frame.src = url;
-  wrap.hidden = false;
-  open.disabled = true;
-  status.textContent = '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
+const safeName = value => typeof value === 'string' && value.length > 0 &&
+  !value.startsWith('/') && !/[\\:?#\x00-\x1f]/.test(value) &&
+  value.split('/').every(part => part && part !== '.' && part !== '..');
+const localURL = (root, name) => new URL(name.split('/').map(encodeURIComponent).join('/'), root);
+const hashHex = bytes => crypto.subtle.digest('SHA-256', bytes).then(hash =>
+  Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join(''));
+const get = (url, signal) => fetch(url, { method: 'GET', mode: 'same-origin', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal });
+
+function closeSession() {
+  if (session) { session.abort.abort(); session.port?.close(); session = null; }
+  frame.removeAttribute('src');
+  wrap.hidden = true;
+  setDisabled(false);
+}
+
+window.addEventListener('message', event => {
+  const active = session;
+  if (!active || active.port || !active.assets || event.source !== frame.contentWindow || event.origin !== 'null' ||
+      event.data?.type !== 'everyhub-studio-assets-v1' || event.ports.length !== 1) return;
+  const port = active.port = event.ports[0];
+  port.onmessage = async ({ data }) => {
+    if (session !== active || !data || Object.keys(data).length !== 2 ||
+        !Number.isSafeInteger(data.id) || !Number.isSafeInteger(data.index) ||
+        data.index < 0 || data.index >= active.assets.length) return;
+    const { id, index } = data;
+    const entry = active.assets[index];
+    try {
+      const prepared = active.prepared[index];
+      if (!prepared) throw new Error('Asset not prepared');
+      const bytes = prepared.bytes.slice(0);
+      if (session === active) port.postMessage({ id, ok: true, bytes, type: prepared.type }, [bytes]);
+    } catch { if (session === active) port.postMessage({ id, ok: false }); }
+  };
 });
 
+async function openEditor(event) {
+  if (session) return;
+  const korean = event.currentTarget.dataset.studioLanguage === 'ko';
+  const url = new URL(open.dataset.editor, location.href);
+  const root = new URL('.', url);
+  if (root.origin !== location.origin || !root.pathname.startsWith('/studio-runtime/')) return;
+  const active = session = { root, abort: new AbortController(), port: null, assets: null, prepared: [] };
+  setDisabled(true);
+  status.textContent = '검증된 편집기 자원을 준비하는 중입니다.';
+  try {
+    const manifest = await get(new URL('asset-manifest.json', root), active.abort.signal);
+    if (!manifest.ok) throw new Error('Manifest unavailable');
+    const { assets } = await manifest.json();
+    if (!Array.isArray(assets) || !assets.length || assets.some(entry => !safeName(entry.name) || !safeName(entry.file) ||
+      entry.file !== (entry.gzip ? entry.name + '.gz' : entry.name) || !/^[a-f0-9]{64}$/.test(entry.sha256)) ||
+      new Set(assets.map(entry => entry.name)).size !== assets.length) throw new Error('Invalid asset manifest');
+    if (session !== active) return;
+    // Prepare all fixed assets before the child starts. The broker never performs HTTP requests.
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(4, assets.length) }, async () => {
+      while (next < assets.length) {
+        const index = next++;
+        const entry = assets[index];
+        const response = await get(localURL(root, entry.file), active.abort.signal);
+        if (!response.ok) throw new Error('Asset unavailable');
+        const bytes = await response.arrayBuffer();
+        if (await hashHex(bytes) !== entry.sha256) throw new Error('Asset hash mismatch');
+        active.prepared[index] = { bytes, type: response.headers.get('content-type') };
+      }
+    }));
+    if (session !== active) return;
+    active.assets = assets;
+    url.searchParams.set('nosw', '');
+    url.searchParams.set('store', 'memory');
+    url.searchParams.set('workers', '0');
+    if (korean) url.searchParams.set('lang', 'ko');
+    frame.src = url;
+    wrap.hidden = false;
+    status.textContent = '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
+  } catch {
+    if (session === active) { closeSession(); status.textContent = '편집기 자원을 안전하게 불러오지 못했습니다. 다시 시도해 주세요.'; }
+  }
+}
+for (const button of buttons) button.addEventListener('click', openEditor);
+
 frame.addEventListener('load', () => {
-  if (!open.disabled) return;
-  status.textContent = '편집기에서 프로그램 초기화가 끝나면 작업을 시작할 수 있습니다. 저장한 뒤 닫아 주세요.';
+  if (!session) return;
+  status.textContent = '편집기 초기화가 끝나면 작업을 시작할 수 있습니다. 저장한 뒤 닫아 주세요.';
 });
 
 document.querySelector('[data-studio-fullscreen]').addEventListener('click', async () => {
@@ -27,8 +99,6 @@ document.querySelector('[data-studio-fullscreen]').addEventListener('click', asy
 
 document.querySelector('[data-studio-close]').addEventListener('click', () => {
   if (!confirm('저장하지 않은 작업이 사라집니다. 편집기를 닫을까요?')) return;
-  frame.removeAttribute('src');
-  wrap.hidden = true;
-  open.disabled = false;
+  closeSession();
   status.textContent = initial;
 });

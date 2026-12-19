@@ -67,7 +67,7 @@ await Promise.all(['style.css', 'browser.mjs', 'calculator.mjs', 'display.mjs', 
 await cp(join(source, 'background-removal'), join(dist, 'assets', 'background-removal'), { recursive: true });
 await cp(join(source, 'utility-vendor'), join(dist, 'assets', 'utility-vendor'), { recursive: true });
 await cp(join(source, 'brand'), join(dist, 'assets', 'brand'), { recursive: true });
-await buildStudio(dist);
+const studioNotices = await buildStudio(dist);
 const versionHTML = await versionBuildAssets(dist, baseURL);
 const writePage = (path, html) => writeFile(join(dist, path, 'index.html'), versionHTML(html, path));
 const backgroundRemovalPath = 'assets/background-removal/';
@@ -87,7 +87,7 @@ await Promise.all(salaries.map(async (salary, index) => {
 
 const additional = [{ path: salaryCalculatorPath, html: salaryCalculatorPage(config) },
   { path: 'privacy/', html: privacyPage(config) },
-  ...extraPages(config), ...newsPages(config, news), ...informationPages(config), ...utilityPages(config), ...playPages(config), ...studioPages(config)];
+  ...extraPages(config), ...newsPages(config, news), ...informationPages(config), ...utilityPages(config), ...playPages(config), ...studioPages(config, studioNotices)];
 await Promise.all(additional.map(async ({ path, html }) => {
   const folder = join(dist, path);
   await mkdir(folder, { recursive: true });
