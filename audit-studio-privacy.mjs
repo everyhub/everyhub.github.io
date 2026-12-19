@@ -49,15 +49,34 @@ try {
       const iframe = page.locator('[data-studio-frame]');
       assert.match(await iframe.getAttribute('allow'), /clipboard-read 'none'; clipboard-write 'none'/);
       assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-downloads');
-      await page.locator('.studio-legal summary').click();
-      assert.ok(await page.locator('.studio-legal pre').first().isVisible(), app.id + ': license not readable inline');
-      await page.locator('.studio-legal summary').click();
-      await page.locator('[data-studio-open]').first().click();
+      const legal = page.locator('.studio-legal');
+      assert.equal(await legal.getAttribute('open'), null, app.id + ': notice must be collapsed initially');
+      assert.equal(await legal.locator('pre').count(), 2, app.id + ': missing full notices');
+      await legal.locator('summary').click();
+      const normalize = text => text.replace(/\r\n?/g, '\n').replace(/^\n/, '');
+      for (const [index, filename] of ['LICENSE-MIT', 'NOTICE'].entries()) {
+        const expected = await readFile(resolve(dist, '.' + prefix, filename), 'utf8');
+        assert.ok(await legal.locator('pre').nth(index).isVisible(), app.id + ': notice not readable inline');
+        assert.equal(normalize(await legal.locator('pre').nth(index).textContent()), normalize(expected), app.id + ': notice text changed');
+      }
+      assert.equal(await legal.locator('a[download]').count(), 0);
+      await legal.locator('summary').click();
+      assert.equal(await legal.getAttribute('open'), null);
+      const korean = ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id);
+      assert.equal(await page.locator('[data-studio-language="ko"]').count(), Number(korean));
+      await (korean ? page.locator('[data-studio-language="ko"]') : page.locator('[data-studio-open]').first()).click();
       await page.waitForFunction(() => document.querySelector('[data-studio-frame]')?.getAttribute('src'), null, { timeout: 180000 });
       const frame = iframe.contentFrame();
       await frame.locator('canvas').first().waitFor({ timeout: 180000 });
       const child = page.frames().find(item => item.url().includes(prefix + 'editor.html'));
       assert.ok(child, app.id + ': missing editor frame');
+      assert.equal(new URL(child.url()).searchParams.get('lang'), korean ? 'ko' : null);
+      if (korean) {
+        const locale = await child.evaluate(() => ({ language: navigator.language, languages: [...navigator.languages] }));
+        assert.equal(locale.language, 'ko-KR', app.id + ': Korean locale was not applied');
+        assert.equal(locale.languages[0], 'ko-KR');
+      }
+      console.log('Studio legal/locale PASS: ' + app.id + ' (full inline notices; locale preference, not visual translation)');
       await child.waitForFunction(() => {
         const nodes = [...document.querySelectorAll('[id$="_loading"], #loading')];
         return nodes.every(node => node.hidden || getComputedStyle(node).display === 'none' || getComputedStyle(node).visibility === 'hidden');
@@ -73,8 +92,24 @@ try {
           beacon: !navigator.sendBeacon || denied(() => navigator.sendBeacon('https://external.invalid/', 'private')) };
       });
       assert.ok(Object.values(isolation).every(Boolean), app.id + ': isolation failed ' + JSON.stringify(isolation));
+      // Prove the guard rejects requests while the network is still available.
+      const onlineStart = requests.length;
+      const online = await child.evaluate(async () => {
+        const denied = async fn => { try { await fn(); return false; } catch { return true; } };
+        return [
+          await denied(() => fetch('https://external.invalid/privacy-canary')),
+          await denied(() => fetch(location.href, { method: 'POST', body: 'privacy-canary' })),
+          await denied(() => fetch('./unlisted-privacy-canary'))
+        ];
+      });
+      assert.ok(online.every(Boolean), app.id + ': online guard accepted an unauthorized request');
+      assert.equal(requests.length, onlineStart, app.id + ': online guard emitted a request');
       await context.setOffline(true);
       const before = requests.length;
+      const probe = manifest.assets.find(asset => asset.name === 'LICENSE-MIT');
+      assert.ok(probe, app.id + ': missing broker probe asset');
+      const cached = await child.evaluate(async name => (await (await fetch('./' + name)).text()), probe.name);
+      assert.equal(cached, await readFile(resolve(dist, '.' + prefix, probe.file), 'utf8'), app.id + ': offline broker changed asset');
       const result = await child.evaluate(async () => {
         const denied = async fn => { try { await fn(); return false; } catch { return true; } };
         const canary = new File(['everyhub-private-canary'], 'private-canary.txt');
