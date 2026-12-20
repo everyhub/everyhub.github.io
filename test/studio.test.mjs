@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { studioApps, studioPath } from '../src/studio-config.mjs';
+import { studioApps, studioPath, studioWebglEditors } from '../src/studio-config.mjs';
 import { studioPages } from '../src/studio-pages.mjs';
 import { navigationGroups } from '../src/navigation.mjs';
 
@@ -17,6 +17,8 @@ test('스튜디오는 독립된 최상위 메뉴로 7개 편집기에 연결된�
     const editor = pages.find(page => page.path === app.path)?.html;
     assert.ok(editor.includes(`data-editor="../../studio-runtime/${app.id}/${app.version}/editor.html"`));
     assert.match(editor, /data-studio-cancel hidden/);
+    assert.equal(editor.includes('data-studio-renderer="webgl"'), studioWebglEditors.has(app.id));
+    assert.match(editor, /새 탭으로 열기/);
     assert.match(editor, /href="\.\/window\/\?open=1" target="_blank" rel="noopener noreferrer" data-studio-window/);
     assert.equal(editor.includes('href="./window/?open=1&amp;lang=ko"'), ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id));
     const detached = pages.find(page => page.path === app.path + 'window/');

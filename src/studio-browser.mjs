@@ -11,7 +11,7 @@ const cancel = document.querySelector('[data-studio-cancel]');
 const showPrepared = bytes => { wrap.dataset.studioPreparedBytes = String(bytes); };
 let session = null;
 const preventWorkLoss = event => {
-  // No cross-frame work data or dirty-state messages are collected. Conservatively warn for every open editor.
+  // Conservatively warn while an editor is open; no cross-frame work data is collected.
   if (session && frame.hasAttribute('src')) { event.preventDefault(); event.returnValue = ''; }
 };
 
@@ -63,7 +63,9 @@ window.addEventListener('message', event => {
 
 async function openEditor(event) {
   if (session) return;
-  const korean = event.currentTarget.dataset.studioLanguage === 'ko';
+  const korean = event.currentTarget.dataset.studioLanguage === 'ko' ||
+    (windowMode && new URLSearchParams(location.search).get('lang') === 'ko');
+  const compatibility = event.currentTarget.dataset.studioRenderer === 'webgl';
   const url = new URL(open.dataset.editor, location.href);
   const root = new URL('.', url);
   if (root.origin !== location.origin || !root.pathname.startsWith('/studio-runtime/')) return;
@@ -107,6 +109,7 @@ async function openEditor(event) {
     url.searchParams.set('store', 'memory');
     url.searchParams.set('workers', '0');
     if (korean) url.searchParams.set('lang', 'ko');
+    if (compatibility) url.searchParams.set('webgl', '');
     cancel.hidden = true;
     frame.src = url;
     window.addEventListener('beforeunload', preventWorkLoss);
@@ -126,12 +129,23 @@ for (const button of buttons) button.addEventListener('click', openEditor);
 // A new trusted wrapper, not an unsandboxed editor. No opener or shared work state.
 for (const link of document.querySelectorAll('[data-studio-window]')) link.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  const target = new URL(link.href, location.href);
+  if (target.origin !== location.origin || !target.pathname.endsWith('/window/')) return;
+  // Open a blank same-origin window first so blocked popups can fall back to the native link.
+  const popup = window.open('about:blank', '_blank', 'popup,width=1200,height=850,resizable=yes,scrollbars=yes');
+  if (!popup) {
+    status.textContent = '팝업이 차단되면 새 탭으로 열기 링크를 사용해 주세요.';
+    return;
+  }
   event.preventDefault();
-  window.open(link.href, '_blank', 'popup,width=1200,height=850,resizable=yes,scrollbars=yes,noopener,noreferrer');
+  popup.opener = null;
+  popup.location.replace(target.href);
 });
 if (windowMode && new URLSearchParams(location.search).get('open') === '1') {
   const korean = new URLSearchParams(location.search).get('lang') === 'ko';
-  (korean ? buttons.find(button => button.dataset.studioLanguage === 'ko') ?? open : open).click();
+  const compatibility = new URLSearchParams(location.search).get('renderer') === 'webgl';
+  (compatibility ? buttons.find(button => button.dataset.studioRenderer === 'webgl') ?? open :
+    korean ? buttons.find(button => button.dataset.studioLanguage === 'ko') ?? open : open).click();
 }
 cancel.addEventListener('click', () => {
   closeSession();

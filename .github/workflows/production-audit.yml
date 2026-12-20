@@ -9,6 +9,10 @@ on:
       - 'src/studio-*.mjs'
   workflow_dispatch:
   workflow_call:
+    inputs:
+      require_source:
+        type: boolean
+        default: false
   schedule:
     - cron: '23 4 * * 1'
 
@@ -36,3 +40,4 @@ jobs:
         run: node audit-studio-privacy.mjs
         env:
           STUDIO_AUDIT_LIVE: '1'
+          STUDIO_AUDIT_REQUIRE_SOURCE: ${{ (inputs.require_source == true || github.event_name != 'pull_request') && '1' || '0' }}

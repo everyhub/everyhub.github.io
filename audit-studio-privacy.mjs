@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile, writeFile, stat, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, writeFile, stat, mkdtemp, rm, mkdir } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { resolve, sep, extname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
-import { studioApps } from './src/studio-config.mjs';
+import { studioApps, studioWebglEditors } from './src/studio-config.mjs';
 import { waitForExportJob } from './scripts/wait-for-export-job.mjs';
+import { verifyStudioFileOperations } from './scripts/studio-file-operations.mjs';
 import { performanceFailures } from './scripts/studio-performance.mjs';
 
 const dist = resolve('dist');
 const temp = await mkdtemp(join(tmpdir(), 'studio-privacy-'));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain' };
+const serverRequests = [];
 const server = createServer(async (req, res) => {
+  serverRequests.push(req.url);
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     let file = resolve(dist, '.' + pathname);
@@ -27,6 +30,11 @@ const server = createServer(async (req, res) => {
 });
 const live = process.env.STUDIO_AUDIT_LIVE === '1';
 const stress = process.env.STUDIO_AUDIT_STRESS === '1';
+const diagnosticEditor = process.env.STUDIO_AUDIT_EDITOR;
+if (diagnosticEditor && process.env.CI) throw Error('Editor filtering is for local diagnosis only');
+if (diagnosticEditor && !studioApps.some(app => app.id === diagnosticEditor)) throw Error('Unknown diagnostic editor');
+const screenDir = process.env.STUDIO_AUDIT_SCREENSHOTS;
+if (screenDir) await mkdir(screenDir, { recursive:true });
 if (!live) await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = live ? 'https://everyhub.github.io' : 'http://127.0.0.1:' + server.address().port;
 async function readAsset(path) {
@@ -49,28 +57,55 @@ try {
       for (const app of studioApps) assert.ok(html.includes(app.path), path + ': missing studio link ' + app.id);
     }
   }
-  for (const app of studioApps) {
+  for (const app of studioApps.filter(app => !diagnosticEditor || app.id === diagnosticEditor)) {
     const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
-    const requests = [], violations = [];
+    const requests = [], violations = [], runtimeErrors = [], consoleErrors = [], failedRequests = [], finishedRequests = [];
     const prefix = '/studio-runtime/' + app.id + '/' + app.version + '/';
     const manifest = JSON.parse(await readAsset(prefix + 'asset-manifest.json'));
+    const editorHTML = await readAsset(prefix + 'editor.html');
+    const pinnedScriptVersion = editorHTML.match(/\bconst build = "([a-f0-9]{16,64})";/)?.[1];
     assert.equal(manifest.version, app.version);
     assert.equal(manifest.releaseSha256, app.sha256);
-    if (app.id === 'filmcraft') assert.equal(manifest.runtimeSource, 'everyhub-source-build');
+    const requireSource = !live || process.env.STUDIO_AUDIT_REQUIRE_SOURCE === '1';
+    if (requireSource || app.id === 'filmcraft') {
+      assert.equal(manifest.runtimeSource, 'everyhub-source-build');
+    }
+    if (requireSource) {
+      assert.equal(manifest.localBuild?.id, app.id);
+      assert.match(manifest.localBuild?.recipeSha256 ?? '', /^[a-f0-9]{64}$/);
+    }
     const allowed = new Set(manifest.assets.map(asset => prefix + asset.file));
     allowed.add(prefix + 'asset-manifest.json'); allowed.add(prefix + 'editor.html');
     await context.route('**/*', async route => {
       const r = route.request(), url = new URL(r.url());
+      let fromEditor = false;
+      try { fromEditor = r.frame().url().includes(prefix + 'editor.html') || (r.isNavigationRequest() && Boolean(r.frame().parentFrame())); } catch {}
+      const pathname = decodeURIComponent(url.pathname);
+      const runtimeRequest = pathname.startsWith('/studio-runtime/');
+      const editorNavigation = pathname === prefix + 'editor.html' && r.isNavigationRequest();
+      const allowedEditorQuery = [...url.searchParams].every(([key,value]) =>
+        (key === 'nosw' && value === '') || (key === 'store' && value === 'memory') || (key === 'workers' && value === '0') || (key === 'lang' && value === 'ko') ||
+        (studioWebglEditors.has(app.id) && key === 'webgl' && value === ''));
+      // Some original shells append their fixed build ID to dynamic module imports.
+      // Accept only the version literal published in this editor document.
+      const fixedScriptQuery = r.resourceType() === 'script' && pinnedScriptVersion &&
+        [...url.searchParams].length === 1 && url.searchParams.get('v') === pinnedScriptVersion;
       const forbidden = url.origin !== origin || !['GET', 'HEAD'].includes(r.method()) || r.postData() !== null ||
-        (url.pathname.startsWith('/studio-runtime/') && !allowed.has(decodeURIComponent(url.pathname)));
-      if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname); await route.abort(); }
+        ((runtimeRequest || fromEditor) && (!allowed.has(pathname) || (url.search && !fixedScriptQuery && !(editorNavigation && allowedEditorQuery))));
+      if (forbidden) { violations.push(r.method() + ' ' + url.origin + url.pathname + (url.search ? ' [query present]' : '')); await route.abort(); }
       else await route.continue();
     });
     await context.routeWebSocket(/.*/, socket => { violations.push('WebSocket'); socket.close(); });
     context.on('request', request => requests.push(request.url()));
+    context.on('requestfailed', request => failedRequests.push({ url: request.url(), reason: request.failure()?.errorText }));
+    page.on('pageerror', error => runtimeErrors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 400)); });
     const transferSamples = [];
-    context.on('requestfinished', request => { transferSamples.push(request.sizes().then(s => s.responseBodySize, () => null)); });
+    context.on('requestfinished', request => {
+      finishedRequests.push(request.url());
+      transferSamples.push(request.sizes().then(s => s.responseBodySize, () => null));
+    });
     try {
       const pageStart = performance.now();
       const response = await page.goto(origin + '/' + app.path);
@@ -95,16 +130,21 @@ try {
       assert.equal(await legal.getAttribute('open'), null);
       const korean = ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id);
       assert.equal(await page.locator('[data-studio-language="ko"]').count(), Number(korean));
+      const initialKorean = korean && !requireSource;
+      const compatibility = !live && process.env.STUDIO_AUDIT_WEBGL === '1' && studioWebglEditors.has(app.id);
       const start = performance.now();
-      await (korean ? page.locator('[data-studio-language="ko"]') : page.locator('[data-studio-open]').first()).click();
+      await (compatibility ? page.locator('[data-studio-renderer="webgl"]') :
+        initialKorean ? page.locator('[data-studio-language="ko"]') : page.locator('[data-studio-open]').first()).click();
       await page.waitForFunction(() => document.querySelector('[data-studio-frame]')?.getAttribute('src'), null, { timeout: 180000 });
       const prepareMs = Math.round(performance.now() - start);
       const frame = iframe.contentFrame();
       await frame.locator('canvas').first().waitFor({ timeout: 180000 });
       const child = page.frames().find(item => item.url().includes(prefix + 'editor.html'));
       assert.ok(child, app.id + ': missing editor frame');
-      assert.equal(new URL(child.url()).searchParams.get('lang'), korean ? 'ko' : null);
-      if (korean) {
+      assert.equal(new URL(child.url()).searchParams.get('lang'), initialKorean ? 'ko' : null);
+      assert.equal(new URL(child.url()).searchParams.has('webgl'), compatibility, app.id + ': unexpected renderer route');
+      console.log('Studio renderer: ' + JSON.stringify({ editor: app.id, renderer: compatibility ? 'webgl2-compatibility' : 'default' }));
+      if (initialKorean) {
         const locale = await child.evaluate(() => ({ language: navigator.language, languages: [...navigator.languages] }));
         assert.equal(locale.language, 'ko-KR', app.id + ': Korean locale was not applied');
         assert.equal(locale.languages[0], 'ko-KR');
@@ -117,7 +157,14 @@ try {
       if (app.id === 'filmcraft' || app.id === 'effectcraft') {
         await child.waitForFunction(id => !!window[id + 'Load']?.readyMs, app.id, { timeout: 180000 });
       }
+      if (requireSource && ['vectorcraft', 'filmcraft', 'effectcraft'].includes(app.id)) {
+        const commands = await child.evaluate(async id => (await window[id].commands()).map(command => command.id), app.id);
+        const blocked = commands.filter(id => /^(?:help\.(?:discord|website|appPage|github|links|reportIssue|issues|checkForUpdates|docs|onlineTutorials|sibling)|app\.checkForUpdates)$/.test(id));
+        assert.deepEqual(blocked, [], app.id + ': external commands remain in the command catalog');
+        console.log('Studio external command catalog PASS: ' + app.id);
+      }
       const readyMs = Math.round(performance.now() - start);
+      if (screenDir) await page.screenshot({ path:join(screenDir, app.id+'-startup.png') });
       const wrapper = await page.evaluate(() => ({
         preparedBytes: document.querySelector('[data-studio-wrap]').dataset.studioPreparedBytes ?? null,
         jsHeapBytes: performance.memory?.usedJSHeapSize ?? null
@@ -128,18 +175,24 @@ try {
         assert.ok(guarded, app.id + ': active editor missing work-loss warning');
       }
       const transfer = await Promise.all(transferSamples);
-      const sample = { target: live ? 'production' : 'local', editor: app.id, pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes };
+      const sample = { target: live ? 'production' : 'local', editor: app.id, renderer: compatibility ? 'webgl2-compatibility' : 'default', pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes };
       console.log('Studio performance: ' + JSON.stringify(sample));
       const budgetFailures = performanceFailures(sample);
       if (budgetFailures.length) recordFailure(app.id, 'CI performance ceiling', budgetFailures.join('; '));
       const isolation = await child.evaluate(() => {
         const denied = fn => { try { fn(); return false; } catch { return true; } };
-        return { parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
+        return { origin: self.origin === 'null', parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
+          sessionStorage: denied(() => sessionStorage.setItem('canary', 'private')),
+          indexedDB: denied(() => indexedDB.open('studio-canary')),
           xhr: denied(() => new XMLHttpRequest()), socket: denied(() => new WebSocket('wss://external.invalid/')),
           rtc: !window.RTCPeerConnection || denied(() => new RTCPeerConnection()),
           beacon: !navigator.sendBeacon || denied(() => navigator.sendBeacon('https://external.invalid/', 'private')) };
       });
       assert.ok(Object.values(isolation).every(Boolean), app.id + ': isolation failed ' + JSON.stringify(isolation));
+      const opfsDenied = await child.evaluate(async () => {
+        try { await navigator.storage.getDirectory(); return false; } catch { return true; }
+      });
+      assert.ok(opfsDenied, app.id + ': OPFS access was granted');
       const externalWindowBlocked = await child.evaluate(() => { try { return window.open('https://external.invalid/') === null; } catch { return true; } });
       assert.ok(externalWindowBlocked, app.id + ': external window escaped');
       if (app.id === 'photocraft' && wrapper.preparedBytes !== null) {
@@ -166,6 +219,31 @@ try {
       });
       assert.ok(online.every(Boolean), app.id + ': online guard accepted an unauthorized request');
       assert.equal(requests.length, onlineStart, app.id + ': online guard emitted a request');
+      if (requireSource) {
+        const isCanary = url => url.includes('studio-canary=synthetic');
+        const imageProbe = await child.evaluate(async () => {
+          const image = new Image();
+          const blocked = new Promise(ok => { image.onload = () => ok(false); image.onerror = () => ok(true); });
+          const csp = new Promise(ok => {
+            document.addEventListener('securitypolicyviolation', event => {
+              const origin = new URL(location.href).origin;
+              if (event.effectiveDirective === 'img-src' && (event.blockedURI === origin || event.blockedURI.includes('studio-canary=synthetic'))) ok(true);
+            }, { signal: AbortSignal.timeout(5000) });
+            setTimeout(() => ok(false), 5000);
+          });
+          image.src = new URL('./LICENSE-MIT?studio-canary=synthetic', location.href).href;
+          return { blocked: await blocked, csp: await csp };
+        });
+        assert.ok(imageProbe.blocked && imageProbe.csp, app.id + ': child image request escaped resource policy');
+        // Chromium reports a request event for a CSP-blocked intent. That event is not an HTTP transfer.
+        assert.ok(!finishedRequests.some(isCanary), app.id + ': image canary completed an HTTP request');
+        assert.ok(!serverRequests.some(isCanary), app.id + ': image canary reached the test server');
+        assert.deepEqual(violations, [], app.id + ': image canary reached the network interceptor');
+        console.log('Studio same-origin image block PASS: ' + JSON.stringify({
+          editor: app.id, attempted: requests.slice(onlineStart).filter(isCanary).length,
+          failed: failedRequests.filter(entry => isCanary(entry.url)).map(entry => entry.reason), transferred: 0
+        }));
+      }
       await context.setOffline(true);
       const before = requests.length;
       const probe = manifest.assets.find(asset => asset.name === 'LICENSE-MIT');
@@ -184,8 +262,10 @@ try {
           unknown: await denied(() => fetch('./private-canary.txt')), local: await local.text() === 'everyhub-private-canary' };
       });
       assert.ok(Object.values(result).every(Boolean), app.id + ': offline guard failed');
-      // Exercise upstream editor APIs where documented. These tests use actual local fixtures.
-      if (app.id === 'photocraft' && await page.locator('[data-studio-window]').count()) {
+      // The source-build acceptance gate performs real operations in all editors.
+      if (requireSource && !['filmcraft','effectcraft'].includes(app.id)) {
+        await verifyStudioFileOperations({ app, page, child, temp, stress });
+      } else if (app.id === 'photocraft' && await page.locator('[data-studio-window]').count()) {
         const fixture = join(temp, 'privacy-photo.png');
         execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', stress ? 'testsrc2=s=2048x1536:r=1' : 'color=c=blue:s=64x48', '-frames:v', '1', '-threads', '1', fixture], { stdio: 'ignore' });
         // Exercise the native egui web UI, not just a synthetic File/Blob conversion.
@@ -277,8 +357,12 @@ try {
           } catch (error) { recordFailure(app.id, format + ' export', error); }
         }
       }
+      if (screenDir) await page.screenshot({ path:join(screenDir, app.id+'-edited.png') });
       assert.equal(requests.length, before, app.id + ': offline operation sent a request');
       assert.deepEqual(violations, [], app.id + ': unexpected network requests');
+      assert.deepEqual(runtimeErrors, [], app.id + ': uncaught application errors');
+      console.log('Studio console diagnostics: ' + JSON.stringify({ editor: app.id, errors: consoleErrors }));
+      assert.ok(!consoleErrors.some(message => /WebAssembly\.RuntimeError|wasm trap|panicked at|unreachable executed/i.test(message)), app.id + ': WASM runtime error');
       console.log('Studio privacy boundary PASS: ' + app.id + ' (editor frame, sandbox, offline file probe)');
       page.once('dialog', dialog => dialog.accept());
       await page.locator('[data-studio-close]').click();
@@ -293,7 +377,10 @@ try {
       if (await page.locator('[data-studio-window]').count()) {
         await context.setOffline(false);
         const popup = context.waitForEvent('page', { timeout: 15000 });
-        await page.locator('[data-studio-window]').first().click();
+        const popupLink = compatibility
+          ? page.locator(`[data-studio-window][href*="renderer=webgl"]${korean ? '[href*="lang=ko"]' : ':not([href*="lang=ko"])'}`)
+          : korean ? page.locator('[data-studio-window][href*="lang=ko"]:not([href*="renderer"])') : page.locator('[data-studio-window]').first();
+        await popupLink.click();
         const detached = await popup;
         try {
           await detached.waitForFunction(() => document.body.classList.contains('studio-detached-active'), null, { timeout: 180000 });
@@ -304,6 +391,12 @@ try {
           assert.equal(await detached.evaluate(() => window.opener), null);
           assert.equal(await detached.locator('[data-studio-frame]').getAttribute('sandbox'), 'allow-scripts allow-downloads');
           await detached.locator('[data-studio-frame]').contentFrame().locator('canvas').first().waitFor({ timeout: 180000 });
+          if (korean) {
+            const koreanFrame=detached.frames().find(f=>f.url().includes('/editor.html'));
+            assert.equal(await koreanFrame.evaluate(()=>navigator.language),'ko-KR');
+            await koreanFrame.waitForFunction(() => [...document.querySelectorAll('[id$="_loading"], #loading')].every(n=>n.hidden || getComputedStyle(n).display==='none' || getComputedStyle(n).visibility==='hidden'),null,{timeout:180000});
+            if (screenDir) await detached.screenshot({ path:join(screenDir, app.id+'-korean.png') });
+          }
           await detached.setViewportSize({ width: 900, height: 650 });
           const dimensions = await detached.locator('[data-studio-frame]').boundingBox();
           assert.ok(dimensions?.width > 0 && dimensions.width <= 900 && dimensions.height > 0);
@@ -329,7 +422,11 @@ try {
           console.log('Studio cancel/cleanup PASS: ' + app.id);
         } finally { release(); await page.unroute('**/asset-manifest.json', hold); }
       }
-    } catch (error) { recordFailure(app.id, 'privacy or functional audit', error); }
+    } catch (error) {
+      if (screenDir) await page.screenshot({ path:join(screenDir, app.id+'-failure.png') }).catch(()=>{});
+      console.error('Studio failure diagnostics: ' + JSON.stringify({ editor: app.id, violations, runtimeErrors, consoleErrors }));
+      recordFailure(app.id, 'privacy or functional audit', error);
+    }
     finally { await context.close(); }
   }
   if (failures.length) throw new Error('Studio audit failed (' + failures.length + '):\n' + failures.join('\n'));
