@@ -43,3 +43,6 @@
 ## 2026-12-20 15:07 KST 운영 정상화 및 #20 통합
 - #24 후보 5c35cadd509ff7612b2e474263b1e1fc4a511d92 [CI 50585034577](https://github.com/everyhub/everyhub.github.io/actions/runs/50585034577) 성공, main 1d6225cdc71828498cb8233351a73a98d749332f [배포 및 운영 감사 50587222550](https://github.com/everyhub/everyhub.github.io/actions/runs/50587222550) 전체 성공. 실제 운영 revision 일치, 일반 자동 및 명시 WebGL2 각각 7종 실제 편집/개인정보 확인, LightCraft JPEG 재열기 모두 성공. 하드웨어 WebGPU 실기기 미검증.
 - #20 최신 main 통합: 그래픽 자동 선택, native LightCraft 재열기, 관리 UI 폐기, 운영 revision 및 기존 감사 모두 보존. 준비 자원 256MiB 한도/정확한 스트림 길이/종료 경고, 합성 부하 및 수동 복구 안전장치 추가. 과거 관리 UI 기록 변경은 이 Markdown으로 대체하며 관리 UI 복원하지 않음. 새 HEAD 전체 CI 및 부하 검사/운영 검증 대기. 정상 운영에서 실제 롤백 실행 금지. #22는 #20 배포 확인 후 통합.
+
+## 2026-12-20 15:46 KST #20 재검사 수정
+- [후보 50591809925](https://github.com/everyhub/everyhub.github.io/actions/runs/50591809925): 7종 소스·단위·명시 호환 성공, 일반 실행 PhotoCraft filechooser timeout, 나머지 6종 실제 작업 성공. 운영 baseline [50591809918](https://github.com/everyhub/everyhub.github.io/actions/runs/50591809918) 성공. [합성 실패 화면](https://github.com/everyhub/everyhub.github.io/actions/runs/50591809925/artifacts/17351947636) auto/photocraft-failure.png는 검정 초기화 실패가 아닌 정상 홈 화면의 Open 버튼을 표시. 기존 focus 클릭 (130,130)이 Open 버튼 영역에 포함되어 picker 등록 전 클릭할 수 있음을 확인. 초기 PNG 열기는 picker 이벤트를 먼저 등록하고 Open 버튼 클릭으로 직접 실행하도록 변경, 후속 JPEG/PSD 열기 및 저장/레이어/undo·redo 검증 유지. 이 수정의 CI 성공은 아직 미확인.

@@ -50,7 +50,15 @@ async function imageFixture(page, type, width = 80, height = 60) {
 
 async function photo(page, canvas, stress) {
   const width = stress ? 2048 : 80, height = stress ? 1536 : 60;
-  await openFile(page, canvas, '한글-사진.png', 'image/png', await imageFixture(page, 'image/png', width, height));
+  // The home screen's Open button is at (130,130) in the 1440px audit viewport.
+  // Register the native chooser before clicking; a generic focus click at that
+  // position could otherwise open an unobserved picker before the shortcut.
+  const initialBytes = await imageFixture(page, 'image/png', width, height);
+  const initialChooser = page.waitForEvent('filechooser', { timeout:15000 });
+  await canvas.click({position:{x:120,y:136}});
+  await (await initialChooser).setFiles({name:'한글-사진.png', mimeType:'image/png', buffer:initialBytes});
+  await page.waitForTimeout(1600);
+  console.log('PhotoCraft initial home Open picker completed');
   await page.keyboard.press('Control+j');
   await page.waitForTimeout(300);
   await page.keyboard.press('Control+z');
@@ -252,7 +260,7 @@ export async function verifyStudioFileOperations({app,page,child,temp,stress=fal
   }
   await page.waitForTimeout(1200);
   // User-like focus, required by the sandbox's native file chooser.
-  if (app.id === 'photocraft' || app.id === 'pdfcraft') await canvas.click({position:{x:130,y:130}});
+  if (app.id === 'pdfcraft') await canvas.click({position:{x:130,y:130}});
   let result;
   switch (app.id) {
     case 'photocraft': result=await photo(page,canvas,stress); break;
