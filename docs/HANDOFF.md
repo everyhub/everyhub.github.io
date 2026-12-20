@@ -39,3 +39,8 @@
 ## 2026-12-20 14:13 KST 운영 배포 차단 및 LightCraft 재열기 후속
 - #23 후보 HEAD d73f18c8d69bc9668cb4fa8177eda1a481fcb93d [전체 CI #50581510907](https://github.com/everyhub/everyhub.github.io/actions/runs/50581510907) 성공(일반 열기/명시 호환 7종 실제 작업, 16,682 기능 사례, 1,988 레이아웃, 오류 0), main 9fc3152283d1095e4c8aeff3fc0e84c4b4691fa3 병합 성공. [main #50584054562](https://github.com/everyhub/everyhub.github.io/actions/runs/50584054562) 소스 7종 및 명시 호환 전체 성공, 일반 열기 LightCraft 재열기에서 파일선택 timeout 1건으로 배포·운영 감사 미실행. PhotoCraft/VectorCraft/DesignCraft 일반 열기는 software 자동 호환 모드로 실제 작업 성공. 이전 운영 revision 6c01ac0 유지. 관리 페이지 폐기/MD는 main 소스 반영, 운영 폐기 미확인.
 - [합성 실패 화면](https://github.com/everyhub/everyhub.github.io/actions/runs/50584054562/artifacts/17349380672)의 auto/lightcraft-failure.png에서 실제 편집된 이미지, 노출 0.7, 가져오기 + 버튼 확인. export JPEG 검사 뒤 두 번째 filechooser에서 실패한 것으로 좁힘. 고정 upstream [topbar.rs](https://github.com/storytold/lightcraft/blob/4ddea79fae78d10b3d2b86ac108a26fa9ed01581/crates/ui-egui/src/panels/topbar.rs)에서 +가 file.addPhotos를 실행함을 확인. 새 후보 fix/lightcraft-reopen은 처음 가져오기 단축키를 유지하고 저장본 재열기에 실제 toolbar 클릭, native filechooser, 한글 이름과 80x60 재열기 검사를 요구. 원래 보정/undo/redo/저장/개인정보 검사 유지. 실제 원인이 포커스인지 확정하지 않으며 후보 CI 후 검증. #20/#22는 선행 main 배포와 운영 감사 성공 전 병합하지 않음.
+
+## UI 개선 요청 — 2026-12-20
+- 스튜디오의 별도 창/새 탭 링크를 언어·그래픽 옵션별 2열 버튼으로 그룹화, 아이콘/44px 터치 영역/정렬/호환 창 새 탭 대체 링크 및 접근성 이름 추가. 상단 놀이 링크만 제거, 사이드바·홈·사이트맵·기존 URL 유지. 공통 헤더 좁은 화면/편집기 상태·도구 모음 개선.
+- 기존 5개 프로필 전체 회귀에 상단 메뉴 겹침, 버튼 크기, 스튜디오 그룹별 링크 대상 및 분리 창 보안 속성 검증 추가. 320/390/768/1440px 대표 화면 스크린샷과 검사 결과 artifact 보관. 실제 시각 검수 및 후보 CI, 운영 배포 전 완료 처리 금지.
+- 선행 #20 운영 반영 후 최신 main 통합(메모리·부하·복구 보존), #22 SEO 실용 가이드와 충돌 시 양쪽 내용 보존. 관리 UI 복원 금지.

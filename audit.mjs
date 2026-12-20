@@ -512,10 +512,18 @@ async function auditViewport(origin) {
           const standalone = location.pathname === '/assets/background-removal/';
           if (document.querySelectorAll('h1').length !== 1 || (!standalone && !document.querySelector('.site-foot a'))) found.push('Missing or duplicate heading/footer');
           const controls = document.querySelectorAll(standalone ? '#refineNum, #bgColor' :
-            '.site-head :is(button, .home-link, .play-head-link), main :is(button, .button, select, input:not([type=checkbox], [type=radio], [type=range]))');
+            '.site-head :is(button, .home-link, .studio-head-link), main :is(button, .button, .studio-window-link, select, input:not([type=checkbox], [type=radio], [type=range]))');
           for (const control of controls) {
             const { width, height } = control.getBoundingClientRect();
             if (width > 0 && height > 0 && height < 43.75) found.push('Control under 44px: ' + (control.id || control.name || control.textContent.trim()));
+          }
+          if (!standalone) {
+            if ([...document.querySelectorAll('.site-head a')].some(link => new URL(link.href).pathname.startsWith('/play/'))) found.push('Play link in top header');
+            const header = [...document.querySelectorAll('.site-head :is(a,button)')].map(node => node.getBoundingClientRect()).filter(r=>r.width&&r.height);
+            for (let i=0;i<header.length;i++) for (let j=i+1;j<header.length;j++) {
+              const x=header[i], y=header[j];
+              if (Math.min(x.right,y.right)-Math.max(x.left,y.left)>1 && Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1) found.push('Header controls overlap');
+            }
           }
           const images = [...document.querySelectorAll('img[src]')].filter((img) => img.complete && !img.naturalWidth);
           if (images.length) found.push('Broken image: ' + images.map((img) => img.getAttribute('src')).join(', '));
@@ -529,7 +537,31 @@ async function auditViewport(origin) {
         } else if (studioApps.some(app => '/' + app.path === route)) {
           const frame = page.locator('[data-studio-frame]');
           if (await frame.getAttribute('src') || await frame.getAttribute('sandbox') !== 'allow-scripts allow-downloads') issue('Editor should load on demand in isolated sandbox');
-          cases++;
+          const windowIssues = await page.evaluate(() => {
+            const issues = [];
+            const rows = [...document.querySelectorAll('.studio-window-row')];
+            const korean = !!document.querySelector('[data-studio-language="ko"]');
+            const webgl = !!document.querySelector('[data-studio-renderer="webgl"]');
+            const expected = ['default', ...(korean ? ['ko'] : []), ...(webgl ? ['webgl'] : []), ...(webgl && korean ? ['ko-webgl'] : [])];
+            if (rows.map(row=>row.dataset.windowGroup).join(',') !== expected.join(',')) issues.push('Studio launch group missing');
+            for (const row of rows) {
+              const links = [...row.querySelectorAll('.studio-window-link')];
+              const id = row.dataset.windowGroup;
+              if (links.length !== 2) { issues.push('Studio window and tab pair missing'); continue; }
+              const [popup,tab] = links;
+              const x=popup.getBoundingClientRect(), y=tab.getBoundingClientRect();
+              if (y.left-x.right < 6 || Math.abs(x.top-y.top)>1 || Math.abs(x.height-y.height)>1) issues.push('Studio launch targets not aligned or spaced');
+              for (const link of links) {
+                const url = new URL(link.href);
+                if (!url.pathname.endsWith('/window/') || url.searchParams.get('open')!=='1' || url.searchParams.has('lang')!==id.includes('ko') ||
+                  url.searchParams.has('renderer')!==id.includes('webgl') || link.target!=='_blank' || !link.rel.includes('noopener') || !link.getAttribute('aria-label')) issues.push('Studio window launch route or accessible name incorrect');
+              }
+              if (!popup.hasAttribute('data-studio-window') || tab.hasAttribute('data-studio-window')) issues.push('Studio native new tab fallback incorrect');
+            }
+            return issues;
+          });
+          caseFailures(windowIssues);
+          cases += 2;
         }
         const aligned = route === '/assets/background-removal/' || await page.evaluate(() => {
           const edge = (selector) => document.querySelector(selector).getBoundingClientRect();
@@ -546,6 +578,7 @@ async function auditViewport(origin) {
           const sidebar = page.locator('.sidebar');
           const toggle = page.locator('.nav-toggle');
           if (await toggle.isVisible()) await toggle.click();
+          if (!await sidebar.locator('.nav-category summary').filter({hasText:'놀이'}).count()) issue('Play category removed from sidebar');
           const categories = sidebar.locator('.nav-category > details');
           for (const category of await categories.all()) {
             const summary = category.locator('summary');
