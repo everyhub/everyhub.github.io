@@ -168,6 +168,8 @@ async function checkLinks(page, origin) {
       const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href');
       const anchors = [...doc.querySelectorAll('a[href]')];
       const privacyLinks = anchors.filter((node) => {
+        // In-document fragments are not links to the privacy policy page.
+        if (node.getAttribute('href').trim().startsWith('#')) return false;
         try {
           const url = new URL(node.getAttribute('href'), canonical ?? origin + path);
           return (!canonical || url.origin === new URL(canonical).origin)
