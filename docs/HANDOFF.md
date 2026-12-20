@@ -101,3 +101,7 @@
 ## 2026-12-21 — EffectCraft GPU 장치 소실 진단
 - 후보 591fc93 #50687998049: 단위/7종 소스/빌드/대표 UI/5폭 1,335 캡처 모두 정상(전수 오류·findings 0). 명시 WebGL2 audit에서 나머지 6종 도우미 성공, EffectCraft 실제 가져오기·편집·저장 성공 직후 도우미 context 15초 대기 및 직접 선택 조회 20초 timeout. artifact 17391083271의 effectcraft-failure.png 실제 시각 확인: upstream 'The graphics device was lost', 'GPU device lost (Destroyed): Device was destroyed.' 및 Save Project/Reload 안내 표시. 원본 고정 c9339144의 apps/effectcraft-web/src/api.rs는 request를 큐에 넣고 repaint, 프레임마다 poll_replies로 Promise를 완료함. GPU 소실 후 응답 불가와 일치하지만 장치 소실의 원인 미확정.
 - 동일한 Chromium 렌더러/기존 실제 파일·도우미 기능·메모리 검사 유지, EffectCraft 시작 전 기존 Chromium 프로세스 종료 및 새 프로세스 시작(이전 6종과 GPU 프로세스 격리). 도우미 context 직후 GPU 소실 화면 및 ready 상태를 명시 검사하여 조기 실패. 장치 소실 재현 여부 검증 필요; 이 변경은 진단/격리이지 제품 GPU 결함 해결 증명이 아님. 실제 작업 자동 재실행/자동 reload 금지. 운영 main은 정상, PR #27 병합 보류.
+
+## 2026-12-21 — EffectCraft 재현 후 작업 영역 개선 및 분리 진단
+- 199a4ee #50690679647에서 새 Chromium/GPU 프로세스에서도 EffectCraft 파일 저장 직후 도우미 context 15초 timeout, 장치 소실 화면 재현. 나머지 6종 및 1,335 전수 캡처 오류·findings 0. artifact 17392560928 실제 화면에서 도우미가 편집기를 약 350px 아래로 밀고 GPU device lost (Destroyed) 표시 확인. 다른 편집기의 GPU 공유만으로는 설명되지 않음. 운영 정기 #50690619958은 768px 배경 제거 리소스 HTTP 503 1건 이후 attempt 2 성공.
+- 도우미를 편집기 상단 오른쪽의 제한 높이 오버레이로 변경하여 캔버스 배치/크기 유지(전체 화면 포함); 자동 acceptance에서 열기 전후 iframe 문서 좌표/크기 1px 허용 검증. EffectCraft 저장 후 도우미 열기 이전 직접 inspect 및 장치 소실 확인을 별도 phase로 추가, GPUDevice.destroy 호출이 있다면 검사 전용 stack 로그 기록(실제 호출 동작 유지). 장치 소실 원인 및 이 UI 변경의 효과는 새 후보 검증 전 미확정. 기존 자동 명령, 오프라인 실제 작업 및 메모리 검증을 축소하지 않음. PR #27 병합 보류.

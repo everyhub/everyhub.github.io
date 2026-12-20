@@ -85,6 +85,18 @@ try {
     }
     const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
+    // Diagnostic only: record explicit WebGPU destroy calls, if any, without blocking them.
+    if(app.id==='effectcraft'){
+      await page.addInitScript(()=>{
+        if(!globalThis.GPUDevice?.prototype?.destroy)return;
+        const original=GPUDevice.prototype.destroy;
+        GPUDevice.prototype.destroy=function(...args){
+          console.warn('EffectCraft GPUDevice.destroy trace: '+String(new Error().stack).slice(0,1800));
+          return Reflect.apply(original,this,args);
+        };
+      });
+      page.on('console',message=>{if(message.text().startsWith('EffectCraft GPUDevice.destroy trace: '))console.log(message.text());});
+    }
     const requests = [], violations = [], runtimeErrors = [], consoleErrors = [], failedRequests = [], finishedRequests = [];
     const prefix = '/studio-runtime/' + app.id + '/' + app.version + '/';
     const manifest = JSON.parse(await readAsset(prefix + 'asset-manifest.json'));

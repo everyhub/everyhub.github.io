@@ -555,7 +555,8 @@ body.studio-editor-active .studio-launch-details, body.studio-editor-active .stu
 
 /* Opt-in helper: no layout impact while closed, bounded scrolling when opened. */
 .studio-assistant-panel[hidden],[data-studio-assistant-toggle][hidden] { display:none!important; }
-.studio-assistant-panel { background:#fff; color:var(--ink); padding:.85rem; max-height:min(35vh,360px); overflow:auto; flex:0 0 auto; border-bottom:1px solid var(--line); }
+.studio-assistant-anchor { position:relative; flex:0 0 0; height:0; z-index:2; }
+.studio-assistant-panel { position:absolute; inset-block-start:0; inset-inline-end:0; width:min(100%,36rem); box-sizing:border-box; background:#fff; color:var(--ink); padding:.85rem; max-height:min(45vh,420px); overflow:auto; border:1px solid var(--line); border-radius:0 0 .45rem .45rem; box-shadow:0 .4rem 1.25rem #0003; }
 .studio-assistant-panel h2 { font-size:1.05rem; margin:0 0 .35rem; }
 .studio-assistant-panel textarea { display:block; width:100%; min-height:3.5rem; margin:.3rem 0 .65rem; padding:.5rem; border:1px solid #8299a5; border-radius:.45rem; font:inherit; resize:vertical; }
 .studio-assistant-actions,.studio-assistant-examples { display:flex; flex-wrap:wrap; gap:.4rem; }

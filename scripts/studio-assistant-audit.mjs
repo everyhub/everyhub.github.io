@@ -12,10 +12,22 @@ async function verifyAssistant({app,page,child}){
   const phase=label=>console.log('Studio assistant phase: '+app.id+' / '+label);
   const probe=(fn,label)=>within(child.evaluate(fn),20000,app.id+' / '+label);
   phase('open and context');
+  // Opening the helper must not resize or move the GPU canvas in document coordinates.
+  const geometry=()=>page.locator('[data-studio-frame]').evaluate(n=>{const r=n.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,w:r.width,h:r.height};});
+  const initialGeometry=await geometry();
   const panel=page.locator('[data-studio-assistant-panel]'),toggle=page.locator('[data-studio-assistant-toggle]');
   if(!await toggle.count())return; // Only for the pre-feature production baseline; caller separately checks candidate markup.
+  if(app.id==='effectcraft'){
+    assert.ok(!await child.getByText('The graphics device was lost',{exact:true}).isVisible(),'EffectCraft device lost before assistant opened');
+    phase('direct inspect before opening assistant');
+    const initial=await probe(()=>effectcraft.inspect(),'inspect before assistant opens');
+    assert.ok(Array.isArray(initial.selectedLayers),'EffectCraft pre-open inspect did not return selectedLayers');
+  }
   await toggle.click();
   await panel.waitFor({state:'visible'});
+  const openedGeometry=await geometry();
+  for(const key of ['x','y','w','h'])assert.ok(Math.abs(initialGeometry[key]-openedGeometry[key])<=1,app.id+': assistant moved editor '+key);
+  phase('panel geometry stable');
   await page.waitForFunction(()=>document.querySelector('[data-studio-assistant-panel]').dataset.assistantBusy==='false',null,{timeout:20000});
   if(app.id==='effectcraft'){
     const lost=await child.getByText('The graphics device was lost',{exact:true}).isVisible();
