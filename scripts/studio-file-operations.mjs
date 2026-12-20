@@ -188,8 +188,10 @@ async function light(page, child, canvas, temp) {
 }
 
 async function design(page, canvas, temp) {
-  await canvas.focus(); await page.keyboard.press('Control+n'); await page.waitForTimeout(900);
-  await canvas.click({ position:{x:855,y:697} }); await page.waitForTimeout(800);
+  await canvas.focus(); await page.keyboard.press('Control+n'); await page.waitForTimeout(1500);
+  // Upstream New Document accepts Enter as Create. The hosted failure screenshot showed
+  // the dialog still open after the old fixed-coordinate click.
+  await page.keyboard.press('Enter'); await page.waitForTimeout(1200);
   await canvas.click({ position:{x:22,y:338} });
   const box = await canvas.boundingBox();
   await page.mouse.move(box.x+180,box.y+255); await page.mouse.down();

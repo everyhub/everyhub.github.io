@@ -57,6 +57,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .studio-card small { color: var(--accent); margin-bottom: .4rem; }
 .studio-card span span { font-size: .875rem; color: var(--muted); }
 .studio-icon { font-size: 1.6rem; flex: 0 0 2rem; color: var(--accent); }
+[data-studio-cancel][hidden] { display: none; }
 .studio-editor-wrap { background: #202525; border-radius: .4rem; overflow: hidden; margin-top: 1rem; }
 .studio-toolbar { display: flex; justify-content: flex-end; gap: .5rem; padding: .5rem; flex-wrap: wrap; }
 .studio-editor-wrap iframe { display: block; width: 100%; border: 0; height: min(78vh, 920px); min-height: 440px; }

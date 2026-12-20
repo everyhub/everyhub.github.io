@@ -111,6 +111,7 @@ try {
       const pageMs = Math.round(performance.now() - pageStart);
       assert.ok(!requests.some(url => new URL(url).pathname.startsWith('/studio-runtime/')), app.id + ': editor downloaded before selection');
       const iframe = page.locator('[data-studio-frame]');
+      if (await page.locator('[data-studio-cancel]').count()) assert.ok(await page.locator('[data-studio-cancel]').isHidden(), app.id + ': preparation cancel is visible before opening');
       assert.match(await iframe.getAttribute('allow'), /clipboard-read 'none'; clipboard-write 'none'/);
       assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-downloads');
       const legal = page.locator('.studio-legal');
@@ -135,6 +136,7 @@ try {
         initialKorean ? page.locator('[data-studio-language="ko"]') : page.locator('[data-studio-open]').first()).click();
       await page.waitForFunction(() => document.querySelector('[data-studio-frame]')?.getAttribute('src'), null, { timeout: 180000 });
       const prepareMs = Math.round(performance.now() - start);
+      if (await page.locator('[data-studio-cancel]').count()) assert.ok(await page.locator('[data-studio-cancel]').isHidden(), app.id + ': preparation cancel is visible after opening');
       const frame = iframe.contentFrame();
       await frame.locator('canvas').first().waitFor({ timeout: 180000 });
       const child = page.frames().find(item => item.url().includes(prefix + 'editor.html'));
@@ -395,7 +397,9 @@ try {
           const request = page.waitForRequest(url => url.url().endsWith('/asset-manifest.json'), { timeout: 10000 });
           await page.locator('[data-studio-open]').first().click();
           await request;
+          assert.ok(await cancel.isVisible(), app.id + ': preparation cancel is not visible during download');
           await cancel.click();
+          assert.ok(await cancel.isHidden(), app.id + ': preparation cancel remains visible');
           assert.equal(await iframe.getAttribute('src'), null);
           assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0');
           assert.ok(await page.locator('[data-studio-open]').first().isEnabled());
