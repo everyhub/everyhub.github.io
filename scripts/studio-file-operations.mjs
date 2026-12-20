@@ -217,7 +217,10 @@ async function design(page, canvas, temp) {
     'import json, sys, zipfile\nwith zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2], "w") as dst:\n for entry in src.infolist():\n  data = src.read(entry.filename)\n  if entry.filename == "document.json":\n   document = json.loads(data); document["title"] = "한글 디자인 테스트"; data = json.dumps(document, ensure_ascii=False).encode("utf-8")\n  dst.writestr(entry, data)',source,unicode]);
   await openFile(page,canvas,'한글-디자인-재열기.designcraft','application/octet-stream',await readFile(unicode));
   const reopened = await obtain();
-  assert.equal(reopened.document.title,'한글 디자인 테스트');
+  // Pinned upstream file.openBytes deliberately derives the document title from the
+  // uploaded filename, not the serialized title (open_bytes_titles_a_native_document_without_its_extension).
+  assert.equal(reopened.document.title,'한글-디자인-재열기');
+  assert.equal(reopened.name,'한글-디자인-재열기.designcraft');
   assert.equal(reopened.document.spreads.flatMap(spread=>spread.items).length, output.document.spreads.flatMap(spread=>spread.items).length);
   return { pages:1, rectangle:true, bytes:output.bytes.length, reopened:true, title:reopened.document.title };
 }
