@@ -7,7 +7,6 @@ const period = document.querySelector('[data-news-period]');
 const sort = document.querySelector('[data-news-sort]');
 let source = '';
 
-controls.hidden = false;
 function update() {
   const query = search.value.trim().normalize('NFKC').toLocaleLowerCase();
   const cutoff = Number(period.value) ? Date.now() - Number(period.value) * 86_400_000 : -Infinity;
@@ -54,3 +53,4 @@ document.querySelector('[data-news-reset]').addEventListener('click', () => {
 });
 addEventListener('hashchange', applyFragment);
 applyFragment();
+controls.inert = false;

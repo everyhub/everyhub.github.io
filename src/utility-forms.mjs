@@ -6,7 +6,7 @@ import { maxTableBytes } from './csv-json.mjs';
 
 const source = (name, url) => ({ name, url });
 const area = (name, label, attributes = '') => `<label>${label}<textarea name="${name}" rows="5" ${attributes}></textarea></label>`;
-const input = (name, label, attributes) => `<label>${label}<input name="${name}" ${attributes}></label>`;
+const input = (name, label, attributes, suffix = '') => `<label>${label}<input name="${name}" ${attributes}>${suffix}</label>`;
 const select = (name, label, options) => `<label>${label}<select name="${name}">${options.map(([value, text, selected]) => `<option value="${value}"${selected ? ' selected' : ''}>${text}</option>`).join('')}</select></label>`;
 const grid = (...parts) => `<div class="form-grid">${parts.join('')}</div>`;
 const check = (name, label) => input(name, label, 'type="checkbox"');
@@ -16,8 +16,11 @@ const form = (html, question, answer, sources, sourceNote) => ({ html, faq: [[qu
 const text = () => area('text', '입력 텍스트', 'maxlength="100000"');
 export const dateInput = (name, label, [min, max] = dateRange, value = '') =>
   input(name, label, `type="date" min="${min}" max="${max}" value="${value}" required`);
-const num = (name, label, value, min = '0', step = 'any', max = '1000000000000', describedBy) =>
-  input(name, label, `type="number" value="${value}" min="${min}" max="${max}" step="${step}" required${describedBy ? ` aria-describedby="${describedBy}"` : ''}`);
+const num = (name, label, value, min = '0', step = 'any', max = '1000000000000', describedBy) => {
+  const isMoney = /\((?:만 ?원|원(?:\/(?:시간|일|월))?)[,)]/.test(label);
+  const amount = Math.abs(Number(value)) >= 1000 ? new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 20 }).format(Number(value)) : '';
+  return input(name, label, `type="number" value="${value}" min="${min}" max="${max}" step="${step}" required${describedBy ? ` aria-describedby="${describedBy}"` : ''}`, isMoney ? `<span class="money-display money-display-reserved" aria-hidden="true">${amount}</span>` : '');
+};
 const pdf = (multiple = '') => input('file', 'PDF 파일', `type="file" accept="application/pdf,.pdf" required ${multiple}`);
 const pdfCaveat = '<p class="note">암호화된 파일은 지원하지 않습니다. 새 PDF에는 원본의 책갈피, 전자서명, 일부 양식이 보존되지 않을 수 있습니다.</p>';
 

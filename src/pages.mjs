@@ -159,14 +159,16 @@ export function layout({ config, title, description, path, root, main, faq, calc
   ${robots !== 'noindex,nofollow' ? `<script type="module" src="${root}assets/convenience-browser.mjs"></script>` : ''}
 </head>
 <body data-page-path="${path}"${adFree ? ' data-ad-free="true"' : ''}${(application || calculator) && path.startsWith('tools/') ? ' data-recent-tool' : ''}>
+  <a class="skip-link" href="#main-content">본문 바로가기</a>
   <header class="site-head"><div class="wrap"><a class="brand" href="${root}" aria-label="${brand}">
     <img src="${root}${brandAssets}mark.svg" width="28" height="28" alt=""><span>에브리허브 <span class="brand-latin">(EveryHub)</span></span></a>
-    <button type="button" class="nav-toggle" hidden aria-controls="site-navigation" aria-expanded="false">전체 메뉴</button>
-    <a class="studio-head-link" href="${root}studio/"${path.startsWith('studio/') ? ' aria-current="page"' : ''} aria-label="크리에이티브 스튜디오"><span class="studio-head-full">크리에이티브 </span>스튜디오</a>
+    <button type="button" class="nav-toggle" aria-controls="site-navigation" aria-expanded="false">전체 메뉴</button>
+    <a class="studio-head-link" href="${root}studio/"${path === 'studio/' ? ' aria-current="page"' : path.startsWith('studio/') ? ' aria-current="location"' : ''} aria-label="크리에이티브 스튜디오"><span class="studio-head-full">크리에이티브 </span>스튜디오</a>
     <a class="home-link" href="${root}">홈</a></div></header>
   <div class="page-grid wrap">
+    <noscript><a class="mobile-nojs-nav" href="${root}sitemap/">전체 메뉴(사이트맵)</a></noscript>
     <nav class="sidebar" id="site-navigation" aria-label="사이트 탐색"><p class="sidebar-title">분야별 찾아보기</p>${siteTree(root, path)}</nav>
-    <main>${main}</main>
+    <main id="main-content" tabindex="-1">${main}</main>
   </div>
   ${footer(payroll, root, path === '')}
 </body>

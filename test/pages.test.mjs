@@ -95,7 +95,7 @@ test('광고를 실행하지 않고 사이트 확인 태그를 게시하며 방�
 
 test('개인정보처리방침은 승인된 세 항목만 표시하며 확인 폼이나 광고를 실행하지 않는다', () => {
   const html = privacyPage({ ...config, adsenseClient: site.adsenseAccount });
-  const main = html.match(/<main>([\s\S]+?)<\/main>/)[1];
+  const main = html.match(/<main(?:\s[^>]*)?>([\s\S]+?)<\/main>/)[1];
   assert.match(main, /<h1>개인정보처리방침<\/h1>/);
   assert.deepEqual([...main.matchAll(/<h2>([^<]+)<\/h2>/g)].map(([, heading]) => heading),
     ['입력값 처리', '광고와 쿠키', '시행일']);
@@ -234,7 +234,7 @@ test('크리스마스 소원 트리는 검색·사이트맵에서 열리고 외�
   assert.match(html, /예시 소원 40개/);
   assert.match(html, /내 소원 목록<\/h3><ul data-wish-list>/);
   const infoHub = informationPages(config).find((page) => page.path === 'info/').html;
-  assert.ok(!infoHub.match(/<main>[\s\S]*?<\/main>/)[0].includes(`href="../${path}"`));
+  assert.ok(!infoHub.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)[0].includes(`href="../${path}"`));
   assert.doesNotMatch(homePage(config), /wish-home-link/);
   const shortcut = homeShortcuts().find(item => item.path === path);
   assert.equal(shortcut.category, '놀이');
@@ -862,4 +862,12 @@ test('예시 페이지는 2026년 시급 12,000원과 연봉 4,000만원 표를 
   assert.match(hourly, /주 20시간·주휴 포함/);
   assert.match(severance, /href="\.\.\/\.\.\/salary\/4000\/"/);
   assert.match(severance, /5년 재직/);
+});
+
+
+test('common page provides a keyboard skip link and focusable main landmark', () => {
+  const html = homePage(config);
+  assert.match(html, /class="skip-link" href="#main-content">본문 바로가기<\/a>/);
+  assert.match(html, /<main id="main-content" tabindex="-1">/);
+  assert.ok(html.indexOf('class="skip-link"') < html.indexOf('class="site-head"'));
 });

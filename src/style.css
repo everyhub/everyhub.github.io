@@ -40,7 +40,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 30rem) { .brand-latin { display: none; } }
 .home-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem .65rem; border: 1px solid var(--line); border-radius: .45rem; font-weight: 750; text-decoration: none; }
 .studio-head-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem .65rem; border: 1px solid #a7d6cb; border-radius: .45rem; color: #07674f; background: #eaf8f3; font-weight: 750; text-decoration: none; margin-inline-start: 0; }
-.studio-head-link:hover, .studio-head-link[aria-current="page"] { background: #cfede3; }
+.studio-head-link:hover, .studio-head-link[aria-current] { background: #cfede3; }
 .studio-head-full { white-space: pre; }
 @media (max-width: 52rem) {
   .studio-head-full { display: none; }
@@ -63,7 +63,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .studio-editor-wrap:fullscreen { display: flex; flex-direction: column; border-radius: 0; margin: 0; }
 .studio-editor-wrap:fullscreen iframe { flex: 1; height: auto; min-height: 0; }
 .home-link:hover { background: #e8f6ef; }
-.nav-toggle { display: none; }
+.nav-toggle, .mobile-nojs-nav { display: none; }
 @media (max-width: 30rem) {
   .site-head .wrap { column-gap: .35rem; }
   .site-head :is(.home-link, .nav-toggle) { padding-inline: .5rem; font-size: .875rem; }
@@ -101,6 +101,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 52rem) {
   .page-grid { display: block; }
   .sidebar { position: static; max-height: 65dvh; margin-block-end: var(--space-3); }
+  /* Match the initial HTML state before the navigation module runs. */
+  body:has(.nav-toggle[aria-expanded="false"]) .sidebar { display: none; }
+  .mobile-nojs-nav { display: block; margin-bottom: var(--space-2); }
   button.nav-toggle:not([hidden]) { display: inline-block; }
 }
 main { min-width: 0; padding-block-end: clamp(var(--space-4), 4vw, 2.5rem); }
@@ -526,3 +529,26 @@ body.studio-editor-active .studio-launch > .note { display: none; }
   .studio-window-link svg { display: none; }
   .studio-window-link { padding-inline: .35rem; }
 }
+
+/* Keyboard navigation and compact studio launch details. */
+.skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 1000; transform: translateY(calc(-100% - 1.5rem)); padding: .65rem 1rem; border: 2px solid #fff; border-radius: .5rem; background: var(--accent); color: #fff; font-weight: 750; text-decoration: none; }
+.skip-link:focus { transform: none; }
+#main-content { min-width: 0; scroll-margin-top: .75rem; }
+#main-content:focus-visible { outline: 2px solid #0b73b3; outline-offset: 3px; }
+.studio-version { color: var(--muted); font-size: var(--text-small); margin: .3rem 0 .55rem; }
+.studio-first-run { margin: .45rem 0; }
+.studio-launch-details { margin: .6rem 0 .85rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: .5rem; background: #fff; }
+.studio-launch-details summary { display: list-item; padding: .65rem 0; min-height: 2.75rem; color: var(--accent); font-weight: 700; cursor: pointer; font-size: var(--text-small); }
+.studio-launch-details p { margin: 0 0 .7rem; }
+body.studio-editor-active .studio-launch-details, body.studio-editor-active .studio-first-run { display: none; }
+
+/* Long won amounts must fit small screens without hiding or truncating numbers. */
+@media (max-width: 23rem) {
+  body[data-page-path^="salary/"] :is(#deductions, #compare) { overflow-wrap: anywhere; }
+  body[data-page-path^="salary/"] :is(section[aria-labelledby="deductions"],section[aria-labelledby="compare"]) table { table-layout: fixed; font-size: .8125rem; }
+  body[data-page-path^="salary/"] :is(section[aria-labelledby="deductions"],section[aria-labelledby="compare"]) :is(th,td) { padding-inline: .15rem; white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+  body[data-page-path^="salary/"] :is(section[aria-labelledby="deductions"],section[aria-labelledby="compare"]) th:first-child { width: 30%; }
+}
+
+/* Reserve the initial money preview row even when its value is empty. */
+.money-display-reserved { display: block; min-height: 1.4em; color: var(--muted); font-size: .85rem; line-height: 1.4; }

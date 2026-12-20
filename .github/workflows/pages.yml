@@ -306,6 +306,16 @@ jobs:
           path: ui-review/
           if-no-files-found: error
           retention-days: 14
+      - name: Exhaustive initial-state UI and lab performance audit
+        if: ${{ !cancelled() && inputs.news_only != true && steps.build.outcome == 'success' }}
+        run: node scripts/site-detail-audit.mjs
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && inputs.news_only != true && steps.build.outcome == 'success' }}
+        with:
+          name: site-detail-audit
+          path: site-detail-audit/
+          if-no-files-found: error
+          retention-days: 14
       - name: News browser audit (Chromium)
         if: inputs.news_only == true
         run: npm run audit
@@ -359,6 +369,15 @@ jobs:
     needs: [deploy, live-audit]
     if: inputs.news_only != true
     uses: ./.github/workflows/site-quality.yml
+    with:
+      expected_revision: ${{ github.sha }}
+    permissions:
+      contents: read
+
+  live-detail:
+    needs: [deploy, live-audit, live-quality]
+    if: inputs.news_only != true
+    uses: ./.github/workflows/site-detail-audit.yml
     with:
       expected_revision: ${{ github.sha }}
     permissions:
