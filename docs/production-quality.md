@@ -9,3 +9,5 @@
 - 기존 PR #19와 #20의 편집기·복구 검사 및 배포와 별도 검증합니다. 이 PR의 검사 성공도 배포 성공을 뜻하지 않습니다.
 
 참조: https://support.google.com/adsense/answer/7299563 · https://developers.google.com/search/docs/appearance/core-web-vitals · https://support.google.com/adsense/answer/48182
+
+- 품질 검사 보고서에 실제 운영 news-data.json의 revision을 함께 기록해 후보 HEAD와 운영 상태를 혼동하지 않습니다. 홈 Google/Naver 소유권 메타 존재도 확인합니다. 스튜디오 7종에는 각각 고유한 사용 예시·결과 확인 방법·검증 범위/제한 및 관련 도구 연결을 추가합니다. 신규 콘텐츠는 후보 브라우저 및 단위 검사 통과 후에만 배포하고 실제 검색 색인/승인은 별도 확인합니다.

@@ -1,5 +1,6 @@
 import { escape, layout, faqHTML } from './pages.mjs';
 import { studioApps, studioPath } from './studio-config.mjs';
+import { studioGuides } from './studio-guides.mjs';
 
 const studioDescription = '사진, PDF, 벡터, 영상, RAW, 출판과 모션 그래픽을 브라우저에서 작업하는 무료 편집 도구 모음입니다.';
 const koreanEditors = new Set(['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft']);
@@ -9,6 +10,14 @@ const faq = [
   ['사진이나 문서를 업로드하나요?', privacy],
   ['누끼 기능도 사용할 수 있나요?', '기존 이미지 배경 제거 도구에서 투명 PNG를 내려받은 뒤 사진·PSD 편집기에 열어 합성할 수 있습니다.'],
 ];
+
+function practicalGuide(app, root) {
+  const guide = studioGuides[app.id];
+  return `<section class="panel studio-example" aria-labelledby="studio-example"><h2 id="studio-example">실제 활용 예시: ${escape(guide.title)}</h2>
+    <p><strong>준비할 파일:</strong> ${escape(guide.input)}</p><ol>${guide.steps.map(step=>`<li>${escape(step)}</li>`).join('')}</ol>
+    <p><strong>결과 확인:</strong> ${escape(guide.verify)}</p><p class="note">${escape(guide.limit)}</p>
+    <p>함께 사용하기: <a href="${root}${guide.related}">${escape(guide.relatedLabel)}</a></p></section>`;
+}
 
 function card(app) {
   return `<a class="studio-card" href="./${app.id}/"><span class="studio-icon" aria-hidden="true">${app.icon}</span><span><strong>${app.name}</strong><small>${app.original}</small><span>${app.description}</span></span><span aria-hidden="true">→</span></a>`;
@@ -34,7 +43,7 @@ export function studioPages(config, notices = {}) {
         <p class="note" data-studio-status role="status">${privacy}</p>
         <div class="studio-editor-wrap" data-studio-wrap hidden><div class="studio-toolbar"><button type="button" data-studio-fullscreen>전체 화면</button><button type="button" data-studio-close>편집기 닫기</button></div><iframe title="${app.name} 편집기" sandbox="allow-scripts allow-downloads" allow="fullscreen; clipboard-read 'none'; clipboard-write 'none'; camera 'none'; microphone 'none'; geolocation 'none'" allowfullscreen data-studio-frame></iframe></div>
       </section><section class="panel"><h2>사용 방법</h2><ol>${app.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol><p class="note">일부 기능은 브라우저 제한과 배포 버전에 따라 사용할 수 없습니다.</p>${app.id === 'filmcraft' ? `<p class="note">FilmCraft는 단일 스레드 웹 환경용으로 수정한 자체 빌드를 사용합니다. 영상 인코딩은 브라우저 내부에서 처리하며 외부 변환 서버를 사용하지 않습니다.</p>` : ''}
-      </section>${faqHTML(appFAQ)}<details class="studio-legal"><summary>오픈소스 라이선스 및 저작권 고지</summary><p>${app.original} v${app.version} · <a href="${release}" rel="noreferrer">원본 릴리스</a>${app.id === 'filmcraft' ? ` · <a href="${root}studio-runtime/${app.id}/${app.version}/local-build.json">자체 빌드 출처 및 해시</a>` : ''}</p>${legal ? `<h3>MIT 라이선스</h3><pre>${escape(legal.license)}</pre><h3>저작권 및 제3자 고지</h3><pre>${escape(legal.notice)}</pre>` : `<p>빌드 시 원본 LICENSE-MIT 및 NOTICE 전문을 포함합니다.</p>`}</details>`,
+      </section>${practicalGuide(app, root)}${faqHTML(appFAQ)}<details class="studio-legal"><summary>오픈소스 라이선스 및 저작권 고지</summary><p>${app.original} v${app.version} · <a href="${release}" rel="noreferrer">원본 릴리스</a>${app.id === 'filmcraft' ? ` · <a href="${root}studio-runtime/${app.id}/${app.version}/local-build.json">자체 빌드 출처 및 해시</a>` : ''}</p>${legal ? `<h3>MIT 라이선스</h3><pre>${escape(legal.license)}</pre><h3>저작권 및 제3자 고지</h3><pre>${escape(legal.notice)}</pre>` : `<p>빌드 시 원본 LICENSE-MIT 및 NOTICE 전문을 포함합니다.</p>`}</details>`,
     }) };
   })];
 }

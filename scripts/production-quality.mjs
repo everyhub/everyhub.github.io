@@ -4,6 +4,7 @@ import { site } from '../site.config.mjs';
 
 const origin = new URL('https://everyhub.github.io');
 const errors = [], warnings = [], inventory = [], performanceSamples = [];
+let deployedRevision = null;
 const fail = (path, message) => errors.push({ path, message });
 const warn = (path, message) => warnings.push({ path, message });
 async function get(path) {
@@ -16,6 +17,9 @@ async function get(path) {
 const browser = await chromium.launch();
 try {
   const parser = await browser.newPage();
+  const snapshot = await (await get('/news-data.json')).json();
+  deployedRevision = snapshot.revision;
+  if (!/^[a-f0-9]{40}$/.test(deployedRevision ?? '')) fail('/news-data.json','Missing deployed revision');
   const robots = await (await get('/robots.txt')).text();
   if (!robots.includes('Sitemap: ' + new URL('/sitemap.xml', origin).href)) fail('/robots.txt', 'Missing sitemap declaration');
   if (/^\s*Disallow:\s*\/\s*$/mi.test(robots)) fail('/robots.txt','Whole-site crawling is disallowed');
@@ -58,6 +62,7 @@ try {
         jsonldValid, jsonldCount:all('script[type="application/ld+json"]').length,
         adCode:all('script[src*="adsbygoogle"], [data-ad-slot], [data-ad-client]').length,
         adsense:content('google-adsense-account'),referrer:content('referrer'),
+        googleVerification:content('google-site-verification'),naverVerification:content('naver-site-verification'),
         privacy:all('a[href]').some(n=>new URL(n.getAttribute('href'),'https://everyhub.github.io'+path).pathname==='/privacy/')};
     }), batch);
     for (const item of parsed) {
@@ -72,6 +77,7 @@ try {
       if (item.referrer!=='no-referrer') warn(path,'Unexpected referrer policy');
       if (item.adCode) fail(path,'Ad delivery code present before explicit approval');
       if (path==='/' && (!item.privacy || item.adsense!==site.adsenseAccount)) fail(path,'Missing privacy link or AdSense ownership verification');
+      if (path==='/' && (!item.googleVerification || !item.naverVerification)) fail(path,'Missing search engine ownership metadata');
       for (const [key,value,map] of [['title',title,titles],['description',description,descriptions]]) {
         if (value && map.has(value)) warn(path,'Duplicate '+key+' with '+map.get(value));
         else if (value) map.set(value,path);
@@ -134,10 +140,10 @@ try {
 finally {
   await browser.close();
   await mkdir('quality-report',{recursive:true});
-  const report={checkedAt:new Date().toISOString(),inventoryCount:inventory.length,inventory,performanceSamples,errors,warnings,
+  const report={checkedAt:new Date().toISOString(),deployedRevision,inventoryCount:inventory.length,inventory,performanceSamples,errors,warnings,
     limitations:'Cold-ish lab samples only; layout-shift sum is not the official session-window CLS. No field INP, AdSense account approval, index counts, actual phone GPU or end-to-end source data validation.'};
   await writeFile('quality-report/site.json',JSON.stringify(report,null,2)+'\n');
-  console.log(JSON.stringify({pages:inventory.length,performanceSamples,errors,warnings},null,2));
+  console.log(JSON.stringify({deployedRevision,pages:inventory.length,performanceSamples,errors,warnings},null,2));
   if(process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY,
     '# Production site quality\n\n- Sitemap pages: '+inventory.length+'\n- Browser samples: '+performanceSamples.length+'\n- Errors: '+errors.length+'\n- Warnings: '+warnings.length+'\n\nSee the JSON artifact for evidence and limitations.\n',{flag:'a'});
 }
