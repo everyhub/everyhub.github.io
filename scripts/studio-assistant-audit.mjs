@@ -17,6 +17,11 @@ async function verifyAssistant({app,page,child}){
   await toggle.click();
   await panel.waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('[data-studio-assistant-panel]').dataset.assistantBusy==='false',null,{timeout:20000});
+  if(app.id==='effectcraft'){
+    const lost=await child.getByText('The graphics device was lost',{exact:true}).isVisible();
+    assert.ok(!lost,'EffectCraft graphics device lost during assistant context; preserve project and diagnose GPU');
+    assert.equal(await panel.getAttribute('data-assistant-ready'),'true','EffectCraft assistant context unavailable');
+  }
   const input=panel.locator('[data-assistant-input]'),analyze=panel.locator('[data-assistant-analyze]'),apply=panel.locator('[data-assistant-apply]');
   const status=panel.locator('[data-assistant-status]');
   const parse=async text=>{await input.fill(text);await analyze.click();};

@@ -97,3 +97,7 @@
 ## 2026-12-21 07:20 KST — 도우미 장시간 검사 중단 후속
 - 운영 main 5d839ab20e22945dd473c71b79f148bdc9ce209f #50636106283 attempt 2 전체 성공(00:03 KST), 운영 UI 전수 5폭 성공. 뉴스 갱신도 성공. PR #27 후보 6a7a637 #50640172178은 단위/7종 소스/빌드 성공, 첫 명시 WebGL2 검사에서 Photo/PDF/Vector/Film/Light/Design 6종 도우미 실제 기능·9회 수명주기 통과(JS heap delta 21,240~61,020 bytes), EffectCraft 기존 가져오기·편집·프로젝트 저장 성공 직후 추가 로그 없이 약 6시간 대기 후 취소. 정확한 대기 API는 미확정. 파서 20,000회 49ms, 100,000회 GC heap delta -3,080 bytes(해당 CI 실측, 전체 WASM/GPU 누수 증명 아님).
 - 도우미 전체 acceptance 180초, EffectCraft inspect 직접 probe 20초, 실제 단계 로그 추가; 기존 명시/일반/부하 audit step 각각 20분 제한. 타임아웃을 성공으로 취급하지 않으며 실제 편집기 동작/개인정보/누수 검사 유지. 새 후보 CI 및 배포 전 완료 금지.
+
+## 2026-12-21 — EffectCraft GPU 장치 소실 진단
+- 후보 591fc93 #50687998049: 단위/7종 소스/빌드/대표 UI/5폭 1,335 캡처 모두 정상(전수 오류·findings 0). 명시 WebGL2 audit에서 나머지 6종 도우미 성공, EffectCraft 실제 가져오기·편집·저장 성공 직후 도우미 context 15초 대기 및 직접 선택 조회 20초 timeout. artifact 17391083271의 effectcraft-failure.png 실제 시각 확인: upstream 'The graphics device was lost', 'GPU device lost (Destroyed): Device was destroyed.' 및 Save Project/Reload 안내 표시. 원본 고정 c9339144의 apps/effectcraft-web/src/api.rs는 request를 큐에 넣고 repaint, 프레임마다 poll_replies로 Promise를 완료함. GPU 소실 후 응답 불가와 일치하지만 장치 소실의 원인 미확정.
+- 동일한 Chromium 렌더러/기존 실제 파일·도우미 기능·메모리 검사 유지, EffectCraft 시작 전 기존 Chromium 프로세스 종료 및 새 프로세스 시작(이전 6종과 GPU 프로세스 격리). 도우미 context 직후 GPU 소실 화면 및 ready 상태를 명시 검사하여 조기 실패. 장치 소실 재현 여부 검증 필요; 이 변경은 진단/격리이지 제품 GPU 결함 해결 증명이 아님. 실제 작업 자동 재실행/자동 reload 금지. 운영 main은 정상, PR #27 병합 보류.

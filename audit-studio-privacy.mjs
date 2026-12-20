@@ -55,7 +55,8 @@ async function readAsset(path) {
     throw new Error('Live asset HTTP ' + response.status + ': ' + path);
   }
 }
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
+const launchBrowser = () => chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
+let browser = await launchBrowser();
 const failures = [];
 const recordFailure = (app, stage, error) => {
   const message = `${app} ${stage}: ${String(error?.message ?? error)}`;
@@ -75,6 +76,13 @@ try {
     }
   }
   for (const app of studioApps.filter(app => !diagnosticEditor || app.id === diagnosticEditor)) {
+    // A context does not isolate Chromium's GPU process. Keep the motion-graphics
+    // device-loss diagnostic independent of the six preceding GPU workloads.
+    if (app.id === 'effectcraft' && !diagnosticEditor) {
+      await browser.close();
+      browser = await launchBrowser();
+      console.log('Studio EffectCraft: fresh Chromium/GPU process (same renderer and acceptance requirements)');
+    }
     const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
     const requests = [], violations = [], runtimeErrors = [], consoleErrors = [], failedRequests = [], finishedRequests = [];
