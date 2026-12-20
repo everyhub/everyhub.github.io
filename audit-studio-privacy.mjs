@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 import { studioApps, studioWebglEditors } from './src/studio-config.mjs';
 import { waitForExportJob } from './scripts/wait-for-export-job.mjs';
 import { verifyStudioFileOperations } from './scripts/studio-file-operations.mjs';
+import { performanceFailures } from './scripts/studio-performance.mjs';
 
 const dist = resolve('dist');
 const temp = await mkdtemp(join(tmpdir(), 'studio-privacy-'));
@@ -28,6 +29,7 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404); res.end(); }
 });
 const live = process.env.STUDIO_AUDIT_LIVE === '1';
+const stress = process.env.STUDIO_AUDIT_STRESS === '1';
 const diagnosticEditor = process.env.STUDIO_AUDIT_EDITOR;
 if (diagnosticEditor && process.env.CI) throw Error('Editor filtering is for local diagnosis only');
 if (diagnosticEditor && !studioApps.some(app => app.id === diagnosticEditor)) throw Error('Unknown diagnostic editor');
@@ -202,8 +204,16 @@ try {
         preparedBytes: document.querySelector('[data-studio-wrap]').dataset.studioPreparedBytes ?? null,
         jsHeapBytes: performance.memory?.usedJSHeapSize ?? null
       }));
+      if (manifest.assets.every(asset => Number.isSafeInteger(asset.bytes))) {
+        assert.equal(Number(wrapper.preparedBytes), manifest.assets.reduce((n,a)=>n+a.bytes,0));
+        const guarded = await page.evaluate(() => { const e = new Event('beforeunload', {cancelable:true}); window.dispatchEvent(e); return e.defaultPrevented; });
+        assert.ok(guarded, app.id + ': active editor missing work-loss warning');
+      }
       const transfer = await Promise.all(transferSamples);
-      console.log('Studio performance: ' + JSON.stringify({ target: live ? 'production' : 'local', editor: app.id, renderer: compatibility ? 'webgl2-compatibility' : 'default', pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes }));
+      const sample = { target: live ? 'production' : 'local', editor: app.id, renderer: compatibility ? 'webgl2-compatibility' : 'default', pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes };
+      console.log('Studio performance: ' + JSON.stringify(sample));
+      const budgetFailures = performanceFailures(sample);
+      if (budgetFailures.length) recordFailure(app.id, 'CI performance ceiling', budgetFailures.join('; '));
       const isolation = await child.evaluate(() => {
         const denied = fn => { try { fn(); return false; } catch { return true; } };
         return { origin: self.origin === 'null', parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),
@@ -292,10 +302,10 @@ try {
       assert.ok(Object.values(result).every(Boolean), app.id + ': offline guard failed');
       // The source-build acceptance gate performs real operations in all editors.
       if (requireSource && !['filmcraft','effectcraft'].includes(app.id)) {
-        await verifyStudioFileOperations({ app, page, child, temp });
+        await verifyStudioFileOperations({ app, page, child, temp, stress });
       } else if (app.id === 'photocraft' && await page.locator('[data-studio-window]').count()) {
         const fixture = join(temp, 'privacy-photo.png');
-        execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'color=c=blue:s=64x48', '-frames:v', '1', '-threads', '1', fixture], { stdio: 'ignore' });
+        execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', stress ? 'testsrc2=s=2048x1536:r=1' : 'color=c=blue:s=64x48', '-frames:v', '1', '-threads', '1', fixture], { stdio: 'ignore' });
         // Exercise the native egui web UI, not just a synthetic File/Blob conversion.
         await child.locator('canvas').first().focus();
         const chooserPromise = page.waitForEvent('filechooser', { timeout: 15000 });
@@ -319,8 +329,8 @@ try {
         const psd = bytes.subarray(0, 4).toString() === '8BPS';
         const png = bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
         assert.ok(psd || png, 'PhotoCraft export signature invalid');
-        assert.equal(psd ? bytes.readUInt32BE(14) : bytes.readUInt32BE(20), 48);
-        assert.equal(psd ? bytes.readUInt32BE(18) : bytes.readUInt32BE(16), 64);
+        assert.equal(psd ? bytes.readUInt32BE(14) : bytes.readUInt32BE(20), stress ? 1536 : 48);
+        assert.equal(psd ? bytes.readUInt32BE(18) : bytes.readUInt32BE(16), stress ? 2048 : 64);
         console.log('PhotoCraft actual offline PNG open/save PASS: ' + bytes.length + ' bytes');
       }
       if (app.id === 'effectcraft') {
@@ -344,7 +354,7 @@ try {
       }
       if (app.id === 'filmcraft') {
         const fixture = join(temp, 'privacy.mp4');
-        execFileSync('ffmpeg', ['-y','-f','lavfi','-i','color=c=blue:s=128x96:r=12','-t','1','-c:v','libx264','-pix_fmt','yuv420p',fixture], { stdio: 'ignore' });
+        execFileSync('ffmpeg', ['-y','-f','lavfi','-i',stress ? 'testsrc2=s=1280x720:r=24' : 'color=c=blue:s=128x96:r=12','-t',stress ? '2' : '1','-c:v','libx264','-pix_fmt','yuv420p',fixture], { stdio: 'ignore' });
         const bytes = [...await readFile(fixture)];
         await child.evaluate(async bytes => {
           const imported = await filmcraft.importFiles([new File([new Uint8Array(bytes)], 'privacy.mp4', { type: 'video/mp4' })]);
@@ -356,9 +366,10 @@ try {
         // Probe the independent Motion JPEG encoder as well, to identify a usable local alternative.
         for (const [format, extension, codec] of [['h264', 'mp4', 'h264'], ['mjpeg', 'mov', 'mjpeg']]) {
           try {
+            const exportStart = performance.now();
             const path = '/exports/privacy.' + extension;
-            const started = await child.evaluate(async ({ format, path }) =>
-              filmcraft.execute('file.exportMedia', { format, path, bitrateKbps: 400, audio: false }), { format, path });
+            const started = await child.evaluate(async ({ format, path, bitrateKbps }) =>
+              filmcraft.execute('file.exportMedia', { format, path, bitrateKbps, audio: false }), { format, path, bitrateKbps: stress ? 2500 : 400 });
             const completed = await waitForExportJob(() => child.evaluate(() => filmcraft.execute('jobs.list')), started.job);
             assert.ok(completed?.finished && completed.result && !completed.result.error,
               'FilmCraft export job failed: ' + JSON.stringify(completed));
@@ -375,7 +386,12 @@ try {
             execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', output, '-map', '0:v:0', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 60000 });
             const video = info.streams.find(stream => stream.codec_type === 'video');
             assert.ok(Number(video.duration) > 0, 'Exported video has no positive duration');
-            console.log('FilmCraft actual offline ' + format + ' export PASS: ' + JSON.stringify({ bytes: exported.length, frames: completed.result.frames, codec: video.codec_name, width: video.width, height: video.height, duration: video.duration }));
+            if (stress) {
+              assert.equal(video.width,1280); assert.equal(video.height,720);
+              assert.equal(completed.result.frames,48);
+              assert.ok(Math.abs(Number(video.duration)-2)<0.05);
+            }
+            console.log('FilmCraft actual offline ' + format + ' export PASS: ' + JSON.stringify({ stress, elapsedMs: Math.round(performance.now()-exportStart), bytes: exported.length, frames: completed.result.frames, codec: video.codec_name, width: video.width, height: video.height, duration: video.duration }));
           } catch (error) { recordFailure(app.id, format + ' export', error); }
         }
       }
@@ -391,6 +407,10 @@ try {
       assert.equal(await iframe.getAttribute('src'), null, app.id + ': editor not closed');
       assert.ok(await page.locator('[data-studio-wrap]').isHidden());
       if (wrapper.preparedBytes !== null) assert.equal(await page.locator('[data-studio-wrap]').getAttribute('data-studio-prepared-bytes'), '0', app.id + ': retained prepared asset references');
+      if (manifest.assets.every(asset => Number.isSafeInteger(asset.bytes))) {
+        assert.equal(await page.evaluate(() => { const e = new Event('beforeunload',{cancelable:true}); window.dispatchEvent(e); return e.defaultPrevented; }),false);
+        console.log('Studio work-loss warning lifecycle PASS: ' + app.id);
+      }
       // Check detached wrapper in a fresh context so work state and window opener are not shared.
       if (await page.locator('[data-studio-window]').count()) {
         await context.setOffline(false);

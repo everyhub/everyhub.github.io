@@ -3,7 +3,7 @@ import { studioApps, studioPath, studioWebglEditors } from './studio-config.mjs'
 
 const studioDescription = '사진, PDF, 벡터, 영상, RAW, 출판과 모션 그래픽을 브라우저에서 작업하는 무료 편집 도구 모음입니다.';
 const koreanEditors = new Set(['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft']);
-const privacy = '작업 파일은 격리된 편집기에서 처리됩니다. 직접 클립보드 접근은 차단하며, 초기화 시 검증된 프로그램 자원을 불러옵니다. 편집기는 별도의 브라우저 격리 영역에서 실행되므로 자동 저장이나 작업 복구를 기대하지 말고 창을 닫기 전에 파일을 직접 내려받으세요.';
+const privacy = '작업 파일은 격리된 편집기에서 처리됩니다. 직접 클립보드 접근은 차단하며, 초기화 시 검증된 프로그램 자원을 불러옵니다. 편집기는 별도의 브라우저 격리 영역에서 실행되므로 자동 저장이나 작업 복구를 기대하지 말고 창을 닫거나 새로고침하기 전에 파일을 직접 내려받으세요. 열려 있는 편집기의 창 종료 경고는 브라우저가 허용하는 경우에만 표시되며, 강제 종료나 메모리 부족에 따른 작업 손실을 방지할 수는 없습니다.';
 const faq = [
   ['설치가 필요한가요?', '편집기를 열면 해당 프로그램을 처음 불러옵니다. 최신 데스크톱 브라우저와 충분한 메모리를 권장합니다.'],
   ['사진이나 문서를 업로드하나요?', privacy],
@@ -46,7 +46,7 @@ export function studioPages(config, notices = {}) {
     return { path, ...(detached ? { noindex: true } : {}), html: layout({
       config, title: `${app.name} | 크리에이티브 스튜디오`, description: app.description, path, root, localOnly: true, networkless: false, application: app.name, faq: appFAQ, script: 'studio-browser.mjs', ...(detached ? { robots: 'noindex,nofollow', adFree: true } : {}),
       main: `<section class="panel studio-hero studio-workspace"><div class="studio-launch"><p><a href="${root}studio/">← 크리에이티브 스튜디오</a></p><h1>${app.name}</h1><p>${app.description}</p>
-        <p class="note">오픈소스 ${app.original} v${app.version} · 처음 실행 시 다운로드와 초기화에 시간이 걸릴 수 있습니다.</p>
+        <p class="note">오픈소스 ${app.original} v${app.version} · 처음 실행 시 다운로드와 초기화에 시간이 걸릴 수 있습니다. 대용량 작업 전에는 다른 편집기 창을 닫고, 작업 중에는 결과를 주기적으로 다운로드하세요.</p>
         <div class="studio-launch-buttons" role="group" aria-label="현재 페이지에서 편집기 열기"><button type="button" data-studio-open data-editor="${root}studio-runtime/${app.id}/${app.version}/editor.html">편집기 열기</button>${koreanEditors.has(app.id) ? `<button type="button" class="studio-secondary" data-studio-open data-studio-language="ko">한국어로 열기</button>` : ''}${studioWebglEditors.has(app.id) ? `<button type="button" class="studio-compatible" data-studio-open data-studio-renderer="webgl">그래픽 호환 모드 (WebGL2)</button>` : ''}</div>
         ${koreanEditors.has(app.id) ? `<p class="note">원본의 한국어 UI를 사용하며 글꼴과 번역 범위에 따라 영어가 표시될 수 있습니다.</p>` : `<p class="note">현재 원본은 영어 UI로 제공됩니다. 아래 한국어 사용 방법을 참고하세요.</p>`}${studioWebglEditors.has(app.id) ? `<p class="note">일반 열기는 하드웨어 WebGPU를 확인하고, 지원이 없거나 소프트웨어 어댑터이면 WebGL2 호환 모드를 사용합니다. 그래픽 연결에 문제가 생기면 저장한 뒤 WebGL2 호환 모드로 다시 열어 주세요.</p>` : ''}
         ${detached ? `<p class="note">광고 없는 독립 작업 창입니다. <a href="../">일반 편집기 페이지로 돌아가기</a></p>` : windowActions(app)}</div><button type="button" data-studio-cancel hidden>불러오기 취소</button><p class="note studio-status" data-studio-status role="status">${privacy}</p>${app.id === 'photocraft' ? `<p class="note studio-prefs-note">환경 설정은 현재 창의 메모리에만 보관됩니다. 창을 닫으면 초기화됩니다.</p>` : ''}
