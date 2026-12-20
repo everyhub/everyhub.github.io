@@ -5,8 +5,6 @@ import { createServer } from 'node:http';
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices, errors, firefox, webkit } from 'playwright';
-import { adminTimeline, sortAdminTimeline } from './src/admin-log.mjs';
-import activeWork from './src/admin-now.json' with { type: 'json' };
 import { newsFeeds, newsSections } from './src/news-config.mjs';
 import { examplePages, medianPages } from './src/navigation.mjs';
 import { salaries, salaryPath } from './src/pages.mjs';
@@ -58,8 +56,13 @@ const publicRoutes = live ? await liveInventory(live) : [];
 const newsRoutes = ['/news/', ...newsSections.map(({ path }) => '/' + path)];
 const noindexRoutes = new Set([...newsRoutes, ...salaries.map((salary) => '/' + salaryPath(salary)),
   ...[...examplePages, ...medianPages].map(({ path }) => '/' + path)]);
-const inventory = live ? [...new Set([...publicRoutes, ...noindexRoutes,
-  '/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/background-removal/'])]
+const detachedRoutes = live ? (await Promise.all(studioApps.map(async app => {
+  const path = '/' + app.path + 'window/';
+  const response = await fetch(new URL(path, live), { redirect: 'error', signal: AbortSignal.timeout(15000) });
+  return response.ok ? path : null;
+}))).filter(Boolean) : [];
+const inventory = live ? [...new Set([...publicRoutes, ...noindexRoutes, ...detachedRoutes,
+  '/assets/background-removal/'])]
   : (await readdir(dist, { recursive: true })).map((path) => path.split(sep).join('/')).filter((path) => /(^|\/)index\.html$/.test(path))
     .map((path) => '/' + path.replace(/index\.html$/, ''));
 const routes = newsOnly ? newsRoutes :
@@ -131,7 +134,20 @@ async function liveInventory(site) {
 }
 
 async function checkLinks(page, origin) {
-  const removed = /^\/(?:about|contact|report-error)(?:\/|$)/;
+  const removed = /^\/(?:about|contact|report-error|ops-7f3a9c2d)(?:\/|$)/;
+  // The user retired the public management UI. Verify both historical addresses
+  // and its browser asset are absent rather than silently skipping their tests.
+  for (const path of ['/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/admin-browser.mjs']) {
+    try {
+      if (live) {
+        const response = await fetch(new URL(path, origin), { redirect:'manual', signal:AbortSignal.timeout(15000) });
+        if (![404,410].includes(response.status)) issues.push({ route:path, width:'HTML', message:'Retired management resource still published: HTTP '+response.status });
+      } else {
+        const file = resolve(dist, '.' + path + (path.endsWith('/') ? 'index.html' : ''));
+        if (await stat(file).then(()=>true, error=>{ if(error.code==='ENOENT')return false; throw error; })) issues.push({ route:path, width:'HTML', message:'Retired management resource generated' });
+      }
+    } catch(error) { issues.push({ route:path, width:'HTML', message:'Retirement check failed: '+error.message }); }
+  }
   const pages = new Map();
   const sitemap = new Set(live ? publicRoutes : [...(await readFile(join(dist, 'sitemap.xml'), 'utf8'))
     .matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname));
@@ -174,6 +190,13 @@ async function checkLinks(page, origin) {
     for (const [path, data] of parsed) pages.set(path, { ...data, fragments: new Set(data.fragments) });
   }
   const canonical = pages.get('/')?.canonical && new URL(pages.get('/').canonical);
+  for (const app of studioApps) {
+    const path = '/' + app.path + 'window/';
+    if (!live || pages.has(path)) {
+      const entry = pages.get(path);
+      if (!entry || entry.robots !== 'noindex,nofollow' || entry.hasAds || sitemap.has(path)) issues.push({ route: path, width: 'HTML', message: 'Detached editor must be ad-free and excluded from sitemap' });
+    }
+  }
   if (canonical) for (const path of noindexRoutes) {
     const entry = pages.get(path);
     const expected = new URL('.' + path, canonical);
@@ -489,10 +512,18 @@ async function auditViewport(origin) {
           const standalone = location.pathname === '/assets/background-removal/';
           if (document.querySelectorAll('h1').length !== 1 || (!standalone && !document.querySelector('.site-foot a'))) found.push('Missing or duplicate heading/footer');
           const controls = document.querySelectorAll(standalone ? '#refineNum, #bgColor' :
-            '.site-head :is(button, .home-link, .play-head-link), main :is(button, .button, select, input:not([type=checkbox], [type=radio], [type=range]))');
+            '.site-head :is(button, .home-link, .studio-head-link), main :is(button, .button, .studio-window-link, select, input:not([type=checkbox], [type=radio], [type=range]))');
           for (const control of controls) {
             const { width, height } = control.getBoundingClientRect();
             if (width > 0 && height > 0 && height < 43.75) found.push('Control under 44px: ' + (control.id || control.name || control.textContent.trim()));
+          }
+          if (!standalone) {
+            if ([...document.querySelectorAll('.site-head a')].some(link => new URL(link.href).pathname.startsWith('/play/'))) found.push('Play link in top header');
+            const header = [...document.querySelectorAll('.site-head :is(a,button)')].map(node => node.getBoundingClientRect()).filter(r=>r.width&&r.height);
+            for (let i=0;i<header.length;i++) for (let j=i+1;j<header.length;j++) {
+              const x=header[i], y=header[j];
+              if (Math.min(x.right,y.right)-Math.max(x.left,y.left)>1 && Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1) found.push('Header controls overlap');
+            }
           }
           const images = [...document.querySelectorAll('img[src]')].filter((img) => img.complete && !img.naturalWidth);
           if (images.length) found.push('Broken image: ' + images.map((img) => img.getAttribute('src')).join(', '));
@@ -506,7 +537,31 @@ async function auditViewport(origin) {
         } else if (studioApps.some(app => '/' + app.path === route)) {
           const frame = page.locator('[data-studio-frame]');
           if (await frame.getAttribute('src') || await frame.getAttribute('sandbox') !== 'allow-scripts allow-downloads') issue('Editor should load on demand in isolated sandbox');
-          cases++;
+          const windowIssues = await page.evaluate(() => {
+            const issues = [];
+            const rows = [...document.querySelectorAll('.studio-window-row')];
+            const korean = !!document.querySelector('[data-studio-language="ko"]');
+            const webgl = !!document.querySelector('[data-studio-renderer="webgl"]');
+            const expected = ['default', ...(korean ? ['ko'] : []), ...(webgl ? ['webgl'] : []), ...(webgl && korean ? ['ko-webgl'] : [])];
+            if (rows.map(row=>row.dataset.windowGroup).join(',') !== expected.join(',')) issues.push('Studio launch group missing');
+            for (const row of rows) {
+              const links = [...row.querySelectorAll('.studio-window-link')];
+              const id = row.dataset.windowGroup;
+              if (links.length !== 2) { issues.push('Studio window and tab pair missing'); continue; }
+              const [popup,tab] = links;
+              const x=popup.getBoundingClientRect(), y=tab.getBoundingClientRect();
+              if (y.left-x.right < 6 || Math.abs(x.top-y.top)>1 || Math.abs(x.height-y.height)>1) issues.push('Studio launch targets not aligned or spaced');
+              for (const link of links) {
+                const url = new URL(link.href);
+                if (!url.pathname.endsWith('/window/') || url.searchParams.get('open')!=='1' || url.searchParams.has('lang')!==id.includes('ko') ||
+                  url.searchParams.has('renderer')!==id.includes('webgl') || link.target!=='_blank' || !link.rel.includes('noopener') || !link.getAttribute('aria-label')) issues.push('Studio window launch route or accessible name incorrect');
+              }
+              if (!popup.hasAttribute('data-studio-window') || tab.hasAttribute('data-studio-window')) issues.push('Studio native new tab fallback incorrect');
+            }
+            return issues;
+          });
+          caseFailures(windowIssues);
+          cases += 2;
         }
         const aligned = route === '/assets/background-removal/' || await page.evaluate(() => {
           const edge = (selector) => document.querySelector(selector).getBoundingClientRect();
@@ -523,6 +578,7 @@ async function auditViewport(origin) {
           const sidebar = page.locator('.sidebar');
           const toggle = page.locator('.nav-toggle');
           if (await toggle.isVisible()) await toggle.click();
+          if (!await sidebar.locator('.nav-category summary').filter({hasText:'놀이'}).count()) issue('Play category removed from sidebar');
           const categories = sidebar.locator('.nav-category > details');
           for (const category of await categories.all()) {
             const summary = category.locator('summary');
@@ -660,82 +716,6 @@ async function auditViewport(origin) {
             issue('Incorrect active calendar year');
           }
           cases++;
-        }
-        if (route === '/ops-7f3a9c2d/') {
-          const evidence = page.locator('#official-value-evidence');
-          const group = evidence.locator('details').first();
-          await group.locator('summary').click();
-          if (!await group.getByRole('link', { name: '기관 원문' }).first().isVisible() ||
-              !/2026-01-01/.test(await group.textContent()) || await overflow() > 1) {
-            issue('Official value evidence is missing or overflows');
-          }
-          cases++;
-          const activePanel = page.locator('section[aria-labelledby="admin-now-title"]');
-          const titles = await activePanel.getByRole('heading', { level: 3 }).allTextContents();
-          const activeTitles = [...activeWork].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(({ title }) => title);
-          if (!await activePanel.locator('#admin-now-title').isVisible() || JSON.stringify(titles) !== JSON.stringify(activeTitles) ||
-              (!activeWork.length && !await activePanel.getByText('현재 진행 중인 작업 없음', { exact: true }).isVisible())) {
-            issue('Incorrect admin active work');
-          }
-          const expected = sortAdminTimeline(adminTimeline);
-          const rows = page.locator('.admin-timeline tbody > tr[id]');
-          const actual = await rows.evaluateAll((nodes) => nodes.map((row) => ({
-            id: row.id,
-            text: Array.from(row.cells).slice(0, 5).map((cell) => {
-              const node = cell.cloneNode(true);
-              node.querySelector('.admin-cell-label')?.remove();
-              return node.textContent.trim();
-            }),
-            links: Array.from(row.cells[5].querySelectorAll('a'), (link) => link.href),
-            items: Array.from(row.nextElementSibling.querySelectorAll('.admin-audit-items > li'), (item) => ({
-              status: item.dataset.auditStatus,
-              requirement: item.firstChild.nextSibling.textContent.trim().replace(/^—\s*/, ''),
-              note: item.querySelector('p').textContent.trim(),
-              links: Array.from(item.querySelectorAll('a'), (link) => link.href),
-            })),
-          })));
-          const reference = expected.map(({ id, time, request, reflection, status, reason, links, items }) => ({
-            id, text: [time, request, reflection, status, reason ?? '—'], links: links.map((link) => new URL(link).href),
-            items: items.map(({ status, requirement, evidence, reason, links }) => ({
-              status, requirement, note: evidence ?? reason, links: links.map((link) => new URL(link).href),
-            })),
-          }));
-          if (JSON.stringify(actual) !== JSON.stringify(reference)) issue('Live audit timeline differs from exported audit data');
-          const details = page.locator('[data-request-id="writing-tools"]');
-          await details.locator('summary').click();
-          const list = details.locator('.admin-audit-items');
-          if (!await list.isVisible() || await overflow() > 1 || (width === 1440 && (await list.boundingBox()).width < 360)) {
-            issue('Admin audit details are hidden, cramped or overflow');
-          }
-          const brokenLinks = await page.locator('.admin-evidence-links a:visible').evaluateAll((links) => links.some((link) => {
-            const range = document.createRange();
-            range.selectNodeContents(link);
-            return range.getClientRects().length !== 1 || link.textContent.includes('/');
-          }));
-          if (brokenLinks) issue('Admin evidence is not displayed as short, single-line labels');
-          const filters = page.getByRole('group', { name: '타임라인 상태 필터' });
-          for (const status of ['진행중', '대기', '부분', '미확인', '실패', '완료', '제외', '전체']) {
-            const button = filters.getByRole('button', { name: status, exact: true });
-            await button.click();
-            const visible = await rows.evaluateAll((nodes) => nodes.filter((row) => !row.hidden).map((row) => row.id));
-            const referenceIds = expected.filter((row) => status === '전체' || row.status === status).map(({ id }) => id);
-            if (JSON.stringify(visible) !== JSON.stringify(referenceIds) ||
-                await rows.evaluateAll((nodes) => nodes.some((row) => row.hidden !== row.nextElementSibling.hidden ||
-                  row.hidden !== (getComputedStyle(row).display === 'none') ||
-                  row.hidden !== (getComputedStyle(row.nextElementSibling).display === 'none'))) ||
-                await button.getAttribute('aria-pressed') !== 'true' ||
-                await filters.getByRole('button', { pressed: true }).count() !== 1 ||
-                await overflow() > 1) issue('Admin timeline filter mismatch: ' + status);
-            cases++;
-          }
-          cases += 3;
-        }
-        if (route === '/ops-7f3a9c2d/recommendations/') {
-          if (!await page.getByText(/한 번에 최대 1건/).isVisible() ||
-              !await page.getByRole('heading', { name: /^최근 점검:/ }).isVisible()) issue('Automatic feature selection criteria or review outcome missing');
-          const cards = page.locator('.proposal-card');
-          if (await cards.count() < 3 || !await cards.first().getByText('왜 필요하나요?', { exact: true }).isVisible()) issue('Missing proposal detail');
-          cases += 2;
         }
         if (newsSections.some(({ path }) => '/' + path === route)) {
           const articles = page.locator('[data-news-source]');

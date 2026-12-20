@@ -16,5 +16,8 @@ test('every studio editor has a unique practical example with result verificatio
     assert.ok(html.includes(guide.limit));
     assert.ok(html.includes('href="../../'+guide.related+'"'));
     assert.equal(guide.steps.length,3);
+    assert.ok(!pages.find(p=>p.path===app.path+'window/').html.includes('class="panel studio-example"'));
+    assert.ok(html.includes('data-studio-window'));
+    assert.ok(html.includes('studio-window-groups'));
   }
 });

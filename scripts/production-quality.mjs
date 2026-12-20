@@ -1,6 +1,9 @@
 import { chromium, devices } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { site } from '../site.config.mjs';
+import { studioGuides } from '../src/studio-guides.mjs';
+import { studioApps } from '../src/studio-config.mjs';
+const expectedRevision = process.env.SITE_QUALITY_EXPECTED_REVISION || '';
 
 const origin = new URL('https://everyhub.github.io');
 const errors = [], warnings = [], inventory = [], performanceSamples = [];
@@ -20,6 +23,7 @@ try {
   const snapshot = await (await get('/news-data.json')).json();
   deployedRevision = snapshot.revision;
   if (!/^[a-f0-9]{40}$/.test(deployedRevision ?? '')) fail('/news-data.json','Missing deployed revision');
+  if (expectedRevision && deployedRevision !== expectedRevision) fail('/news-data.json','Deployed revision mismatch: expected '+expectedRevision+', received '+deployedRevision);
   const robots = await (await get('/robots.txt')).text();
   if (!robots.includes('Sitemap: ' + new URL('/sitemap.xml', origin).href)) fail('/robots.txt', 'Missing sitemap declaration');
   if (/^\s*Disallow:\s*\/\s*$/mi.test(robots)) fail('/robots.txt','Whole-site crawling is disallowed');
@@ -62,6 +66,9 @@ try {
         jsonldValid, jsonldCount:all('script[type="application/ld+json"]').length,
         adCode:all('script[src*="adsbygoogle"], [data-ad-slot], [data-ad-client]').length,
         adsense:content('google-adsense-account'),referrer:content('referrer'),
+        guideHeading:doc.querySelector('.studio-example h2')?.textContent?.trim() ?? '',
+        guideLink:doc.querySelector('.studio-example a')?.getAttribute('href') ?? '',
+        guideSteps:all('.studio-example ol li').length,
         googleVerification:content('google-site-verification'),naverVerification:content('naver-site-verification'),
         privacy:all('a[href]').some(n=>new URL(n.getAttribute('href'),'https://everyhub.github.io'+path).pathname==='/privacy/')};
     }), batch);
@@ -76,12 +83,26 @@ try {
       if (!item.csp.includes("object-src 'none'") || !item.csp.includes("base-uri 'none'")) fail(path,'Missing CSP object/base restriction');
       if (item.referrer!=='no-referrer') warn(path,'Unexpected referrer policy');
       if (item.adCode) fail(path,'Ad delivery code present before explicit approval');
+      const studio = studioApps.find(app=>path==='/'+app.path);
+      if (studio && (expectedRevision || item.guideHeading)) {
+        const guide=studioGuides[studio.id];
+        if (item.guideHeading!=='실제 활용 예시: '+guide.title || item.guideSteps!==guide.steps.length || new URL(item.guideLink,expected).pathname!=='/'+guide.related) fail(path,'Missing or incorrect practical guide');
+      }
       if (path==='/' && (!item.privacy || item.adsense!==site.adsenseAccount)) fail(path,'Missing privacy link or AdSense ownership verification');
       if (path==='/' && (!item.googleVerification || !item.naverVerification)) fail(path,'Missing search engine ownership metadata');
       for (const [key,value,map] of [['title',title,titles],['description',description,descriptions]]) {
         if (value && map.has(value)) warn(path,'Duplicate '+key+' with '+map.get(value));
         else if (value) map.set(value,path);
       }
+    }
+  }
+  if (expectedRevision) {
+    for (const app of studioApps) {
+      if (!paths.includes('/'+app.path)) fail('/sitemap.xml','Studio guide page missing: '+app.id);
+      if (paths.includes('/'+app.path+'window/')) fail('/sitemap.xml','Detached workspace must not be indexed: '+app.id);
+    }
+    for (const path of new Set(Object.values(studioGuides).map(g=>g.related))) {
+      try { await get('/'+path); } catch(error) { fail('/'+path,'Guide related link failed: '+error.message); }
     }
   }
   await get('/privacy/');
@@ -140,7 +161,7 @@ try {
 finally {
   await browser.close();
   await mkdir('quality-report',{recursive:true});
-  const report={checkedAt:new Date().toISOString(),deployedRevision,inventoryCount:inventory.length,inventory,performanceSamples,errors,warnings,
+  const report={checkedAt:new Date().toISOString(),deployedRevision,expectedRevision:expectedRevision||null,inventoryCount:inventory.length,inventory,performanceSamples,errors,warnings,
     limitations:'Cold-ish lab samples only; layout-shift sum is not the official session-window CLS. No field INP, AdSense account approval, index counts, actual phone GPU or end-to-end source data validation.'};
   await writeFile('quality-report/site.json',JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({deployedRevision,pages:inventory.length,performanceSamples,errors,warnings},null,2));

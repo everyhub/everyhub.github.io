@@ -1,4 +1,5 @@
 export const studioPath = 'studio/';
+export const studioWebglEditors = new Set(['photocraft', 'vectorcraft', 'designcraft']);
 
 export const studioApps = [
   { id: 'photocraft', version: '0.24.6', sha256: '70021a1f6c209a2aed6f408faa65baafe6c84981c2ad9200513ebeefaa9348d8', name: '사진·PSD 편집', original: 'PhotoCraft', icon: '◐', description: '레이어, 마스크, 색상 보정, 글자와 PSD 파일을 편집합니다.', steps: ['파일 → 열기로 사진이나 PSD를 엽니다.', '레이어를 복제하고 색상, 크기 또는 마스크를 조정합니다.', '파일 저장 또는 내보내기로 결과를 내려받습니다.'] },

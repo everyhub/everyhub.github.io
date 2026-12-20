@@ -11,3 +11,6 @@
 참조: https://support.google.com/adsense/answer/7299563 · https://developers.google.com/search/docs/appearance/core-web-vitals · https://support.google.com/adsense/answer/48182
 
 - 품질 검사 보고서에 실제 운영 news-data.json의 revision을 함께 기록해 후보 HEAD와 운영 상태를 혼동하지 않습니다. 홈 Google/Naver 소유권 메타 존재도 확인합니다. 스튜디오 7종에는 각각 고유한 사용 예시·결과 확인 방법·검증 범위/제한 및 관련 도구 연결을 추가합니다. 신규 콘텐츠는 후보 브라우저 및 단위 검사 통과 후에만 배포하고 실제 검색 색인/승인은 별도 확인합니다.
+
+- 일반 main 배포 후 live-audit 성공에 이어 live-quality를 필수 실행합니다. 배포 SHA 일치, 7종 실용 가이드 및 관련 링크, 분리 창 사이트맵 제외를 확인합니다. PR의 기존 운영 baseline은 아직 미배포된 콘텐츠를 요구하지 않으며 후보 단위/전체 브라우저 검사는 유지합니다.
+- 720p 24fps 2초 합성 영상 및 2048×1536 이미지의 검증 범위를 가이드에 반영했습니다. 광고 승인·색인·실사용자 지표는 미확인입니다.

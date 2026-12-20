@@ -99,7 +99,7 @@ function footer(payroll, root, home) {
 export const adsenseVerificationMeta = ({ adsenseAccount }) => adsenseAccount
   ? `<meta name="google-adsense-account" content="${escape(adsenseAccount)}">` : '';
 
-export function layout({ config, title, description, path, root, main, faq, calculator = false, application, script, payroll = false, localOnly = false, networkless = false, robots = '' }) {
+export function layout({ config, title, description, path, root, main, faq, calculator = false, application, script, payroll = false, localOnly = false, networkless = false, robots = '', adFree = false }) {
   const privatePage = localOnly || path.startsWith('tools/');
   const canonical = new URL(path, config.baseURL).href;
   const shareImage = escape(new URL(brandAssets + 'og.png', config.baseURL).href);
@@ -151,19 +151,18 @@ export function layout({ config, title, description, path, root, main, faq, calc
   <link rel="apple-touch-icon" href="${root}${brandAssets}icon-180.png" sizes="180x180">
   <link rel="manifest" href="${root}${brandAssets}site.webmanifest">
   ${verification}
-  ${adsenseVerificationMeta(config)}
+  ${adFree ? '' : adsenseVerificationMeta(config)}
   <link rel="stylesheet" href="${root}assets/style.css">
   <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>
   <script type="module" src="${root}assets/navigation-browser.mjs"></script>
   ${script || calculator ? `<script type="module" src="${root}assets/${script ?? 'browser.mjs'}"></script>` : ''}
   ${robots !== 'noindex,nofollow' ? `<script type="module" src="${root}assets/convenience-browser.mjs"></script>` : ''}
 </head>
-<body data-page-path="${path}"${(application || calculator) && path.startsWith('tools/') ? ' data-recent-tool' : ''}>
+<body data-page-path="${path}"${adFree ? ' data-ad-free="true"' : ''}${(application || calculator) && path.startsWith('tools/') ? ' data-recent-tool' : ''}>
   <header class="site-head"><div class="wrap"><a class="brand" href="${root}" aria-label="${brand}">
     <img src="${root}${brandAssets}mark.svg" width="28" height="28" alt=""><span>에브리허브 <span class="brand-latin">(EveryHub)</span></span></a>
     <button type="button" class="nav-toggle" hidden aria-controls="site-navigation" aria-expanded="false">전체 메뉴</button>
     <a class="studio-head-link" href="${root}studio/"${path.startsWith('studio/') ? ' aria-current="page"' : ''} aria-label="크리에이티브 스튜디오"><span class="studio-head-full">크리에이티브 </span>스튜디오</a>
-    <a class="play-head-link" href="${root}${playPath}"${path === playPath ? ' aria-current="page"' : ''}>놀이</a>
     <a class="home-link" href="${root}">홈</a></div></header>
   <div class="page-grid wrap">
     <nav class="sidebar" id="site-navigation" aria-label="사이트 탐색"><p class="sidebar-title">분야별 찾아보기</p>${siteTree(root, path)}</nav>

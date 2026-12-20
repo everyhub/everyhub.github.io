@@ -41,6 +41,7 @@ jobs:
     if: needs.deployed-revision.outputs.ready == 'true'
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml

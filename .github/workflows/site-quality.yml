@@ -6,10 +6,17 @@ on:
     branches: [main]
     paths:
       - 'scripts/production-quality.mjs'
+      - 'src/studio-guides.mjs'
+      - 'src/studio-pages.mjs'
       - '.github/workflows/site-quality.yml'
   schedule:
     - cron: '23 20 * * 0'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      expected_revision:
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -27,6 +34,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: node scripts/production-quality.mjs
+        env:
+          SITE_QUALITY_EXPECTED_REVISION: ${{ inputs.expected_revision || '' }}
       - name: Check npm dependency advisories
         if: always()
         run: |

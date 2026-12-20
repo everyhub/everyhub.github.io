@@ -2,7 +2,7 @@
 
 [운영 사이트](https://everyhub.github.io/) · [저장소](https://github.com/everyhub/everyhub.github.io) · [배포 기록](https://github.com/everyhub/everyhub.github.io/actions/workflows/pages.yml)
 
-공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드와 상황별 도구 선택 안내를 제공하며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 페이지 250개와 검색에서 제외한 관리 페이지 두 개, 이미지 편집기 문서 하나를 생성합니다.
+공식 한국 자료를 바탕으로 한 계산기와 생활 정보, 브라우저 사진·텍스트 도구, IT·AI 소식을 제공하는 정적 사이트입니다. 홈은 **한눈에 바로가기** 카드와 상황별 도구 선택 안내를 제공하며 연봉 계산기는 `/tools/salary-calculator/`에서 엽니다. 기존 연봉별 주소와 홈의 `?salary=4000#calculator` 같은 링크는 홈에서 전용 계산기 주소로 자동 이동합니다. [HTML 사이트맵](https://everyhub.github.io/sitemap/)과 왼쪽 메뉴에서 분야별 기능을 열 수 있습니다. 공개 도구와 검색 대상 페이지를 생성합니다. 관리 페이지 대신 저장소의 [작업 인수인계](docs/HANDOFF.md)를 사용합니다.
 
 ## 뉴스 수집 운영 (2026-12-20 개편)
 
@@ -10,6 +10,10 @@
 - 15분 간격 (매시 7·22·37·52분) 예약 수집을 목표로 하며 GitHub 예약 지연은 있을 수 있습니다. 조건부 GET, 일시적 오류 재시도, 출처별 마지막 성공 목록 및 상태 유지, 수집 상태 전환 즉시 반영과 최소 45분마다 상태 스냅샷 갱신을 제공합니다. 변경이 없고 최근 상태가 확인되었을 때는 배포를 건너뜁니다.
 - .github/workflows/news.yml의 예약 및 수동 실행은 배포 대기 중인 새 사이트 버전의 예약이 전체 배포 대기열에 들어가지 않도록 운영 스냅샷의 배포 커밋을 먼저 확인합니다. prepare-news.mjs에서 커밋을 다시 확인합니다. 동일 커밋의 전체 감사 완료 정적 산출물이 캐시에 있으면 뉴스 HTML과 news-data.json만 생성하여 Chromium 감사를 수행합니다. 캐시가 없으면 전체 빌드와 스튜디오 개인정보 감사를 거칩니다. 기본 배포는 기존 5개 브라우저 감사와 스튜디오 감사를 그대로 수행합니다.
 - 운영 점검에서는 news-data.json의 checkedAt, status, revision, 출처별 건수를 확인하고 뉴스 홈과 분야별 검색·출처 필터·기간·정렬을 모바일 및 데스크톱에서 검사합니다. [Google 복제 콘텐츠 정책](https://support.google.com/publisherpolicies/answer/11190248?hl=ko)에 맞춰 뉴스 읽기 가이드를 직접 작성했으며 광고 승인 여부는 별도 Google 검토 결과로 확인합니다.
+
+## 스튜디오 통합 안정화
+
+PR #19의 VectorCraft 소스 빌드 두 시도는 GitHub 러너 통신 종료로 실패했습니다. 실패한 세부 로그는 서버에서 제공되지 않습니다. 고정 소스의 두 Binaryen 최적화 단계와 Rust 병렬·LTO 설정을 완화하고 빌드 중 메모리와 디스크 사용량을 기록합니다. 검증된 소스 캐시 및 기존 성공 산출물의 재사용을 확인하며 뉴스 전용 갱신은 전체 스튜디오 컴파일과 분리합니다. 자세한 검사 범위와 남은 검증은 [스튜디오 개인정보 검토](docs/studio-privacy-review.md)에 기록합니다.
 
 ## 새 작업에 착수할 때
 
@@ -27,8 +31,8 @@
 | `build.mjs`, `site.config.mjs` | 공통 설정, 정적 HTML과 자산, XML 사이트맵·robots, 뉴스 스냅샷 생성 |
 | `src/pages.mjs`, `src/labor-pages.mjs` | 공통 레이아웃/메타데이터, 홈·연봉별 상세, 분야·계산기·예시·HTML 사이트맵 템플릿 |
 | `src/navigation.mjs`, `src/navigation-browser.mjs`, `src/style.css` | 왼쪽 메뉴 트리, 모바일 접기/펼치기, 스타일 |
-| `src/admin-log.mjs`, `src/admin-pages.mjs` | 연결하지 않은 noindex 작업 요청 타임라인과 다음 작업용 요청 기록 |
-| `src/admin-proposals.mjs`, [추천 운영 절차](docs/daily-proposals.md) | 하루 세 번의 자동 기능 조사·반영 절차와 관리 탭 결과 기록 |
+| [작업 인수인계](docs/HANDOFF.md), `src/admin-log.mjs` | 현재 상태·검증 근거 및 기존 이력 보존(사이트 미게시) |
+| [추천 운영 절차](docs/daily-proposals.md), `src/admin-proposals.mjs` | 기능 조사·반영 절차와 과거 추천 기록 |
 | `src/calculator.mjs`, `src/rates.mjs`, `src/withholding-table.mjs` | 연봉 실수령액, 국민연금·건강보험 등 보험료, 공식 근로소득 간이세액표 |
 | `src/labor.mjs`, `src/labor-rates.mjs`, `src/tool-specs.mjs` | 최저임금·퇴직·실업·육아·근로시간 계산, 공식 근거 및 브라우저 폼 정의 |
 | `src/guides.mjs`, `src/guide-rates.mjs`, `src/guide-specs.mjs` | 추가 세금·복지·주거·근로 계산, 공식 근거 및 폼 정의 |
@@ -63,13 +67,13 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 누끼의 기본 인물 모드는 한 번의 추론 후 16개 방향으로 불투명한 부분을 찾아 가는 윤곽이 중간에 흐려지는 현상을 줄입니다. 한쪽만 이어져 있거나 중간이 완전히 투명한 구간은 이 단계에서 채우지 않습니다. 합성 마스크로 대각선과 밝은 결, 배경 틈을 검사하고 공개 예제로 전체 윤곽과 투명 PNG를 확인합니다.
 
-- [ ] 시작할 때 `npm run now -- start`, 단계가 바뀔 때 `npm run now -- step`, 종료할 때 `npm run now -- done`으로 관리 페이지의 작업 기록을 갱신합니다. 단계는 커밋·푸시 후 배포되면 보입니다.
+- [ ] 시작·단계 변경·종료 시 `docs/HANDOFF.md`에 KST 시각, 상태, 브랜치·SHA·Actions 근거와 다음 단계를 기록합니다.
 - [ ] `npm test`와 `npm run audit`를 실행합니다. 데스크톱 Chromium·Firefox·WebKit(Playwright)은 각각 390·768·1024·1440px에서, 모바일 에뮬레이션은 iPhone 15(WebKit)와 Pixel 7(Chromium)의 기본 뷰포트에서 레이아웃과 기능을 점검합니다. 전체 HTML 내부 링크·앵커, 페이지 구조, 가로 넘침, 이미지와 주요 버튼·입력 높이를 검사합니다.
-- [ ] 네 너비에서 홈·분야·검색·계산기·개별 도구·주거·생활 정보·뉴스·사이트맵·관리 페이지의 캡처를 직접 봅니다. 반복 생성하는 연봉·시급·퇴직금·중위소득 상세는 낮은 값·대표 값·높은 값을 표본으로 확인합니다. 제목·본문 크기, 고립된 글자와 금액·단위 줄바꿈, 여백·대비·아이콘, 모바일 표, 메뉴 열기·닫기와 데스크톱 고정 메뉴, 푸터를 확인합니다. 수정한 화면은 다시 캡처해 비교합니다.
+- [ ] 네 너비에서 홈·분야·검색·계산기·개별 도구·주거·생활 정보·뉴스·사이트맵의 캡처를 직접 봅니다. 반복 생성하는 연봉·시급·퇴직금·중위소득 상세는 낮은 값·대표 값·높은 값을 표본으로 확인합니다. 제목·본문 크기, 고립된 글자와 금액·단위 줄바꿈, 여백·대비·아이콘, 모바일 표, 메뉴 열기·닫기와 데스크톱 고정 메뉴, 푸터를 확인합니다. 수정한 화면은 다시 캡처해 비교합니다.
 - [ ] 390·1440px에서 각 템플릿과 도구의 첫 화면부터 푸터까지 확인합니다. 반복 상세는 레이아웃 변형별로 최소·최대값을 포함하고, 뉴스는 기사 목록이 채워진 운영 화면도 봅니다. 첫 화면에 제목과 주 작업이 보이고, 보충 설명이 입력과 결과 사이를 가로막지 않아야 합니다. 본문은 자연스러운 합니다체로 쓰고, 버튼은 동작을, 오류 메시지는 바로 고칠 내용을 짧게 안내합니다. 표에서는 금액과 단위를 붙이고 근거 링크는 짧은 이름으로 표시합니다.
 - [ ] 지원 범위의 각 너비·에뮬레이션에서 모든 양식·도구의 정상·경계·오류 입력과 콘솔을 확인합니다. 입력 안내, 결과·다운로드, 복사·초기화·최근 도구·관련어 검색도 점검합니다. 사진·문서는 합성 파일만 사용합니다. 브라우저 감사는 쿼리 없는 동일 출처 GET/HEAD 외 요청을 차단하고 실패로 보고합니다.
 - [ ] 마우스뿐 아니라 Tab과 Enter로 양식을 사용합니다. 결과에는 값과 단위를 명확히 표시하고, 오류 메시지나 잘못된 입력에 남아 있는 이전 값을 결과로 복사할 수 없는지 확인합니다.
-- [ ] 배포 후 실제 운영 사이트에서 바뀐 동작을 다시 확인합니다. 모든 세부 요구의 운영 검사 결과와 HTTPS 근거 URL이 있어야 관리 타임라인에서 요청을 `완료`로 표시합니다. 확인하지 않은 브라우저·기기·입력이나 미해결 사항은 검증 범위와 별도로 기록합니다.
+- [ ] 배포 후 실제 운영 사이트에서 바뀐 동작을 다시 확인합니다. 모든 세부 요구의 운영 검사 결과와 HTTPS 근거 URL이 있어야 인수인계 Markdown에서 요청을 `완료`로 표시합니다. 확인하지 않은 브라우저·기기·입력이나 미해결 사항은 검증 범위와 별도로 기록합니다.
 
 로컬 기본 감사(`npm run audit`)는 미설치 Firefox·WebKit·iPhone을 건너뛸 수 있어 개발 중에만 사용합니다. **`main`에 푸시하기 전** Linux에서 필요하면 `npx playwright install --with-deps chromium firefox webkit`를 실행한 뒤 `npm test`와 `CI=true npm run audit`로 5개 프로필을 모두 통과해야 합니다. 설치가 차단되면 `main`에 푸시하지 말고 5개 프로필이 있는 환경에서 먼저 검사합니다. Pages Actions도 동일하게 배포 전에 5개 프로필을 필수로 실행합니다. **배포 확인**은 해당 커밋의 `Browser audit (5 required profiles)`와 `deploy` 성공, 운영 주소의 정상 동작을 확인하는 것입니다.
 
@@ -82,11 +86,11 @@ Windows에서도 필수 5개 프로필의 로컬 검사를 실행할 수 있도�
 - 헤더 마크, 홈 일러스트, 1200×630 공유 이미지는 직접 만든 SVG이며 32·180·192·512px 아이콘과 함께 동일 출처에서 제공됩니다. 스톡 이미지나 외부 폰트 파일을 쓰지 않으며, 원본·PNG는 `src/brand/LICENSE.txt`의 CC0 적용 대상입니다. SVG 수정 후 감사 환경의 Chromium과 로컬 한글 글꼴(권장: Noto Sans CJK KR)로 `node render-brand.mjs`를 실행해 PNG를 다시 만듭니다.
 
 - `/tools/`는 글쓰기, 이미지·PDF, 날짜·시간, 생활 계산, 개발 도구의 하위 허브 5개로 연결합니다. 왼쪽 메뉴와 HTML 사이트맵에는 하위 허브까지만 나열하고, 기존 도구 주소와 새 개별 도구는 XML 사이트맵에 모두 포함합니다.
-- 사용자 요청을 반영할 때마다 `src/admin-log.mjs`에 KST 시각, 요청, 반영 내용, 상태와 커밋·배포 기록을 한 행씩 추가합니다. 작업 타임라인은 메뉴·HTML/XML 사이트맵과 연결하지 않으며 `noindex,nofollow`를 사용합니다. 로그인으로 보호되는 페이지는 아니므로 경로를 공개 링크에 적지 않고 비공개 정보를 넣지 않습니다.
-- 모든 작업 세션과 자동화 실행은 시작할 때 `npm run now -- start "작업명" "현재 단계"`, 단계가 바뀌면 `npm run now -- step "작업명" "새 단계"`를 실행하세요. 끝날 때는 성공·실패와 관계없이 `npm run now -- done "작업명"`으로 자신의 항목을 지웁니다. 각 변경은 `src/admin-now.json`을 커밋·푸시한 뒤 Pages가 배포하면 관리 페이지의 **지금 작업 중**에 표시됩니다. 요청의 완료 여부는 별도로 작업 타임라인에 기록하고, 상태 필터로 확인합니다.
-- 모든 사용자 요청과 답변에서 약속한 항목을 `src/admin-audit-items.mjs`에 각각 기록하세요. 각 세부 항목을 운영 사이트에서 실제 사용하여 성공한 검사·화면과 근거 URL을 남긴 뒤에만 완료로 표시합니다. 검증하지 못하거나 반영하지 못한 항목에는 구체적인 사유·남은 일을 쓰고, 하위 항목이 하나라도 완료가 아니면 상위 요청을 종료하지 않습니다.
-- 운영 사이트에서도 동일한 브라우저 검사를 하려면 `AUDIT_LIVE_URL=https://everyhub.github.io npm run audit`를 실행합니다. 관리 타임라인과 동일한 표는 `node --input-type=module -e "import { renderRequirementsAudit } from './src/admin-log.mjs'; process.stdout.write(renderRequirementsAudit())" > "$HOME/everyhub-requirements-audit.md"`로 내보냅니다.
-- [자동 기능 점검 절차](docs/daily-proposals.md): 조사 → 선정 → 구현 → 감사 → 배포 → 관리 페이지 기록. 별도 승인 없이, **뚜렷한 필요성과 범용성·최근 검색 수요·공식 근거**를 모두 갖춘 기능만 회당 **최대 1건** 추가합니다. 해당 후보가 없으면 **추가 없음**과 이유를 남기고 버그 수정·공식 수치 갱신·UX 개선을 우선합니다. 브라우저 전용 도구의 외부 요청은 0건이어야 하고 배포 전 감사를 통과해야 합니다. 매일 **09:13·14:13·19:13 KST**에 등록된 실행은 기능 추가 의무가 아닙니다. 방문자 집계나 추적은 추가하지 않습니다.
+- 새 요청과 작업 상태는 `docs/HANDOFF.md`에 기록합니다. 과거 타임라인 데이터는 소스에 보존하지만 관리 페이지 HTML과 브라우저 자산은 더 이상 배포하지 않습니다.
+- 현재 작업 기록을 Markdown에서 관리하며 상태 표시를 위한 별도 사이트 배포는 하지 않습니다. `npm run now`는 과거 기록 호환용이며 새 작업에 사용하지 않습니다.
+- 요청별 운영 검증 설명과 HTTPS 근거를 남긴 후에만 완료로 변경합니다. 미검증 항목과 다음 작업을 명시합니다.
+- 운영 사이트에서도 동일한 브라우저 검사를 하려면 `AUDIT_LIVE_URL=https://everyhub.github.io npm run audit`를 실행합니다. 기존 타임라인 전체 기록은 `node --input-type=module -e "import { renderRequirementsAudit } from './src/admin-log.mjs'; process.stdout.write(renderRequirementsAudit())" > "$HOME/everyhub-requirements-audit.md"`로 내보냅니다.
+- [자동 기능 점검 절차](docs/daily-proposals.md): 조사 → 선정 → 구현 → 감사 → 배포 → Markdown 인수인계 기록. 별도 승인 없이, **뚜렷한 필요성과 범용성·최근 검색 수요·공식 근거**를 모두 갖춘 기능만 회당 **최대 1건** 추가합니다. 해당 후보가 없으면 **추가 없음**과 이유를 남기고 버그 수정·공식 수치 갱신·UX 개선을 우선합니다. 브라우저 전용 도구의 외부 요청은 0건이어야 하고 배포 전 감사를 통과해야 합니다. 매일 **09:13·14:13·19:13 KST**에 등록된 실행은 기능 추가 의무가 아닙니다. 방문자 집계나 추적은 추가하지 않습니다.
 - **2026-11-29 09:15 KST 점검 — 미완료:** [네이버 데이터랩 32일 비교](https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f)에서 평균 상대 지수 76.6으로 5개 후보 중 가장 높았던 타이머·스톱워치를 구현했습니다. 상대 지수는 절대 검색량이 아니며 기기 상품 검색이 섞일 수 있습니다. Firefox·WebKit 브라우저 다운로드 호스트가 허용되지 않아 전체 감사를 마치지 못해 기능은 배포하지 않았습니다. 구현은 [전용 브랜치](https://github.com/everyhub/everyhub.github.io/tree/devin/timer-stopwatch)에 보존했으며 다음 실행에서 전체 감사 통과 후 배포합니다. 연말정산 계산기는 국세청의 2026년 귀속 안내 원문 전체를 대조할 때까지 보류합니다.
 - **2026-11-29 19:13 KST 실행 — 미완료·미배포:** 오전에 기록한 [32일 검색 수요](https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_0547eba5f816a3a3e9a6ef0374d1261f)와 [W3C High Resolution Time](https://www.w3.org/TR/hr-time-3/)·[Web Audio API](https://www.w3.org/TR/webaudio/)를 근거로 타이머·스톱워치만 다시 검수했습니다. 데이터랩 지수는 이번에 재조회하지 못했습니다. 구현의 `npm test` 121건이 통과했고 Chromium·Pixel 감사에서 문제 0건을 확인했습니다. `cdn.playwright.dev`와 `playwright.download.prss.microsoft.com` 네트워크 승인이 도착하지 않아 Firefox·WebKit·iPhone 감사는 미실행입니다. [구현 보존 브랜치](https://github.com/everyhub/everyhub.github.io/tree/devin/1795947556-timer-stopwatch-review)에만 남겼으며 도구는 배포하지 않았습니다. 착수 직전 [19:12 KST 뉴스 예약](https://github.com/everyhub/everyhub.github.io/actions/runs/46251133030)은 빌드·배포에 성공했고, 빌드 원본 로그의 기사 건수와 피드 실패 수는 미확인입니다.
 - 홈에는 카드 오른쪽 위 전체보기, 바로가기 검색과 최근 본 도구를 제공합니다. 바로가기는 이름뿐 아니라 ‘나이’, ‘집’, ‘퇴사’, ‘ㅇㅂ’ 같은 관련어·초성과 한 글자 오타(세 글자부터)도 찾습니다. 동의어 목록은 `src/tool-specs.mjs`의 `shortcutKeywords`에서 관리합니다. 검색어는 전송·저장하지 않으며, `/`로 검색창에 이동하고 화살표와 Enter로 결과를 열 수 있습니다. 계산기에는 금액의 쉼표 표기와 입력 초기화·결과 복사, 긴 페이지에는 맨 위로 버튼이 있습니다. 최근 도구 주소와 일부 도구의 비민감 설정만 해당 브라우저의 `localStorage`에 저장합니다. 연봉·텍스트·파일·비밀번호 결과는 저장하지 않습니다. 방문자 분석은 연결하지 않았습니다.
