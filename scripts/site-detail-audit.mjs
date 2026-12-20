@@ -106,6 +106,23 @@ try{
           const describe=n=>({tag:n.tagName.toLowerCase(),id:n.id||null,text:(n.getAttribute('aria-label')||n.textContent||n.getAttribute('name')||'').trim().slice(0,100)});
           const controls=[...document.querySelectorAll('main :is(button,input:not([type=hidden]),select,textarea,a[href],summary),.site-head :is(button,a[href])')].filter(visible);
           const name=n=>n.getAttribute('aria-label')?.trim()||n.getAttribute('aria-labelledby')?.split(/\s+/).map(id=>document.getElementById(id)?.textContent).join(' ').trim()||[...n.labels||[]].map(x=>x.textContent.trim()).join(' ')||n.getAttribute('title')||n.getAttribute('alt')||n.textContent?.trim()||(['submit','button','reset','image'].includes(n.type)?n.value:null)||n.querySelector('img[alt]')?.alt;
+          const rgb=value=>{const m=value.match(/^rgba?\(([^)]+)\)$/);return m?m[1].split(',').map(Number):null;};
+          const luminance=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+          const lowContrast=[];
+          for(const n of document.querySelectorAll('main *,.site-head *')){
+            if(!visible(n)||!Array.from(n.childNodes).some(t=>t.nodeType===3&&t.textContent.trim()))continue;
+            const fg=getComputedStyle(n),color=rgb(fg.color);if(!color||color.length>3&&color[3]!==1||fg.opacity!=='1')continue;
+            let bg=null;
+            for(let p=n;p;p=p.parentElement){const style=getComputedStyle(p);
+              if(style.backgroundImage!=='none'||style.opacity!=='1')break;
+              const c=rgb(style.backgroundColor);if(c&&(c.length===3||c[3]===1)){bg=c;break;}
+              if(c&&c[3]>0)break;
+            }
+            if(!bg)continue;
+            const a=luminance(color),b=luminance(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+            const size=parseFloat(fg.fontSize),large=size>=24||(size>=18.66&&Number(fg.fontWeight)>=700);
+            if(ratio<(large?3:4.5))lowContrast.push({...describe(n),ratio:Math.round(ratio*100)/100});
+          }
           const scrollParent=n=>{for(let p=n.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(['auto','scroll'].includes(s.overflowX)&&p.scrollWidth>p.clientWidth+1)return true;}return false;};
           const clipped=controls.filter(n=>{const r=n.getBoundingClientRect();return !scrollParent(n)&&(r.left<-.75||r.right>innerWidth+.75);}).map(describe);
           const smallTargets=controls.filter(n=>!n.disabled&&n.matches('button,input:not([type=checkbox]):not([type=radio]),select,summary')&&(n.getBoundingClientRect().height<24||n.getBoundingClientRect().width<24)).map(describe);
@@ -117,7 +134,7 @@ try{
           const common=document.body.hasAttribute('data-page-path');
           const resources=performance.getEntriesByType('resource');
           const m=window.__detail;
-          return {common,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),clipped,smallTargets,unnamed,duplicates,imageAlt,brokenImages,
+          return {common,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),clipped,smallTargets,unnamed,duplicates,imageAlt,brokenImages,lowContrast,
             h1:document.querySelectorAll('main h1').length,hasSkip:!!document.querySelector('.skip-link[href="#main-content"]')&&main?.id==='main-content'&&main.tabIndex===-1,
             primaryBottom:open?.getBoundingClientRect().bottom??null,controls:controls.length,
             lcp:m.lcp,layoutShiftSum:m.layoutShiftSum,observedCLS:m.maxSessionCLS,tbt:m.tbt,
@@ -132,6 +149,7 @@ try{
         if(data.unnamed.length)finding('potential-unnamed-controls',data.unnamed);
         if(data.duplicates.length)finding('duplicate-id',data.duplicates);
         if(data.imageAlt.length)finding('missing-image-alt',data.imageAlt);
+        if(data.lowContrast.length)finding('potential-low-text-contrast',data.lowContrast);
         if(data.brokenImages.length)issue('broken-image',data.brokenImages);
         if(data.common&&data.h1!==1)finding('main-h1-count',data.h1);
         if(data.earlyStudioDownloads)issue('premature-editor-download',data.earlyStudioDownloads);
