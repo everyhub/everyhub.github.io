@@ -296,6 +296,16 @@ jobs:
         env:
           CI: 'true'
           AUDIT_REUSE_BUILD: '1'
+      - name: Capture representative desktop and mobile UI review
+        if: ${{ !cancelled() && inputs.news_only != true && steps.build.outcome == 'success' }}
+        run: node scripts/ui-review.mjs
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && inputs.news_only != true && steps.build.outcome == 'success' }}
+        with:
+          name: site-ui-review
+          path: ui-review/
+          if-no-files-found: error
+          retention-days: 14
       - name: News browser audit (Chromium)
         if: inputs.news_only == true
         run: npm run audit

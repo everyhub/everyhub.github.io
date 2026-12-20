@@ -19,6 +19,9 @@ test('스튜디오는 독립된 최상위 메뉴로 7개 편집기에 연결된�
     assert.match(editor, /data-studio-cancel hidden/);
     assert.equal(editor.includes('data-studio-renderer="webgl"'), studioWebglEditors.has(app.id));
     assert.match(editor, /새 탭으로 열기/);
+    assert.match(editor, /data-window-group="default"/);
+    assert.equal((editor.match(/class="studio-window-link"/g) ?? []).length, 2 * (1 + Number(studioWebglEditors.has(app.id)) + Number(['photocraft','pdfcraft','vectorcraft','filmcraft'].includes(app.id)) + Number(studioWebglEditors.has(app.id) && ['photocraft','pdfcraft','vectorcraft','filmcraft'].includes(app.id))));
+    assert.doesNotMatch(editor.split('</header>')[0], /play-head-link/);
     assert.match(editor, /href="\.\/window\/\?open=1" target="_blank" rel="noopener noreferrer" data-studio-window/);
     assert.equal(editor.includes('href="./window/?open=1&amp;lang=ko"'), ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id));
     const detached = pages.find(page => page.path === app.path + 'window/');

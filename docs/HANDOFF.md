@@ -46,3 +46,16 @@
 
 ## 2026-12-20 15:46 KST #20 재검사 수정
 - [후보 50591809925](https://github.com/everyhub/everyhub.github.io/actions/runs/50591809925): 7종 소스·단위·명시 호환 성공, 일반 실행 PhotoCraft filechooser timeout, 나머지 6종 실제 작업 성공. 운영 baseline [50591809918](https://github.com/everyhub/everyhub.github.io/actions/runs/50591809918) 성공. [합성 실패 화면](https://github.com/everyhub/everyhub.github.io/actions/runs/50591809925/artifacts/17351947636) auto/photocraft-failure.png는 검정 초기화 실패가 아닌 정상 홈 화면의 Open 버튼을 표시. 기존 focus 클릭 (130,130)이 Open 버튼 영역에 포함되어 picker 등록 전 클릭할 수 있음을 확인. 초기 PNG 열기는 picker 이벤트를 먼저 등록하고 Open 버튼 클릭으로 직접 실행하도록 변경, 후속 JPEG/PSD 열기 및 저장/레이어/undo·redo 검증 유지. 이 수정의 CI 성공은 아직 미확인.
+
+## UI 개선 요청 — 2026-12-20
+- 스튜디오의 별도 창/새 탭 링크를 언어·그래픽 옵션별 2열 버튼으로 그룹화, 아이콘/44px 터치 영역/정렬/호환 창 새 탭 대체 링크 및 접근성 이름 추가. 상단 놀이 링크만 제거, 사이드바·홈·사이트맵·기존 URL 유지. 공통 헤더 좁은 화면/편집기 상태·도구 모음 개선.
+- 기존 5개 프로필 전체 회귀에 상단 메뉴 겹침, 버튼 크기, 스튜디오 그룹별 링크 대상 및 분리 창 보안 속성 검증 추가. 320/390/768/1440px 대표 화면 스크린샷과 검사 결과 artifact 보관. 실제 시각 검수 및 후보 CI, 운영 배포 전 완료 처리 금지.
+- 선행 #20 운영 반영 후 최신 main 통합(메모리·부하·복구 보존), #22 SEO 실용 가이드와 충돌 시 양쪽 내용 보존. 관리 UI 복원 금지.
+
+- 2026-12-20 15:46 KST: [UI 후보 50591772743](https://github.com/everyhub/everyhub.github.io/actions/runs/50591772743) 7종 소스 성공, npm test 1건 실패. 기존 pages.test.mjs가 상단 놀이 링크 존재를 강제하여 새 요청과 충돌. 상단 링크 부재 및 사이드바/사이트맵/검색 경로 보존을 검증하도록 변경. 실제 브라우저/스크린샷 검수는 아직 미실행. 운영 baseline [50591772725](https://github.com/everyhub/everyhub.github.io/actions/runs/50591772725) 성공.
+
+- 2026-12-20 16:16 KST: #25 [후보 50593002981](https://github.com/everyhub/everyhub.github.io/actions/runs/50593002981) 단위 검사 성공, [UI artifact 17353225302](https://github.com/everyhub/everyhub.github.io/actions/runs/50593002981/artifacts/17353225302) 56개 화면 자동 검사 오류 0건. 4개 폭의 대표 화면 모음 시각 확인: 상단 놀이 제거, 버튼 그룹 정렬 정상; 320px 버튼 아이콘으로 인해 줄바꿈, 실행 후 PhotoCraft 안내 영역이 길어 iframe이 첫 화면 아래로 밀림. [실패 화면 17353205327](https://github.com/everyhub/everyhub.github.io/actions/runs/50593002981/artifacts/17353205327) 초기화 180초 초과, CSP/runtime/console 오류 없음. iframe 위치가 직접 원인인지 확정되지 않음. 활성 편집기에서 부가 실행 옵션/설명 숨김, 작업 영역 스크롤 후 iframe 시작, 닫을 때 실행 버튼 복원, 320px 아이콘 간소화 및 활성 작업 공간 viewport 검사 추가. 수정 후 전체 CI 및 실제 검증 필요. #20 후보 50592970388/기존 운영 baseline 50592970348 성공, main 39122e8ba709bba9d9cc5212d52f2fe822b06ed7 병합. #20 운영 확인 후 #25 최신 main 통합.
+
+- 2026-12-20 16:52 KST: main 39122e8ba709bba9d9cc5212d52f2fe822b06ed7 [50595424256](https://github.com/everyhub/everyhub.github.io/actions/runs/50595424256) 두 번째 시도 전체 성공. 첫 운영 명시 호환 VectorCraft HTTP 503/준비 시간 초과 재검사 성공. #20 메모리·부하·복구 운영 검증 완료(실제 롤백 미실행). #25 최신 main 통합: 메모리 한도, beforeunload, PhotoCraft 실제 열기, 부하 및 UI 스크린샷 검사를 모두 보존. 새로운 통합 HEAD 전체 CI 성공과 운영 배포 검증 필요. #22 후속.
+
+- #25 통합 HEAD 146be3f03d226196fdd7a02754b87609a76f7de1의 [운영 baseline 50598762831](https://github.com/everyhub/everyhub.github.io/actions/runs/50598762831)에서 기존 배포의 .studio-window-actions에 신규 활성 작업 공간 숨김 조건을 잘못 적용해 7종 실패. 기존 운영은 #50595424256 attempt 2 통과. 수정: 신규 .studio-window-groups 마크업 존재 또는 requireSource(로컬/배포 후 필수)에서 신규 UI 검사 수행; 로컬/배포 후 신규 마크업 자체도 필수로 검사. 기존 운영 baseline의 개인정보/기능 검사는 유지. 새 후보 전체 CI/운영 검증 대기.

@@ -40,7 +40,7 @@ function closeSession() {
   cancel.hidden = true;
   frame.removeAttribute('src');
   wrap.hidden = true;
-  document.body.classList.remove('studio-detached-active', 'studio-detached');
+  document.body.classList.remove('studio-editor-active', 'studio-detached-active', 'studio-detached');
   setDisabled(false);
 }
 
@@ -119,10 +119,13 @@ async function openEditor(event) {
     if (korean) url.searchParams.set('lang', 'ko');
     if (compatibility) url.searchParams.set('webgl', '');
     cancel.hidden = true;
+    wrap.hidden = false;
+    document.body.classList.add('studio-editor-active');
+    if (windowMode) document.body.classList.add('studio-detached', 'studio-detached-active');
+    // Put the canvas in view before initializing the renderer.
+    wrap.scrollIntoView({block:'start',behavior:'instant'});
     frame.src = url;
     window.addEventListener('beforeunload', preventWorkLoss);
-    wrap.hidden = false;
-    if (windowMode) document.body.classList.add('studio-detached', 'studio-detached-active');
     status.textContent = (compatibility ? 'WebGL2 호환 모드로 ' : '') + '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
   } catch (error) {
     if (session === active) {
@@ -175,4 +178,6 @@ document.querySelector('[data-studio-close]').addEventListener('click', () => {
   if (!confirm('저장하지 않은 작업이 사라집니다. 편집기를 닫을까요?')) return;
   closeSession();
   status.textContent = initial;
+  open.focus({preventScroll:true});
+  open.scrollIntoView({block:'center',behavior:'instant'});
 });

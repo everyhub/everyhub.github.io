@@ -163,7 +163,6 @@ export function layout({ config, title, description, path, root, main, faq, calc
     <img src="${root}${brandAssets}mark.svg" width="28" height="28" alt=""><span>에브리허브 <span class="brand-latin">(EveryHub)</span></span></a>
     <button type="button" class="nav-toggle" hidden aria-controls="site-navigation" aria-expanded="false">전체 메뉴</button>
     <a class="studio-head-link" href="${root}studio/"${path.startsWith('studio/') ? ' aria-current="page"' : ''} aria-label="크리에이티브 스튜디오"><span class="studio-head-full">크리에이티브 </span>스튜디오</a>
-    <a class="play-head-link" href="${root}${playPath}"${path === playPath ? ' aria-current="page"' : ''}>놀이</a>
     <a class="home-link" href="${root}">홈</a></div></header>
   <div class="page-grid wrap">
     <nav class="sidebar" id="site-navigation" aria-label="사이트 탐색"><p class="sidebar-title">분야별 찾아보기</p>${siteTree(root, path)}</nav>

@@ -15,14 +15,19 @@ function card(app) {
 }
 
 function windowActions(app) {
-  const link = (label, query, popup) => `<a class="studio-window-link" href="./window/?open=1${query}" target="_blank" rel="noopener noreferrer"${popup ? ' data-studio-window' : ''}>${label}</a>`;
-  const links = [link('별도 창으로 열기','',true), link('새 탭으로 열기','',false)];
-  if (koreanEditors.has(app.id)) links.push(link('한국어 별도 창','&amp;lang=ko',true), link('한국어 새 탭','&amp;lang=ko',false));
+  const icon = popup => popup
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M8 5.5h.01M11 5.5h.01"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M20 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/></svg>';
+  const link = (label, query, popup, group) => `<a class="studio-window-link" href="./window/?open=1${query}" target="_blank" rel="noopener noreferrer"${popup ? ' data-studio-window' : ''} aria-label="${group} · ${label}">${icon(popup)}<span>${label}</span></a>`;
+  const row = (name, id, links) => `<div class="studio-window-row" data-window-group="${id}"><span class="studio-window-label">${name}</span><div class="studio-window-pair">${links.join('')}</div></div>`;
+  const pair = (name, id, query) => row(name,id,[link('별도 창으로 열기',query,true,name),link('새 탭으로 열기',query,false,name)]);
+  const rows = [pair('기본 언어','default','')];
+  if (koreanEditors.has(app.id)) rows.push(pair('한국어','ko','&amp;lang=ko'));
   if (studioWebglEditors.has(app.id)) {
-    links.push(link('WebGL2 호환 창','&amp;renderer=webgl',true));
-    if (koreanEditors.has(app.id)) links.push(link('한국어 호환 창','&amp;renderer=webgl&amp;lang=ko',true));
+    rows.push(pair('그래픽 호환 모드','webgl','&amp;renderer=webgl'));
+    if (koreanEditors.has(app.id)) rows.push(pair('한국어 · 그래픽 호환','ko-webgl','&amp;renderer=webgl&amp;lang=ko'));
   }
-  return `<div class="studio-window-actions">${links.join('')}<small>새 작업 창에는 광고가 없으며 기존 작업은 이동하지 않습니다. 팝업 차단 시 새 탭으로 열어 주세요.</small></div>`;
+  return `<section class="studio-window-actions" aria-labelledby="studio-window-heading"><h2 id="studio-window-heading">다른 창에서 작업하기</h2><p class="studio-window-intro">별도 창 또는 새 탭에서 독립적으로 편집기를 실행할 수 있습니다.</p><div class="studio-window-groups">${rows.join('')}</div><p class="studio-window-note">새 작업 창은 광고 없이 실행되며, 현재 작업은 이동하지 않습니다. 팝업이 차단되면 새 탭을 이용하세요.</p></section>`;
 }
 
 export function studioPages(config, notices = {}) {
@@ -42,10 +47,10 @@ export function studioPages(config, notices = {}) {
       config, title: `${app.name} | 크리에이티브 스튜디오`, description: app.description, path, root, localOnly: true, networkless: false, application: app.name, faq: appFAQ, script: 'studio-browser.mjs', ...(detached ? { robots: 'noindex,nofollow', adFree: true } : {}),
       main: `<section class="panel studio-hero studio-workspace"><div class="studio-launch"><p><a href="${root}studio/">← 크리에이티브 스튜디오</a></p><h1>${app.name}</h1><p>${app.description}</p>
         <p class="note">오픈소스 ${app.original} v${app.version} · 처음 실행 시 다운로드와 초기화에 시간이 걸릴 수 있습니다. 대용량 작업 전에는 다른 편집기 창을 닫고, 작업 중에는 결과를 주기적으로 다운로드하세요.</p>
-        <div class="studio-launch-buttons"><button type="button" data-studio-open data-editor="${root}studio-runtime/${app.id}/${app.version}/editor.html">편집기 열기</button>${koreanEditors.has(app.id) ? `<button type="button" data-studio-open data-studio-language="ko">한국어로 열기</button>` : ''}${studioWebglEditors.has(app.id) ? `<button type="button" class="studio-compatible" data-studio-open data-studio-renderer="webgl">그래픽 호환 모드 (WebGL2)</button>` : ''}</div>
+        <div class="studio-launch-buttons" role="group" aria-label="현재 페이지에서 편집기 열기"><button type="button" data-studio-open data-editor="${root}studio-runtime/${app.id}/${app.version}/editor.html">편집기 열기</button>${koreanEditors.has(app.id) ? `<button type="button" class="studio-secondary" data-studio-open data-studio-language="ko">한국어로 열기</button>` : ''}${studioWebglEditors.has(app.id) ? `<button type="button" class="studio-compatible" data-studio-open data-studio-renderer="webgl">그래픽 호환 모드 (WebGL2)</button>` : ''}</div>
         ${koreanEditors.has(app.id) ? `<p class="note">원본의 한국어 UI를 사용하며 글꼴과 번역 범위에 따라 영어가 표시될 수 있습니다.</p>` : `<p class="note">현재 원본은 영어 UI로 제공됩니다. 아래 한국어 사용 방법을 참고하세요.</p>`}${studioWebglEditors.has(app.id) ? `<p class="note">일반 열기는 하드웨어 WebGPU를 확인하고, 지원이 없거나 소프트웨어 어댑터이면 WebGL2 호환 모드를 사용합니다. 그래픽 연결에 문제가 생기면 저장한 뒤 WebGL2 호환 모드로 다시 열어 주세요.</p>` : ''}
-        ${detached ? `<p class="note">광고 없는 독립 작업 창입니다. <a href="../">일반 편집기 페이지로 돌아가기</a></p>` : windowActions(app)}</div><button type="button" data-studio-cancel hidden>불러오기 취소</button><p class="note" data-studio-status role="status">${privacy}</p>${app.id === 'photocraft' ? `<p class="note studio-prefs-note">환경 설정은 현재 창의 메모리에만 보관됩니다. 창을 닫으면 초기화됩니다.</p>` : ''}
-        <div class="studio-editor-wrap" data-studio-wrap data-studio-prepared-bytes="0" hidden><div class="studio-toolbar"><button type="button" data-studio-fullscreen>전체 화면</button><button type="button" data-studio-close>편집기 닫기</button></div><iframe title="${app.name} 편집기" sandbox="allow-scripts allow-downloads" allow="fullscreen; clipboard-read 'none'; clipboard-write 'none'; camera 'none'; microphone 'none'; geolocation 'none'" allowfullscreen data-studio-frame></iframe></div>
+        ${detached ? `<p class="note">광고 없는 독립 작업 창입니다. <a href="../">일반 편집기 페이지로 돌아가기</a></p>` : windowActions(app)}</div><button type="button" data-studio-cancel hidden>불러오기 취소</button><p class="note studio-status" data-studio-status role="status">${privacy}</p>${app.id === 'photocraft' ? `<p class="note studio-prefs-note">환경 설정은 현재 창의 메모리에만 보관됩니다. 창을 닫으면 초기화됩니다.</p>` : ''}
+        <div class="studio-editor-wrap" data-studio-wrap data-studio-prepared-bytes="0" hidden><div class="studio-toolbar"><span class="studio-toolbar-title">${app.name} 작업 공간</span><button type="button" data-studio-fullscreen>전체 화면</button><button type="button" data-studio-close>편집기 닫기</button></div><iframe title="${app.name} 편집기" sandbox="allow-scripts allow-downloads" allow="fullscreen; clipboard-read 'none'; clipboard-write 'none'; camera 'none'; microphone 'none'; geolocation 'none'" allowfullscreen data-studio-frame></iframe></div>
       </section><section class="panel studio-help"><h2>사용 방법</h2><ol>${app.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol><p class="note">일부 기능은 브라우저 제한과 배포 버전에 따라 사용할 수 없습니다.</p>${app.id === 'filmcraft' ? `<p class="note">FilmCraft는 단일 스레드 웹 환경용으로 수정한 자체 빌드를 사용합니다. 영상 인코딩은 브라우저 내부에서 처리하며 외부 변환 서버를 사용하지 않습니다.</p>` : ''}
       </section>${faqHTML(appFAQ)}<details class="studio-legal"><summary>오픈소스 라이선스 및 저작권 고지</summary><p>${app.original} v${app.version} · <a href="${release}" rel="noreferrer">원본 릴리스</a>${app.id === 'filmcraft' ? ` · <a href="${root}studio-runtime/${app.id}/${app.version}/local-build.json">자체 빌드 출처 및 해시</a>` : ''}</p>${legal ? `<h3>MIT 라이선스</h3><pre>${escape(legal.license)}</pre><h3>저작권 및 제3자 고지</h3><pre>${escape(legal.notice)}</pre>` : `<p>빌드 시 원본 LICENSE-MIT 및 NOTICE 전문을 포함합니다.</p>`}</details>`,
     }) };

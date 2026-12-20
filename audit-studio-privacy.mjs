@@ -166,6 +166,16 @@ try {
       const wrapReason = await page.locator('[data-studio-wrap]').getAttribute('data-studio-renderer-reason');
       if (!live) assert.ok(wrapMode, app.id + ': renderer decision missing');
       const compatibility = explicitCompatibility || wrapMode === 'webgl2';
+      // A PR baseline audits the already-deployed revision, not the candidate UI.
+      // Require the new launch markup in local and post-deployment acceptance;
+      // also exercise it in a baseline whenever it is already deployed.
+      const groupedLaunch = await page.locator('.studio-window-groups').count();
+      if (requireSource) assert.equal(groupedLaunch, 1, 'Grouped launch UI missing');
+      if (requireSource || groupedLaunch) {
+        assert.ok(await page.locator('.studio-window-actions').isHidden(), 'Launch options should not displace an active workspace');
+        const visibleFrame = await page.locator('[data-studio-frame]').evaluate(node=>{ const r=node.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+        assert.ok(visibleFrame, 'Active editor must enter the viewport before renderer startup');
+      }
       if (wrapMode) {
         assert.ok(studioWebglEditors.has(app.id) ? ['webgl2','webgpu'].includes(wrapMode) : wrapMode === 'default');
         if (explicitCompatibility) assert.equal(wrapReason,'explicit');

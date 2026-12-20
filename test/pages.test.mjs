@@ -198,7 +198,12 @@ test('놀이 허브는 기존 URL을 보존하고 새 도구를 탐색·검색·
   const hub = pages.find(({ path }) => path === 'play/').html;
   const home = homePage(config);
   const sitemap = extraPages(config).find(({ path }) => path === 'sitemap/').html;
-  assert.match(home, /class="play-head-link" href="\.\/play\/">놀이<\/a>/);
+  const header = home.match(/<header class="site-head">[\s\S]*?<\/header>/)?.[0];
+  assert.ok(header, 'common header missing');
+  assert.doesNotMatch(header, /play-head-link|href="\.\/play\/"/);
+  assert.match(home, /<nav class="sidebar"[\s\S]*?href="\.\/play\/">놀이 전체 보기<\/a>/);
+  assert.ok(sitemap.includes('href="../play/"'));
+  assert.ok(homeShortcuts().some(item => item.path === 'play/'));
   for (const { path } of playItems) {
     assert.ok(hub.includes(`href="../${path}"`));
     assert.ok(sitemap.includes(`href="../${path}"`));
