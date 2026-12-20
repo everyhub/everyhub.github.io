@@ -105,7 +105,7 @@ async function vector(child, canvas) {
   const deadline = Date.now() + 30000;
   for (;;) {
     try {
-      await child.evaluate(() => vectorcraft.docInspect({ depth: 1 }));
+      await child.evaluate(() => vectorcraft.execute('file.new', { name:'한글 문서', width:160, height:120 }));
       break;
     } catch (error) {
       if (!/VectorCraft is not running yet/i.test(String(error)) || Date.now() >= deadline) throw error;
@@ -114,7 +114,6 @@ async function vector(child, canvas) {
   }
   const edit = await child.evaluate(async () => {
     const api = window.vectorcraft;
-    await api.execute('file.new',{ name:'한글 문서', width:160, height:120 });
     const rectangle = await api.execute('shape.rectangle',{ x:20, y:20, width:80, height:45 });
     const before = await api.docInspect({ ids:[rectangle.id], depth:2 });
     const undo = await api.execute('edit.undo',{});
