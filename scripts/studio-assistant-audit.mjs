@@ -28,6 +28,15 @@ async function verifyAssistant({app,page,child}){
   const openedGeometry=await geometry();
   for(const key of ['x','y','w','h'])assert.ok(Math.abs(initialGeometry[key]-openedGeometry[key])<=1,app.id+': assistant moved editor '+key);
   phase('panel geometry stable');
+  if(app.id==='effectcraft'){
+    phase('direct inspect with panel open before bridge request');
+    assert.equal(await panel.getAttribute('data-assistant-connected'),'0','EffectCraft opening helper must not issue a command');
+    assert.ok(!await child.getByText('The graphics device was lost',{exact:true}).isVisible(),'EffectCraft device lost after focus transfer without bridge request');
+    const focused=await probe(()=>effectcraft.inspect(),'inspect with helper open before bridge request');
+    assert.ok(Array.isArray(focused.selectedLayers));
+    phase('explicit context via message channel');
+    await panel.locator('[data-assistant-refresh]').click();
+  }
   await page.waitForFunction(()=>document.querySelector('[data-studio-assistant-panel]').dataset.assistantBusy==='false',null,{timeout:20000});
   if(app.id==='effectcraft'){
     const lost=await child.getByText('The graphics device was lost',{exact:true}).isVisible();
@@ -97,7 +106,9 @@ async function verifyAssistant({app,page,child}){
   // Repeated opening/closing exercises release of the single port and bounded DOM.
   for(let i=0;i<8;i++){
     await toggle.click();
+    if(app.id==='effectcraft')await panel.locator('[data-assistant-refresh]').click();
     await page.waitForFunction(()=>document.querySelector('[data-studio-assistant-panel]').dataset.assistantBusy==='false',null,{timeout:20000});
+    if(app.id==='effectcraft')assert.equal(await panel.getAttribute('data-assistant-ready'),'true','EffectCraft repeated context unavailable');
     assert.ok((await panel.locator('[data-assistant-example]').count())<=8);
     assert.equal(await panel.getAttribute('data-assistant-pending'),'0');
     await toggle.click();assert.ok(await panel.isHidden());

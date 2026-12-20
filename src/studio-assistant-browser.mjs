@@ -59,6 +59,7 @@ export function createAssistant({app,frame,panel,toggle}){
     try{
       const r=await request('context');if(disposed)return;
       setState(r.ok?r.state:{});
+      if(r.deviceLost===true){uncertain=true;disposePort();message('그래픽 장치 연결이 끊어졌습니다. 편집기의 프로젝트 저장 안내를 이용하세요. 자동으로 다시 열지 않습니다.');return;}
       message(r.ok&&state.ready?(state.selected?'선택 '+state.selected+'개 · 추천 명령 갱신됨':'현재 작업에 맞는 명령을 선택하세요.'):'문서 또는 작업을 먼저 열고 선택 상태를 다시 확인하세요.');
     }catch{if(!disposed)message('상태 확인을 완료하지 못했습니다. 편집기에서 작업 상태를 확인하세요.');}
     finally{if(!disposed)busy(false);}
@@ -80,14 +81,19 @@ export function createAssistant({app,frame,panel,toggle}){
     try{
       const r=await request('execute',{steps});if(disposed)return;
       if(r.ok){setState(r.state);message(r.done+'개 작업 적용 완료. 편집기에서 결과를 확인하세요.');}
-      else{message('작업 중단 · '+r.done+'개 명령 응답 완료. 편집기 상태를 직접 확인하고 필요하면 실행 취소하세요.');state={};renderExamples();}
+      else{setState({});if(r.deviceLost===true){uncertain=true;disposePort();message('그래픽 장치 연결이 끊어졌습니다. 프로젝트를 저장하세요. 작업을 자동 재실행하지 않습니다.');}else message('작업 중단 · '+r.done+'개 명령 응답 완료. 편집기 상태를 직접 확인하고 필요하면 실행 취소하세요.');}
     }catch{if(!disposed)message('응답 시간 초과 또는 연결 종료. 일부 작업이 적용됐을 수 있으므로 자동 재실행하지 않습니다.');}
     finally{if(!disposed)busy(false);}
   });
   listen(toggle,'click',()=>{
     if(disposed||pending)return;
     opened=!opened;panel.hidden=!opened;toggle.setAttribute('aria-expanded',String(opened));
-    if(opened){renderExamples();input.focus();if(automatic)update();else message('이 편집기는 저부하 직접 작업 안내를 제공합니다. 자동 조작은 지원하지 않습니다.');}
+    if(opened){
+      renderExamples();input.focus({preventScroll:true});
+      if(app==='effectcraft'){setState({});message(uncertain?'편집기 상태를 확인하고 작업물을 저장하세요. 자동 재시도하지 않습니다.':'선택 상태 확인을 눌러 현재 레이어의 상태를 확인하세요.');}
+      else if(automatic)update();
+      else message('이 편집기는 저부하 직접 작업 안내를 제공합니다. 자동 조작은 지원하지 않습니다.');
+    }
     else{input.value='';clearPlan();disposePort();state={};message('');}
   });
   panel.dataset.assistantConnected='0';renderExamples();busy(false);

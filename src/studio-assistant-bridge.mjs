@@ -8,6 +8,7 @@ export function installAssistantBridge(validate){
   let active=null, busy=false, selection=null;
   const unwrap=value=>{if(value?.ok===false||value?.error)throw Error('Command rejected');return value?.ok===true&&Object.hasOwn(value,'result')?value.result:value;};
   const api=()=>window[app];
+  const deviceLost=()=>app==='effectcraft'&&!!document.getElementById('device-lost');
   async function state(){
     let data;
     if(app==='vectorcraft'){
@@ -20,7 +21,9 @@ export function installAssistantBridge(validate){
       return {ready:data?.activeSequence!=null&&!data.dialog&&!data.playback?.playing,selected:Array.isArray(data?.selection)?data.selection.slice(0,101):[],safe:Array.isArray(data?.selection)&&data.selection.length<=100};
     }
     if(app==='effectcraft'){
+      if(deviceLost())throw Error('Graphics device lost');
       data=unwrap(await api().inspect());
+      if(deviceLost())throw Error('Graphics device lost');
       return {ready:data?.activeComp!=null&&!data.dialog&&!data.playing,selected:Array.isArray(data?.selectedLayers)?data.selectedLayers.slice(0,101):[],safe:Array.isArray(data?.selectedLayers)&&data.selectedLayers.length<=100};
     }
     data=unwrap(JSON.parse(await api().command('photo.inspect','{}')));
@@ -80,7 +83,7 @@ export function installAssistantBridge(validate){
           }
           if(active===port){const s=await state();selection=s.safe?s.selected:null;port.postMessage({id,ok:true,done,state:summarize(s)});}
         }else if(active===port)port.postMessage({id,ok:false,done:0});
-      }catch{if(active===port)port.postMessage({id,ok:false,done});}
+      }catch{if(active===port)port.postMessage({id,ok:false,done,...(deviceLost()?{deviceLost:true}:{})});}
       finally{busy=false;}
     };
     port.start();
