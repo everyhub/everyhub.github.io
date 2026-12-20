@@ -140,6 +140,8 @@ try {
       const child = page.frames().find(item => item.url().includes(prefix + 'editor.html'));
       assert.ok(child, app.id + ': missing editor frame');
       assert.equal(new URL(child.url()).searchParams.get('lang'), initialKorean ? 'ko' : null);
+      assert.equal(new URL(child.url()).searchParams.has('webgl'), compatibility, app.id + ': unexpected renderer route');
+      console.log('Studio renderer: ' + JSON.stringify({ editor: app.id, renderer: compatibility ? 'webgl2-compatibility' : 'default' }));
       if (initialKorean) {
         const locale = await child.evaluate(() => ({ language: navigator.language, languages: [...navigator.languages] }));
         assert.equal(locale.language, 'ko-KR', app.id + ': Korean locale was not applied');
@@ -166,7 +168,7 @@ try {
         jsHeapBytes: performance.memory?.usedJSHeapSize ?? null
       }));
       const transfer = await Promise.all(transferSamples);
-      console.log('Studio performance: ' + JSON.stringify({ target: live ? 'production' : 'local', editor: app.id, pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes }));
+      console.log('Studio performance: ' + JSON.stringify({ target: live ? 'production' : 'local', editor: app.id, renderer: compatibility ? 'webgl2-compatibility' : 'default', pageMs, prepareMs, readyMs, responseBodyBytes: transfer.every(n => n !== null) ? transfer.reduce((a,b)=>a+b,0) : null, preparedBytes: wrapper.preparedBytes === null ? null : Number(wrapper.preparedBytes), wrapperJsHeapBytes: wrapper.jsHeapBytes }));
       const isolation = await child.evaluate(() => {
         const denied = fn => { try { fn(); return false; } catch { return true; } };
         return { origin: self.origin === 'null', parent: denied(() => parent.document.body), storage: denied(() => localStorage.setItem('canary', 'private')),

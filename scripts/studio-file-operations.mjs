@@ -100,6 +100,18 @@ async function pdf(page, canvas) {
 }
 
 async function vector(child, canvas) {
+  // The canvas and command catalog can appear before the live document receiver is attached.
+  // Only retry the known startup error; unexpected command failures still fail immediately.
+  const deadline = Date.now() + 30000;
+  for (;;) {
+    try {
+      await child.evaluate(() => vectorcraft.docInspect({ depth: 1 }));
+      break;
+    } catch (error) {
+      if (!/VectorCraft is not running yet/i.test(String(error)) || Date.now() >= deadline) throw error;
+      await child.waitForTimeout(250);
+    }
+  }
   const edit = await child.evaluate(async () => {
     const api = window.vectorcraft;
     await api.execute('file.new',{ name:'한글 문서', width:160, height:120 });
@@ -139,9 +151,11 @@ async function vector(child, canvas) {
 }
 
 async function light(page, child, canvas, temp) {
-  const box = await canvas.boundingBox();
-  // Skip the original fixed-version welcome tour so the genuine import picker is reachable.
-  await canvas.click({ position:{ x:Math.round(box.width * .615), y:Math.round(box.height * .608) } });
+  // The upstream welcome dialog supports Escape. Avoid pixel coordinates that depend on fonts,
+  // renderer and DPI; the real file chooser remains mandatory below.
+  await canvas.focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
   await openFile(page, canvas, '한글-RAW-보정.jpg', 'image/jpeg', await imageFixture(page, 'image/jpeg'), 'Control+Shift+i');
   const original = await child.evaluate(async () => JSON.parse(await lightcraft.command('photo.inspect','{}')));
   assert.equal(original.file_name, '한글-RAW-보정.jpg');
