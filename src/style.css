@@ -63,7 +63,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .studio-editor-wrap:fullscreen { display: flex; flex-direction: column; border-radius: 0; margin: 0; }
 .studio-editor-wrap:fullscreen iframe { flex: 1; height: auto; min-height: 0; }
 .home-link:hover { background: #e8f6ef; }
-.nav-toggle { display: none; }
+.nav-toggle, .mobile-nojs-nav { display: none; }
 @media (max-width: 30rem) {
   .site-head .wrap { column-gap: .35rem; }
   .site-head :is(.home-link, .nav-toggle) { padding-inline: .5rem; font-size: .875rem; }
@@ -101,6 +101,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 52rem) {
   .page-grid { display: block; }
   .sidebar { position: static; max-height: 65dvh; margin-block-end: var(--space-3); }
+  /* Match the initial HTML state before the navigation module runs. */
+  body:has(.nav-toggle[aria-expanded="false"]) .sidebar { display: none; }
+  .mobile-nojs-nav { display: block; margin-bottom: var(--space-2); }
   button.nav-toggle:not([hidden]) { display: inline-block; }
 }
 main { min-width: 0; padding-block-end: clamp(var(--space-4), 4vw, 2.5rem); }
@@ -538,3 +541,11 @@ body.studio-editor-active .studio-launch > .note { display: none; }
 .studio-launch-details summary { display: list-item; padding: .65rem 0; min-height: 2.75rem; color: var(--accent); font-weight: 700; cursor: pointer; font-size: var(--text-small); }
 .studio-launch-details p { margin: 0 0 .7rem; }
 body.studio-editor-active .studio-launch-details, body.studio-editor-active .studio-first-run { display: none; }
+
+/* Long won amounts must fit small screens without hiding or truncating numbers. */
+@media (max-width: 23rem) {
+  body[data-page-path^="salary/"] :is(#deductions, #compare) { overflow-wrap: anywhere; }
+  body[data-page-path^="salary/"] :is(section[aria-labelledby="deductions"],section[aria-labelledby="compare"]) table { table-layout: fixed; font-size: .8125rem; }
+  body[data-page-path^="salary/"] :is(section[aria-labelledby="deductions"],section[aria-labelledby="compare"]) :is(th,td) { padding-inline: .15rem; white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+  body[data-page-path^="salary/"] :is(section[aria-labelledby="deductions"],section[aria-labelledby="compare"]) th:first-child { width: 30%; }
+}

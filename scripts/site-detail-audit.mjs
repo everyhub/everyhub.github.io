@@ -73,13 +73,14 @@ try{
       page.on('response',r=>{if(r.status()>=400)http.push({url:new URL(r.url()).pathname,status:r.status()});});
       page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')failed.push({url:new URL(r.url()).pathname,error:r.failure()?.errorText});});
       await page.addInitScript(()=>{
-        window.__detail={lcp:null,layoutShiftSum:0,maxSessionCLS:0,tbt:0,shiftStart:0,shiftLast:0,shiftWindow:0};
+        window.__detail={lcp:null,layoutShiftSum:0,maxSessionCLS:0,tbt:0,shiftStart:0,shiftLast:0,shiftWindow:0,shiftSources:[]};
         for(const type of ['largest-contentful-paint','layout-shift','longtask'])try{
           new PerformanceObserver(list=>{for(const e of list.getEntries()){
             const m=window.__detail;
             if(type==='largest-contentful-paint')m.lcp=e.startTime;
             else if(type==='longtask')m.tbt+=Math.max(0,e.duration-50);
             else if(!e.hadRecentInput){m.layoutShiftSum+=e.value;
+              if(m.shiftSources.length<12)m.shiftSources.push({value:e.value,time:e.startTime,nodes:(e.sources||[]).map(x=>({tag:x.node?.nodeName,id:x.node?.id||null,classes:typeof x.node?.className==='string'?x.node.className.slice(0,120):null,previousY:x.previousRect?.y,currentY:x.currentRect?.y}))});
               if(!m.shiftWindow||e.startTime-m.shiftLast>1000||e.startTime-m.shiftStart>5000){m.shiftStart=e.startTime;m.shiftWindow=0;}
               m.shiftLast=e.startTime;m.shiftWindow+=e.value;m.maxSessionCLS=Math.max(m.maxSessionCLS,m.shiftWindow);
             }
@@ -131,19 +132,20 @@ try{
           const images=[...document.images].filter(visible),imageAlt=images.filter(n=>!n.hasAttribute('alt')).map(n=>n.getAttribute('src'));
           const brokenImages=images.filter(n=>n.complete&&!n.naturalWidth).map(n=>n.getAttribute('src'));
           const main=document.querySelector('main'),open=document.querySelector('[data-studio-open]');
+          const overflowNodes=[...document.querySelectorAll('main *,.site-head *')].filter(n=>{if(!visible(n)||scrollParent(n))return false;const r=n.getBoundingClientRect();return r.right>innerWidth+1||r.left< -1;}).slice(0,15).map(n=>({...describe(n),right:Math.round(n.getBoundingClientRect().right),width:Math.round(n.getBoundingClientRect().width)}));
           const common=document.body.hasAttribute('data-page-path');
           const resources=performance.getEntriesByType('resource');
           const m=window.__detail;
-          return {common,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),clipped,smallTargets,unnamed,duplicates,imageAlt,brokenImages,lowContrast,
+          return {common,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),overflowNodes,clipped,smallTargets,unnamed,duplicates,imageAlt,brokenImages,lowContrast,
             h1:document.querySelectorAll('main h1').length,hasSkip:!!document.querySelector('.skip-link[href="#main-content"]')&&main?.id==='main-content'&&main.tabIndex===-1,
             primaryBottom:open?.getBoundingClientRect().bottom??null,controls:controls.length,
-            lcp:m.lcp,layoutShiftSum:m.layoutShiftSum,observedCLS:m.maxSessionCLS,tbt:m.tbt,
+            lcp:m.lcp,layoutShiftSum:m.layoutShiftSum,observedCLS:m.maxSessionCLS,tbt:m.tbt,shiftSources:m.shiftSources,
             resourceBytes:resources.reduce((sum,e)=>sum+e.transferSize,0),requests:resources.length,earlyStudioDownloads:resources.filter(e=>new URL(e.name).pathname.startsWith('/studio-runtime/')).length};
         });
         const file=(path.split('/').filter(Boolean).join('_')||'home')+'.jpg';
         await page.screenshot({path:resolve(folder,file),type:'jpeg',quality:75,animations:'disabled'});
         const strict=!live||!!expected;
-        if(data.overflow>1)issue('document-overflow',data.overflow);
+        if(data.overflow>1)issue('document-overflow',{pixels:data.overflow,nodes:data.overflowNodes});
         if(data.clipped.length)finding('controls-outside-viewport',data.clipped);
         if(data.smallTargets.length)finding('small-interactive-targets',data.smallTargets);
         if(data.unnamed.length)finding('potential-unnamed-controls',data.unnamed);
