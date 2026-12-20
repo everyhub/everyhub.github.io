@@ -517,3 +517,12 @@ body.studio-detached-active .studio-editor-wrap:fullscreen iframe { height: auto
 @media (max-width: 30rem) { body.studio-detached-active .studio-editor-wrap:not(:fullscreen) iframe { height: calc(100dvh - 145px); } }
 body.studio-detached-active .studio-workspace { border: 0; }
 body.studio-detached-active .studio-legal { margin: .5rem 0; }
+
+/* The launch options are only useful before opening a workspace. */
+body.studio-editor-active .studio-window-actions { display: none; }
+body.studio-editor-active .studio-launch > .note { display: none; }
+.studio-editor-wrap { scroll-margin-top: .75rem; }
+@media (max-width: 23rem) {
+  .studio-window-link svg { display: none; }
+  .studio-window-link { padding-inline: .35rem; }
+}
