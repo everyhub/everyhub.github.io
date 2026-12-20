@@ -1,3 +1,4 @@
+import { chooseStudioRenderer } from './studio-graphics.mjs';
 const buttons = [...document.querySelectorAll('[data-studio-open]')];
 const open = buttons[0];
 const windowMode = document.body.hasAttribute('data-ad-free') && /\/window\/$/.test(location.pathname);
@@ -28,6 +29,8 @@ function closeSession() {
     active.assets = null;
   }
   showPrepared(0);
+  delete wrap.dataset.studioRendererMode;
+  delete wrap.dataset.studioRendererReason;
   cancel.hidden = true;
   frame.removeAttribute('src');
   wrap.hidden = true;
@@ -59,7 +62,7 @@ async function openEditor(event) {
   if (session) return;
   const korean = event.currentTarget.dataset.studioLanguage === 'ko' ||
     (windowMode && new URLSearchParams(location.search).get('lang') === 'ko');
-  const compatibility = event.currentTarget.dataset.studioRenderer === 'webgl';
+  const explicitWebgl = event.currentTarget.dataset.studioRenderer === 'webgl';
   const url = new URL(open.dataset.editor, location.href);
   const root = new URL('.', url);
   if (root.origin !== location.origin || !root.pathname.startsWith('/studio-runtime/')) return;
@@ -69,6 +72,11 @@ async function openEditor(event) {
   showPrepared(0);
   status.textContent = '검증된 편집기 자원을 준비하는 중입니다.';
   try {
+    const renderer = await chooseStudioRenderer({ supportsWebgl: buttons.some(button=>button.dataset.studioRenderer === 'webgl'), explicitWebgl, gpu:navigator.gpu });
+    if (session !== active) return;
+    wrap.dataset.studioRendererMode = renderer.mode;
+    wrap.dataset.studioRendererReason = renderer.reason;
+    const compatibility = renderer.mode === 'webgl2';
     const manifest = await get(new URL('asset-manifest.json', root), active.abort.signal);
     if (!manifest.ok) throw new Error('Manifest unavailable');
     const { assets } = await manifest.json();
@@ -106,7 +114,7 @@ async function openEditor(event) {
     frame.src = url;
     wrap.hidden = false;
     if (windowMode) document.body.classList.add('studio-detached', 'studio-detached-active');
-    status.textContent = '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
+    status.textContent = (compatibility ? 'WebGL2 호환 모드로 ' : '') + '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
   } catch {
     if (session === active) { closeSession(); status.textContent = '편집기 자원을 안전하게 불러오지 못했습니다. 다시 시도해 주세요.'; }
   }
@@ -141,7 +149,7 @@ window.addEventListener('pagehide', () => closeSession());
 
 frame.addEventListener('load', () => {
   if (!session || !frame.hasAttribute('src')) return;
-  status.textContent = '편집기 초기화가 끝나면 작업을 시작할 수 있습니다. 저장한 뒤 닫아 주세요.';
+  status.textContent = (wrap.dataset.studioRendererMode === 'webgl2' ? 'WebGL2 호환 모드 · ' : '') + '편집기 초기화가 끝나면 작업을 시작할 수 있습니다. 저장한 뒤 닫아 주세요.';
 });
 
 document.querySelector('[data-studio-fullscreen]').addEventListener('click', async () => {

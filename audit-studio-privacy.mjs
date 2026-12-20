@@ -147,10 +147,10 @@ try {
       assert.equal(await legal.getAttribute('open'), null);
       const korean = ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id);
       assert.equal(await page.locator('[data-studio-language="ko"]').count(), Number(korean));
-      const compatibility = process.env.STUDIO_AUDIT_WEBGL === '1' && studioWebglEditors.has(app.id);
-      const initialKorean = korean && !requireSource && !compatibility;
+      const explicitCompatibility = process.env.STUDIO_AUDIT_WEBGL === '1' && studioWebglEditors.has(app.id);
+      const initialKorean = korean && !requireSource && !explicitCompatibility;
       const start = performance.now();
-      await (compatibility ? page.locator('[data-studio-renderer="webgl"]') :
+      await (explicitCompatibility ? page.locator('[data-studio-renderer="webgl"]') :
         initialKorean ? page.locator('[data-studio-language="ko"]') : page.locator('[data-studio-open]').first()).click();
       await page.waitForFunction(() => document.querySelector('[data-studio-frame]')?.getAttribute('src'), null, { timeout: 180000 });
       const prepareMs = Math.round(performance.now() - start);
@@ -160,8 +160,18 @@ try {
       const child = page.frames().find(item => item.url().includes(prefix + 'editor.html'));
       assert.ok(child, app.id + ': missing editor frame');
       assert.equal(new URL(child.url()).searchParams.get('lang'), initialKorean ? 'ko' : null);
+      const wrapMode = await page.locator('[data-studio-wrap]').getAttribute('data-studio-renderer-mode');
+      const wrapReason = await page.locator('[data-studio-wrap]').getAttribute('data-studio-renderer-reason');
+      if (!live) assert.ok(wrapMode, app.id + ': renderer decision missing');
+      const compatibility = explicitCompatibility || wrapMode === 'webgl2';
+      if (wrapMode) {
+        assert.ok(studioWebglEditors.has(app.id) ? ['webgl2','webgpu'].includes(wrapMode) : wrapMode === 'default');
+        if (explicitCompatibility) assert.equal(wrapReason,'explicit');
+        else if (wrapMode === 'webgl2') assert.ok(['unavailable','software','unconfirmed'].includes(wrapReason));
+        else assert.equal(wrapReason, wrapMode === 'webgpu' ? 'hardware' : 'native');
+      }
       assert.equal(new URL(child.url()).searchParams.has('webgl'), compatibility, app.id + ': unexpected renderer route');
-      console.log('Studio renderer: ' + JSON.stringify({ editor: app.id, renderer: compatibility ? 'webgl2-compatibility' : 'default' }));
+      console.log('Studio renderer: ' + JSON.stringify({ editor: app.id, renderer: compatibility ? 'webgl2-compatibility' : 'default', selection:wrapReason ?? 'legacy' }));
       if (initialKorean) {
         const locale = await child.evaluate(() => ({ language: navigator.language, languages: [...navigator.languages] }));
         assert.equal(locale.language, 'ko-KR', app.id + ': Korean locale was not applied');
@@ -380,7 +390,7 @@ try {
       if (await page.locator('[data-studio-window]').count()) {
         await context.setOffline(false);
         const popup = context.waitForEvent('page', { timeout: 15000 });
-        const popupLink = compatibility
+        const popupLink = explicitCompatibility
           ? page.locator(`[data-studio-window][href*="renderer=webgl"]${korean ? '[href*="lang=ko"]' : ':not([href*="lang=ko"])'}`)
           : korean ? page.locator('[data-studio-window][href*="lang=ko"]:not([href*="renderer"])') : page.locator('[data-studio-window]').first();
         await popupLink.click();
