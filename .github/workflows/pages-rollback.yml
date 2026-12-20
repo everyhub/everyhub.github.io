@@ -1,0 +1,103 @@
+name: Guarded Pages artifact recovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Prior fully successful production Pages workflow run ID
+        required: true
+        type: string
+      source_sha:
+        description: Exact prior verified production commit SHA
+        required: true
+        type: string
+      expected_main_sha:
+        description: Current main SHA (refuse if main changed)
+        required: true
+        type: string
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      artifact_id: ${{ steps.verify.outputs.artifact_id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Validate exact successful production run and retained artifact
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          MAIN_SHA: ${{ inputs.expected_main_sha }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > /tmp/run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" > /tmp/jobs.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?per_page=100" > /tmp/artifacts.json
+          gh api "repos/$GITHUB_REPOSITORY/branches/main" > /tmp/main.json
+          node --input-type=module <<'JS' >> "$GITHUB_OUTPUT"
+          import {readFileSync} from 'node:fs';
+          import {verifyRollback} from './scripts/verify-rollback.mjs';
+          const json = p=>JSON.parse(readFileSync('/tmp/'+p+'.json','utf8'));
+          const id=verifyRollback({run:json('run'),jobs:json('jobs').jobs,artifacts:json('artifacts').artifacts,mainSha:json('main').commit.sha,expectedMainSha:process.env.MAIN_SHA,expectedSourceSha:process.env.SOURCE_SHA});
+          console.log('artifact_id='+id);
+          JS
+      - uses: actions/download-artifact@v7
+        with:
+          artifact-ids: ${{ steps.verify.outputs.artifact_id }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          path: recovery
+      - name: Check exact archived Pages payload
+        run: |
+          test -s recovery/artifact.tar
+          test "$(find recovery -type f | wc -l)" -eq 1
+          tar -tf recovery/artifact.tar > /tmp/recovery-paths
+          grep -qx './index.html' /tmp/recovery-paths
+          grep -qx './studio/index.html' /tmp/recovery-paths
+      - uses: actions/upload-artifact@v6
+        with:
+          name: github-pages
+          path: recovery/artifact.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  restore:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Refuse recovery if main changed since validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN_SHA: ${{ inputs.expected_main_sha }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$MAIN_SHA"
+      - uses: actions/deploy-pages@v5
+        id: deployment
+      - name: Verify restored public entry points
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://everyhub.github.io/ -o /tmp/home.html
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://everyhub.github.io/studio/ -o /tmp/studio.html
+          echo 'Emergency artifact restore does not change main. Revert the faulty change via reviewed PR before the next normal deployment.' >> "$GITHUB_STEP_SUMMARY"

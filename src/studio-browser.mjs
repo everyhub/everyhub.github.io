@@ -1,4 +1,5 @@
 import { chooseStudioRenderer } from './studio-graphics.mjs';
+import { preparedSize, readExactAsset } from './studio-memory.mjs';
 const buttons = [...document.querySelectorAll('[data-studio-open]')];
 const open = buttons[0];
 const windowMode = document.body.hasAttribute('data-ad-free') && /\/window\/$/.test(location.pathname);
@@ -10,6 +11,10 @@ const initial = status.textContent;
 const cancel = document.querySelector('[data-studio-cancel]');
 const showPrepared = bytes => { wrap.dataset.studioPreparedBytes = String(bytes); };
 let session = null;
+const preventWorkLoss = event => {
+  // Warn while an editor is open without inspecting or collecting work data.
+  if (session && frame.hasAttribute('src')) { event.preventDefault(); event.returnValue = ''; }
+};
 
 const safeName = value => typeof value === 'string' && value.length > 0 &&
   !value.startsWith('/') && !/[\\:?#\x00-\x1f]/.test(value) &&
@@ -20,6 +25,7 @@ const hashHex = bytes => crypto.subtle.digest('SHA-256', bytes).then(hash =>
 const get = (url, signal) => fetch(url, { method: 'GET', mode: 'same-origin', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal });
 
 function closeSession() {
+  window.removeEventListener('beforeunload', preventWorkLoss);
   if (session) {
     const active = session;
     session = null;
@@ -83,18 +89,19 @@ async function openEditor(event) {
     if (!Array.isArray(assets) || !assets.length || assets.some(entry => !safeName(entry.name) || !safeName(entry.file) ||
       entry.file !== (entry.gzip ? entry.name + '.gz' : entry.name) || !/^[a-f0-9]{64}$/.test(entry.sha256)) ||
       new Set(assets.map(entry => entry.name)).size !== assets.length) throw new Error('Invalid asset manifest');
+    const totalBytes = preparedSize(assets);
     if (session !== active) return;
     // Prepare all fixed assets before the child starts. The broker never performs HTTP requests.
     let next = 0, completed = 0, preparedBytes = 0;
     // Bound concurrent allocation on constrained devices; retain every verified asset for offline work.
-    const concurrency = navigator.deviceMemory > 0 && navigator.deviceMemory <= 4 ? 2 : 4;
+    const concurrency = navigator.deviceMemory > 0 && navigator.deviceMemory <= 2 ? 1 : navigator.deviceMemory > 0 && navigator.deviceMemory <= 4 ? 2 : 4;
     await Promise.all(Array.from({ length: Math.min(concurrency, assets.length) }, async () => {
       while (session === active && next < assets.length) {
         const index = next++;
         const entry = assets[index];
         const response = await get(localURL(root, entry.file), active.abort.signal);
         if (!response.ok) throw new Error('Asset unavailable');
-        const bytes = await response.arrayBuffer();
+        const bytes = await readExactAsset(response, entry.bytes);
         if (await hashHex(bytes) !== entry.sha256) throw new Error('Asset hash mismatch');
         if (session !== active) return;
         active.prepared[index] = { bytes, type: response.headers.get('content-type') };
@@ -104,6 +111,7 @@ async function openEditor(event) {
       }
     }));
     if (session !== active) return;
+    if (preparedBytes !== totalBytes) throw Error('Prepared asset inventory mismatch');
     active.assets = assets;
     url.searchParams.set('nosw', '');
     url.searchParams.set('store', 'memory');
@@ -112,11 +120,17 @@ async function openEditor(event) {
     if (compatibility) url.searchParams.set('webgl', '');
     cancel.hidden = true;
     frame.src = url;
+    window.addEventListener('beforeunload', preventWorkLoss);
     wrap.hidden = false;
     if (windowMode) document.body.classList.add('studio-detached', 'studio-detached-active');
     status.textContent = (compatibility ? 'WebGL2 호환 모드로 ' : '') + '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
-  } catch {
-    if (session === active) { closeSession(); status.textContent = '편집기 자원을 안전하게 불러오지 못했습니다. 다시 시도해 주세요.'; }
+  } catch (error) {
+    if (session === active) {
+      closeSession();
+      status.textContent = error?.message === 'Studio asset budget exceeded'
+        ? '편집기 준비 자원이 안전 한도를 초과해 실행을 중단했습니다. 다른 편집기나 기기를 이용해 주세요.'
+        : '편집기 자원을 안전하게 불러오지 못했습니다. 다시 시도해 주세요.';
+    }
   }
 }
 for (const button of buttons) button.addEventListener('click', openEditor);

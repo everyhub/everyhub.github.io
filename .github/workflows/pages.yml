@@ -275,6 +275,13 @@ jobs:
         run: node audit-studio-privacy.mjs
         env:
           STUDIO_AUDIT_SCREENSHOTS: studio-audit-screenshots/auto
+      - name: Studio synthetic stress acceptance (before deployment)
+        if: inputs.news_only != true && steps.verified-site.outputs.cache-hit != 'true'
+        run: node audit-studio-privacy.mjs
+        env:
+          STUDIO_AUDIT_WEBGL: '1'
+          STUDIO_AUDIT_STRESS: '1'
+          STUDIO_AUDIT_SCREENSHOTS: studio-audit-screenshots/stress
       - name: Preserve synthetic studio browser diagnostics
         if: always() && steps.verified-site.outputs.cache-hit != 'true'
         uses: actions/upload-artifact@v6
@@ -312,6 +319,7 @@ jobs:
         if: github.event_name != 'pull_request' && steps.build.outputs.publish == 'true'
         with:
           path: dist
+          retention-days: 14
           include-hidden-files: true
 
   deploy:

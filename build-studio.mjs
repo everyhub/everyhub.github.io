@@ -113,7 +113,7 @@ export async function buildStudio(dist) {
     const assets = await Promise.all(files.sort().map(async name => {
       const gzip = compressed.includes(name);
       const file = gzip ? name + '.gz' : name;
-      return { name, file, gzip, sha256: await hashFile(join(dest, file)) };
+      return { name, file, gzip, bytes: (await stat(join(dest, file))).size, sha256: await hashFile(join(dest, file)) };
     }));
     const indicators = [];
     for (const { name, file } of assets) {
