@@ -354,3 +354,12 @@ jobs:
       require_source: true
     permissions:
       contents: read
+
+  live-quality:
+    needs: [deploy, live-audit]
+    if: inputs.news_only != true
+    uses: ./.github/workflows/site-quality.yml
+    with:
+      expected_revision: ${{ github.sha }}
+    permissions:
+      contents: read

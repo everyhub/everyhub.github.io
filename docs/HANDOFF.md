@@ -59,3 +59,7 @@
 - 2026-12-20 16:52 KST: main 39122e8ba709bba9d9cc5212d52f2fe822b06ed7 [50595424256](https://github.com/everyhub/everyhub.github.io/actions/runs/50595424256) 두 번째 시도 전체 성공. 첫 운영 명시 호환 VectorCraft HTTP 503/준비 시간 초과 재검사 성공. #20 메모리·부하·복구 운영 검증 완료(실제 롤백 미실행). #25 최신 main 통합: 메모리 한도, beforeunload, PhotoCraft 실제 열기, 부하 및 UI 스크린샷 검사를 모두 보존. 새로운 통합 HEAD 전체 CI 성공과 운영 배포 검증 필요. #22 후속.
 
 - #25 통합 HEAD 146be3f03d226196fdd7a02754b87609a76f7de1의 [운영 baseline 50598762831](https://github.com/everyhub/everyhub.github.io/actions/runs/50598762831)에서 기존 배포의 .studio-window-actions에 신규 활성 작업 공간 숨김 조건을 잘못 적용해 7종 실패. 기존 운영은 #50595424256 attempt 2 통과. 수정: 신규 .studio-window-groups 마크업 존재 또는 requireSource(로컬/배포 후 필수)에서 신규 UI 검사 수행; 로컬/배포 후 신규 마크업 자체도 필수로 검사. 기존 운영 baseline의 개인정보/기능 검사는 유지. 새 후보 전체 CI/운영 검증 대기.
+
+## 2026-12-20 18:15 KST — UI 운영 완료 및 #22 통합
+- #25 후보 6b918b5d51a8c8f91ec943e399f86396daa734a4 [50599003214](https://github.com/everyhub/everyhub.github.io/actions/runs/50599003214) 전체 성공, 16,780 기능 검사/1,988 레이아웃/56 UI 화면 자동 오류 0, 4개 폭 대표 화면 몽타주 시각 확인. main c4664aafe56f6390f909709c5eb0fdf787073bb1 [50604072489](https://github.com/everyhub/everyhub.github.io/actions/runs/50604072489) 전체 성공(18:15:25 KST). 실제 배포 revision 일치 및 일반·명시 WebGL2 7종 실제 편집/저장 검증 완료. 상단 놀이 링크 제거 및 사이드바 보존, 버튼 그룹/활성 작업 공간 개선 반영 완료.
+- #22 최신 main 통합: 독립 창/렌더러/UI/메모리/부하/개인정보/복구 검사 보존, 일반 페이지에만 7종 활용 예시 추가, 운영 SEO·성능·광고 정책 검사 추가 및 배포 후 정확한 SHA 검증 연결. 최신 후보 CI/품질 검사와 실제 main 운영 확인 전 미완료. 계정 승인·색인·실기기 GPU/필드 지표 미확인, 실제 롤백 미실행.
