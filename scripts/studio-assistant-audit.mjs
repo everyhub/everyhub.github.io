@@ -1,5 +1,17 @@
 import assert from 'node:assert/strict';
-export async function verifyStudioAssistant({app,page,child}){
+// Playwright evaluate() has no timeout option. Bound every direct editor probe
+// and the complete helper acceptance; never retry an uncertain mutation.
+function within(promise,ms,label){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' exceeded '+ms+'ms')),ms);})]).finally(()=>clearTimeout(timer));
+}
+export async function verifyStudioAssistant(args){
+  return within(verifyAssistant(args),180000,args.app.id+' assistant acceptance');
+}
+async function verifyAssistant({app,page,child}){
+  const phase=label=>console.log('Studio assistant phase: '+app.id+' / '+label);
+  const probe=(fn,label)=>within(child.evaluate(fn),20000,app.id+' / '+label);
+  phase('open and context');
   const panel=page.locator('[data-studio-assistant-panel]'),toggle=page.locator('[data-studio-assistant-toggle]');
   if(!await toggle.count())return; // Only for the pre-feature production baseline; caller separately checks candidate markup.
   await toggle.click();
@@ -14,6 +26,7 @@ export async function verifyStudioAssistant({app,page,child}){
     await parse('실행 취소');assert.ok(await apply.isDisabled());assert.match(await status.textContent(),/직접 작업 안내/);
   }else{
     const run=async text=>{
+      phase('apply '+text);
       await parse(text);assert.ok(await apply.isEnabled(),app.id+': command not ready: '+await status.textContent());
       await apply.click();
       await page.waitForFunction(()=>document.querySelector('[data-studio-assistant-panel]').dataset.assistantBusy==='false',null,{timeout:20000});
@@ -48,18 +61,21 @@ export async function verifyStudioAssistant({app,page,child}){
       assert.ok((await history()).undo.length>previous.undo.length,'Speed did not create an edit');
       await run('실행 취소');await run('다시 실행');await run('실행 취소');
     }else if(app.id==='effectcraft'){
-      const selected=()=>child.evaluate(async()=> (await effectcraft.inspect()).selectedLayers);
+      const selected=()=>probe(async()=> (await effectcraft.inspect()).selectedLayers,'inspect selected layers');
+      phase('inspect initial selected layers');
       const previous=await selected();await run('단색 레이어 120x80 #3366cc');
       assert.notDeepEqual(await selected(),previous,'Solid did not change layer selection');
       assert.ok((await selected()).length>0);assert.ok(await panel.locator('[data-assistant-example]').filter({hasText:'좌우 반전'}).count());
       await run('선택한 레이어 좌우 반전');await run('실행 취소');await run('실행 취소');await run('다시 실행');await run('실행 취소');
     }
   }
+  phase('close and release');
   await toggle.click();assert.ok(await panel.isHidden());assert.equal(await input.inputValue(),'');
   assert.equal(await panel.getAttribute('data-assistant-connected'),'0');
   // Forced-GC samples are Chromium JS heap, not total process/WASM/GPU memory.
   const cdp=await page.context().newCDPSession(page);
   const sample=async()=>{await cdp.send('HeapProfiler.collectGarbage');return (await cdp.send('Runtime.getHeapUsage')).usedSize;};
+  phase('heap before repeated open/close');
   const beforeHeap=await sample(),workerCount=page.workers().length;
   // Repeated opening/closing exercises release of the single port and bounded DOM.
   for(let i=0;i<8;i++){
@@ -72,6 +88,7 @@ export async function verifyStudioAssistant({app,page,child}){
     assert.equal(await panel.locator('[data-assistant-preview] li').count(),0);
     assert.equal(await panel.getAttribute('data-assistant-connected'),'0');
   }
+  phase('heap after repeated open/close');
   const afterHeap=await sample();await cdp.detach();
   assert.equal(page.workers().length,workerCount,'Assistant introduced a persistent worker');
   assert.ok(afterHeap-beforeHeap<=8*1024*1024,'Repeated helper open/close retained excessive Chromium JS heap');

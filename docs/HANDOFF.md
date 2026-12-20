@@ -94,3 +94,6 @@
 - 테스트: 32KiB 전체 source/8KiB inline bridge 상한, 2만회 parser 반복 5초 상한(실측 로그), 범위/부정/미지원 문장 거부. 기존 offline 실제 7종 파일 감사에 도우미 UI 적용/undo/선택 상태 추천/3회 재열기·닫기와 네트워크 0 검사 추가. 브라우저 전체 heap/WASM/GPU 물리 누수 증명은 별도 CDP/실기기 측정 필요; 단위 상한 및 수명주기 검사는 이를 대체하지 않음. 최초 PR은 아직 CI/운영 검증 전. 검증 전 완료 주장 금지.
 
 추가 구현: EffectCraft 선택 레이어 좌우 반전, 선택 ID 일치 검증. 단위 검증에 가짜 부모/origin, 허용되지 않는 명령, 결과 최소화, port 해제 검사와 10만회 강제 GC 후 parser heap delta 2MiB 상한 추가. 실제 Chromium 도우미 열기·닫기 9회와 단일 port/pending/preview/input 정리, worker 수 불변, 강제 GC 후 JS heap delta 8MiB 상한 추가. CDP renderer heap은 전체 WASM/GPU나 실제 사용자의 메모리 소비량을 뜻하지 않는다. 실제 편집 작업의 메모리 증가와 UI 도우미의 추가 비용을 구분한다.
+## 2026-12-21 07:20 KST — 도우미 장시간 검사 중단 후속
+- 운영 main 5d839ab20e22945dd473c71b79f148bdc9ce209f #50636106283 attempt 2 전체 성공(00:03 KST), 운영 UI 전수 5폭 성공. 뉴스 갱신도 성공. PR #27 후보 6a7a637 #50640172178은 단위/7종 소스/빌드 성공, 첫 명시 WebGL2 검사에서 Photo/PDF/Vector/Film/Light/Design 6종 도우미 실제 기능·9회 수명주기 통과(JS heap delta 21,240~61,020 bytes), EffectCraft 기존 가져오기·편집·프로젝트 저장 성공 직후 추가 로그 없이 약 6시간 대기 후 취소. 정확한 대기 API는 미확정. 파서 20,000회 49ms, 100,000회 GC heap delta -3,080 bytes(해당 CI 실측, 전체 WASM/GPU 누수 증명 아님).
+- 도우미 전체 acceptance 180초, EffectCraft inspect 직접 probe 20초, 실제 단계 로그 추가; 기존 명시/일반/부하 audit step 각각 20분 제한. 타임아웃을 성공으로 취급하지 않으며 실제 편집기 동작/개인정보/누수 검사 유지. 새 후보 CI 및 배포 전 완료 금지.

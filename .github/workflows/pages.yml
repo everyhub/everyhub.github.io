@@ -264,6 +264,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version
       - name: Studio privacy browser audit
+        timeout-minutes: 20
         if: steps.verified-site.outputs.cache-hit != 'true'
         run: node audit-studio-privacy.mjs
         env:
@@ -271,11 +272,13 @@ jobs:
           STUDIO_AUDIT_WEBGL: '1'
           STUDIO_AUDIT_SCREENSHOTS: studio-audit-screenshots
       - name: Studio normal launch renderer acceptance (all actual file operations)
+        timeout-minutes: 20
         if: inputs.news_only != true && steps.verified-site.outputs.cache-hit != 'true'
         run: node audit-studio-privacy.mjs
         env:
           STUDIO_AUDIT_SCREENSHOTS: studio-audit-screenshots/auto
       - name: Studio synthetic stress acceptance (before deployment)
+        timeout-minutes: 20
         if: inputs.news_only != true && steps.verified-site.outputs.cache-hit != 'true'
         run: node audit-studio-privacy.mjs
         env:
