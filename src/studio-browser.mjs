@@ -1,10 +1,13 @@
 const buttons = [...document.querySelectorAll('[data-studio-open]')];
 const open = buttons[0];
+const windowMode = document.body.hasAttribute('data-ad-free') && /\/window\/$/.test(location.pathname);
 const setDisabled = value => buttons.forEach(button => { button.disabled = value; });
 const wrap = document.querySelector('[data-studio-wrap]');
 const frame = document.querySelector('[data-studio-frame]');
 const status = document.querySelector('[data-studio-status]');
 const initial = status.textContent;
+const cancel = document.querySelector('[data-studio-cancel]');
+const showPrepared = bytes => { wrap.dataset.studioPreparedBytes = String(bytes); };
 let session = null;
 
 const safeName = value => typeof value === 'string' && value.length > 0 &&
@@ -16,9 +19,19 @@ const hashHex = bytes => crypto.subtle.digest('SHA-256', bytes).then(hash =>
 const get = (url, signal) => fetch(url, { method: 'GET', mode: 'same-origin', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal });
 
 function closeSession() {
-  if (session) { session.abort.abort(); session.port?.close(); session = null; }
+  if (session) {
+    const active = session;
+    session = null;
+    active.abort.abort();
+    active.port?.close();
+    active.prepared.length = 0;
+    active.assets = null;
+  }
+  showPrepared(0);
+  cancel.hidden = true;
   frame.removeAttribute('src');
   wrap.hidden = true;
+  document.body.classList.remove('studio-detached-active', 'studio-detached');
   setDisabled(false);
 }
 
@@ -44,12 +57,16 @@ window.addEventListener('message', event => {
 
 async function openEditor(event) {
   if (session) return;
-  const korean = event.currentTarget.dataset.studioLanguage === 'ko';
+  const korean = event.currentTarget.dataset.studioLanguage === 'ko' ||
+    (windowMode && new URLSearchParams(location.search).get('lang') === 'ko');
+  const compatibility = event.currentTarget.dataset.studioRenderer === 'webgl';
   const url = new URL(open.dataset.editor, location.href);
   const root = new URL('.', url);
   if (root.origin !== location.origin || !root.pathname.startsWith('/studio-runtime/')) return;
   const active = session = { root, abort: new AbortController(), port: null, assets: null, prepared: [] };
   setDisabled(true);
+  cancel.hidden = false;
+  showPrepared(0);
   status.textContent = '검증된 편집기 자원을 준비하는 중입니다.';
   try {
     const manifest = await get(new URL('asset-manifest.json', root), active.abort.signal);
@@ -60,16 +77,22 @@ async function openEditor(event) {
       new Set(assets.map(entry => entry.name)).size !== assets.length) throw new Error('Invalid asset manifest');
     if (session !== active) return;
     // Prepare all fixed assets before the child starts. The broker never performs HTTP requests.
-    let next = 0;
-    await Promise.all(Array.from({ length: Math.min(4, assets.length) }, async () => {
-      while (next < assets.length) {
+    let next = 0, completed = 0, preparedBytes = 0;
+    // Bound concurrent allocation on constrained devices; retain every verified asset for offline work.
+    const concurrency = navigator.deviceMemory > 0 && navigator.deviceMemory <= 4 ? 2 : 4;
+    await Promise.all(Array.from({ length: Math.min(concurrency, assets.length) }, async () => {
+      while (session === active && next < assets.length) {
         const index = next++;
         const entry = assets[index];
         const response = await get(localURL(root, entry.file), active.abort.signal);
         if (!response.ok) throw new Error('Asset unavailable');
         const bytes = await response.arrayBuffer();
         if (await hashHex(bytes) !== entry.sha256) throw new Error('Asset hash mismatch');
+        if (session !== active) return;
         active.prepared[index] = { bytes, type: response.headers.get('content-type') };
+        preparedBytes += bytes.byteLength;
+        showPrepared(preparedBytes);
+        status.textContent = '검증된 편집기 자원을 준비하는 중입니다. (' + (++completed) + '/' + assets.length + ')';
       }
     }));
     if (session !== active) return;
@@ -78,17 +101,46 @@ async function openEditor(event) {
     url.searchParams.set('store', 'memory');
     url.searchParams.set('workers', '0');
     if (korean) url.searchParams.set('lang', 'ko');
+    if (compatibility) url.searchParams.set('webgl', '');
+    cancel.hidden = true;
     frame.src = url;
     wrap.hidden = false;
+    if (windowMode) document.body.classList.add('studio-detached', 'studio-detached-active');
     status.textContent = '편집기를 불러오는 중입니다. 처음에는 시간이 걸릴 수 있습니다.';
   } catch {
     if (session === active) { closeSession(); status.textContent = '편집기 자원을 안전하게 불러오지 못했습니다. 다시 시도해 주세요.'; }
   }
 }
 for (const button of buttons) button.addEventListener('click', openEditor);
+// A new trusted wrapper, not an unsandboxed editor. No opener or shared work state.
+for (const link of document.querySelectorAll('[data-studio-window]')) link.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  const target = new URL(link.href, location.href);
+  if (target.origin !== location.origin || !target.pathname.endsWith('/window/')) return;
+  // Open a blank same-origin window first so blocked popups can fall back to the native link.
+  const popup = window.open('about:blank', '_blank', 'popup,width=1200,height=850,resizable=yes,scrollbars=yes');
+  if (!popup) {
+    status.textContent = '팝업이 차단되면 새 탭으로 열기 링크를 사용해 주세요.';
+    return;
+  }
+  event.preventDefault();
+  popup.opener = null;
+  popup.location.replace(target.href);
+});
+if (windowMode && new URLSearchParams(location.search).get('open') === '1') {
+  const korean = new URLSearchParams(location.search).get('lang') === 'ko';
+  const compatibility = new URLSearchParams(location.search).get('renderer') === 'webgl';
+  (compatibility ? buttons.find(button => button.dataset.studioRenderer === 'webgl') ?? open :
+    korean ? buttons.find(button => button.dataset.studioLanguage === 'ko') ?? open : open).click();
+}
+cancel.addEventListener('click', () => {
+  closeSession();
+  status.textContent = '편집기 준비를 취소했습니다. 다시 열 수 있습니다.';
+});
+window.addEventListener('pagehide', () => closeSession());
 
 frame.addEventListener('load', () => {
-  if (!session) return;
+  if (!session || !frame.hasAttribute('src')) return;
   status.textContent = '편집기 초기화가 끝나면 작업을 시작할 수 있습니다. 저장한 뒤 닫아 주세요.';
 });
 

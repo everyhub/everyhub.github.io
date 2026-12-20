@@ -1,0 +1,420 @@
+{
+  "filmcraft": {
+    "version": "0.21.1",
+    "commit": "b2853f13f27f3bafdaf96666f9c5f121bf98f7df",
+    "files": [
+      {
+        "path": "crates/ui-egui/src/header.rs",
+        "blob": "f9d732f514521b49f9242526b8d1ffd893f9646b",
+        "edits": [
+          {
+            "before": "    // Community: a labelled Discord button, always one click away.\n    {\n        let label = \"Discord\";\n        let g = p.layout_no_wrap(label.to_string(), Tokens::ui(12.0), Color32::WHITE);\n        let w = g.size().x + 34.0;\n        let r = Rect::from_min_size(pos2(wr.min.x - w - 14.0, rect.center().y - 12.0), vec2(w, 24.0));\n        let resp = ui.interact(r, egui::Id::unique(\"hdr-discord\"), Sense::click()).on_hover_text(tl!(\"Join the ArtCraft Discord (discord.gg/artcraft)\"));\n        app.auto.add(\"header.discord\", r, \"Join the ArtCraft Discord\");\n        ui.painter().rect_filled(r, 12.0, if resp.hovered() { t.accent_hover } else { t.accent });\n        icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 14.0, r.center().y), vec2(14.0, 14.0)), Icon::Chat, Color32::WHITE);\n        ui.painter().galley(pos2(r.min.x + 25.0, r.center().y - g.size().y / 2.0), g, Color32::WHITE);\n",
+            "after": "    {\n"
+          },
+          {
+            "before": "        let right = r.min.x - 12.0;",
+            "after": "        let right = wr.min.x - 12.0;"
+          },
+          {
+            "before": "        if resp.clicked() {\n            crate::links::open(app, ui.ctx(), crate::links::DISCORD);\n        }\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus.rs",
+        "blob": "a365fb6c16c21cdebc2d571c213196571c2ecdae",
+        "edits": [
+          {
+            "before": "    uic!(\"help.discord\", \"Join the ArtCraft Discord…\", [\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    uic!(\"help.website\", \"ArtCraft Website\", [\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    uic!(\"help.appPage\", \"FilmCraft on getartcraft.com\", [\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    uic!(\"help.github\", \"FilmCraft on GitHub\", [\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    uic!(\"help.reportIssue\", \"Report an Issue…\", [\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    uic!(\"app.checkForUpdates\", \"Check for Updates…\", [\"Help\"], None),\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/credits.rs",
+        "blob": "c723c9c3ae06197f3562b10add8b27d1ae853785",
+        "edits": [
+          {
+            "before": "ui.hyperlink_to(c.name(v.names), format!(\"https://github.com/{}\", c.login)).on_hover_text(c.summary());",
+            "after": "ui.label(c.name(v.names)).on_hover_text(c.summary());"
+          },
+          {
+            "before": "aligned(ui, false, |ui| ui.hyperlink_to(c.name(v.names), format!(\"https://github.com/{}\", c.login))).on_hover_text(c.summary());",
+            "after": "aligned(ui, false, |ui| ui.label(c.name(v.names))).on_hover_text(c.summary());"
+          }
+        ]
+      }
+    ],
+    "lock": "e9a8a1ef2305abe0cc92d8840fbea121b4ab1992",
+    "rust": "1.95.0",
+    "build": "xtask",
+    "bindgen": "0.2.129"
+  },
+  "lightcraft": {
+    "version": "0.23.0",
+    "commit": "4ddea79fae78d10b3d2b86ac108a26fa9ed01581",
+    "files": [
+      {
+        "path": "crates/ui-egui/src/panels/topbar.rs",
+        "blob": "1ca873c9f2251a5c99996228c378da70b2c5b64e",
+        "edits": [
+          {
+            "before": "        (\"discord\", Icon::Chat, \"Join the ArtCraft community on Discord\", \"app.discord\"),\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus/menubar.rs",
+        "blob": "50f5a837afcf33655439eb8d11b6e9878b8a8f18",
+        "edits": [
+          {
+            "before": "            \"app.discord\",\n",
+            "after": ""
+          },
+          {
+            "before": "            \"app.feedback\",\n",
+            "after": ""
+          },
+          {
+            "before": "            \"app.website\",\n",
+            "after": ""
+          },
+          {
+            "before": "            \"app.github\",\n",
+            "after": ""
+          },
+          {
+            "before": "            \"app.artcraft\",\n",
+            "after": ""
+          },
+          {
+            "before": "            \"app.help\",\n",
+            "after": ""
+          },
+          {
+            "before": "            \"app.checkForUpdates\",\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/dialogs/credits.rs",
+        "blob": "638572c9da584be875aa668041fe866b39e8fd4a",
+        "edits": [
+          {
+            "before": "            .profile(profile_url(person));",
+            "after": "            ;"
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus/ui_commands.rs",
+        "blob": "905df6edf0c789fec2ac14656c308b177c53f8b9",
+        "edits": [
+          {
+            "before": "    (\"app.checkForUpdates\", \"Check for Updates…\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.help\", \"LightCraft Help\", Some(\"F1\"), \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.discord\", \"Join the ArtCraft Discord…\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.feedback\", \"Send Feedback…\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.website\", \"LightCraft Website\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.github\", \"LightCraft on GitHub\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.artcraft\", \"ArtCraft Website\", None, \"Help\"),\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/links.rs",
+        "blob": "151fac954abe1ccb5c2531e2d5c9526d73cef431",
+        "edits": [
+          {
+            "before": "    (\"app.help\", \"LightCraft Help\", HELP),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.discord\", \"Join the ArtCraft Discord…\", DISCORD),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.website\", \"LightCraft Website\", APP_PAGE),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.github\", \"LightCraft on GitHub\", GITHUB),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.artcraft\", \"ArtCraft Website\", WEBSITE),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.feedback\", \"Send Feedback…\", FEEDBACK),\n",
+            "after": ""
+          }
+        ]
+      }
+    ],
+    "lock": "3a926f8fe495839d8b11f41fd17623f43f9e9669",
+    "rust": "1.95.0",
+    "build": "xtask",
+    "bindgen": "0.2.129",
+    "fonts": "b076417b5880bd4154bd22f00695b1d28c6bea83"
+  },
+  "designcraft": {
+    "version": "0.22.0",
+    "commit": "d1cedf0989c950dabd1204e6e343b40510f42feb",
+    "files": [
+      {
+        "path": "crates/ui-egui/src/chrome/start_screen.rs",
+        "blob": "6e52487240463e2a2a84d9d6b321448a9486ba5b",
+        "edits": [
+          {
+            "before": "                community_card(app, ui);\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/chrome/app_bar.rs",
+        "blob": "b93113d0562b8017d4092d474f7a6ffba4b3569e",
+        "edits": [
+          {
+            "before": "                            // Always one click away: the ArtCraft community Discord.\n                            if crate::about::discord_button(ui, \"Discord\", vec2(78.0, 22.0)) {\n                                let _ = app.run(\"help.discord\", json!({}));\n                            }\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus/tree.rs",
+        "blob": "6ab2e1765542bf51bd2bd0ad9dbe53e7aba8b9bc",
+        "edits": [
+          {
+            "before": "    AppMenuItem::Cmd { id: \"dc-updates\", label: \"Check for Updates…\", command: \"help.checkForUpdates\" },\n",
+            "after": ""
+          },
+          {
+            "before": "    AppMenuItem::Cmd { id: \"dc-discord\", label: \"Join the ArtCraft Discord…\", command: \"help.discord\" },\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/about.rs",
+        "blob": "eae44ea364ae05759def68045b7913589995450a",
+        "edits": [
+          {
+            "before": "            if discord_button(ui, crate::i18n::tr(&app.ui.language, \"Join the ArtCraft Discord\"), vec2(300.0, 40.0)) {\n                open = Some(\"discord\");\n            }\n            ui.add_space(4.0);\n            ui.label(crate::rtl::widget(\n                ui,\n                egui::RichText::new(crate::i18n::tr(&app.ui.language, \"discord.gg/artcraft — help, feedback and show-and-tell\"))\n                    .size(11.0)\n                    .color(t.text_dim),\n            ));\n            ui.add_space(14.0);\n            ui.horizontal(|ui| {\n                // Centre the row of links.\n                let w = 330.0;\n                ui.add_space(((ui.available_width() - w) / 2.0).max(0.0));\n                for (text, key) in\n                    [(\"DesignCraft page\", \"appPage\"), (\"GitHub\", \"github\"), (\"getartcraft.com\", \"website\"), (\"Report an issue\", \"issues\")]\n                {\n                    if link(ui, crate::i18n::tr(&app.ui.language, text), links::get(key).unwrap_or_default(), t.accent) {\n                        open = Some(key);\n                    }\n                    ui.add_space(6.0);\n                }\n            });\n            ui.add_space(16.0);\n            ui.separator();\n            ui.add_space(6.0);\n            ui.label(crate::rtl::widget(\n                ui,\n                egui::RichText::new(crate::i18n::tr(&app.ui.language, \"More ArtCraft apps\")).font(semibold(12.0)).color(t.text_strong),\n            ));\n            ui.add_space(4.0);\n            ui.horizontal(|ui| {\n                let pad = ui.spacing().button_padding.x * 2.0 + ui.spacing().item_spacing.x;\n                let w: f32 = SIBLINGS\n                    .iter()\n                    .map(|(_, n, _)| ui.painter().layout_no_wrap(n.to_string(), egui::FontId::proportional(12.0), Color32::WHITE).size().x + pad)\n                    .sum::<f32>()\n                    - ui.spacing().item_spacing.x;\n                ui.add_space(((ui.available_width() - w) / 2.0).max(0.0));\n                for (slug, name, what) in SIBLINGS {\n                    let url = format!(\"{}/apps/{slug}\", links::WEBSITE);\n                    let b = ui\n                        .add(egui::Button::new(egui::RichText::new(*name).size(12.0)).corner_radius(10.0))\n                        .on_hover_text(format!(\"{} — {url}\", crate::i18n::tr(&app.ui.language, what)));\n                    if b.clicked() {\n                        app.ui.pending_urls.push(url);\n                    }\n                }\n            });\n            ui.add_space(12.0);\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus/ui_commands.rs",
+        "blob": "17fc9745f90df0f10c6d04ebfad798b338fc4d11",
+        "edits": [
+          {
+            "before": "    (\"help.discord\", \"Join the ArtCraft Discord…\", None, \"{} — opens https://discord.gg/artcraft in the browser\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.appPage\", \"DesignCraft Website…\", None, \"{} — opens https://getartcraft.com/apps/designcraft\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.github\", \"DesignCraft on GitHub…\", None, \"{} — opens https://github.com/storytold/designcraft\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.issues\", \"Report an Issue…\", None, \"{} — opens the GitHub issue tracker\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.website\", \"ArtCraft Website…\", None, \"{} — opens https://getartcraft.com\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.checkForUpdates\", \"Check for Updates…\", None, \"{} — checks for newer releases and offers to update\"),\n",
+            "after": ""
+          },
+          {
+            "before": "the About window: splash with community links, contributor and model credits",
+            "after": "the About window: splash with contributor and model credits"
+          }
+        ]
+      }
+    ],
+    "lock": "b77607498c263c2aaca3ded8f62e4222f10923b6",
+    "rust": "1.95.0",
+    "build": "trunk",
+    "bindgen": "0.2.129",
+    "fonts": "b076417b5880bd4154bd22f00695b1d28c6bea83"
+  },
+  "effectcraft": {
+    "version": "0.26.0",
+    "commit": "c9339144c4ed1c5fc58292273b1c2c81c6116b58",
+    "files": [
+      {
+        "path": "crates/ui-egui/src/panels/home.rs",
+        "blob": "968206d6600f66c81ccd02b1531229116a9ae76b",
+        "edits": [
+          {
+            "before": "    // Community links at the foot (below the pages when the window is short).\n    let links = [\n        (Icon::Chat, \"Join the ArtCraft Discord\", \"help.discord\"),\n        (Icon::Globe, \"getartcraft.com\", \"help.website\"),\n        (Icon::Globe, \"EffectCraft home page\", \"help.appPage\"),\n        (Icon::Code, \"EffectCraft on GitHub\", \"help.github\"),\n    ];\n    let sib = effectcraft_engine::links::SIBLINGS;\n    let sib_rows = sib.len().div_ceil(2) as f32;\n    let foot_h = 22.0 + links.len() as f32 * 30.0 + 22.0 + sib_rows * 26.0;\n    let mut cy = (rail.max.y - 16.0 - foot_h).max(y + 16.0);\n    p.line_segment([pos2(x0, cy - 10.0), pos2(x0 + w, cy - 10.0)], Stroke::new(1.0, t.separator));\n    p.text(pos2(x0, cy + 6.0), Align2::LEFT_CENTER, tr(\"Community\"), Tokens::semibold(12.0), t.text_dim);\n    cy += 22.0;\n    for (icon, label, cmd) in links {\n        let r = Rect::from_min_size(pos2(x0, cy), vec2(w, 26.0));\n        let resp = ui.interact(r, egui::Id::unique((\"home-link\", cmd)), Sense::click());\n        let discord = cmd == \"help.discord\";\n        if discord {\n            p.rect_filled(r, 13.0, Color32::from_rgb(0x58, 0x65, 0xf2));\n        } else if resp.hovered() {\n            p.rect_filled(r, 13.0, t.hover);\n        }\n        let col = if discord { Color32::WHITE } else { t.text };\n        icons::paint(p, Rect::from_center_size(pos2(r.min.x + 16.0, r.center().y), vec2(13.0, 13.0)), icon, col);\n        p.text(pos2(r.min.x + 30.0, r.center().y), Align2::LEFT_CENTER, tr(label), Tokens::medium(12.0), col);\n        app.auto.add(&format!(\"home.{cmd}\"), r, label);\n        if resp.clicked() {\n            let _ = app.session.execute(cmd, json!({}));\n        }\n        cy += 30.0;\n    }\n    p.text(pos2(x0, cy + 8.0), Align2::LEFT_CENTER, tr(\"More ArtCraft apps\"), Tokens::ui(11.0), t.text_faint);\n    cy += 20.0;\n    let sw = (w - 6.0) / 2.0;\n    for (i, (name, slug)) in sib.iter().enumerate() {\n        let r = Rect::from_min_size(pos2(x0 + (i % 2) as f32 * (sw + 6.0), cy + (i / 2) as f32 * 26.0), vec2(sw, 22.0));\n        let resp = ui.interact(r, egui::Id::unique((\"sib\", *slug)), Sense::click());\n        p.rect_filled(r, 11.0, if resp.hovered() { t.hover } else { t.field_bg });\n        p.text(r.center(), Align2::CENTER_CENTER, *name, Tokens::ui(11.0), t.text);\n        app.auto.add(&format!(\"home.sibling.{slug}\"), r, name);\n        if resp.clicked() {\n            let _ = app.session.execute(\"help.sibling\", json!({\"app\": slug}));\n        }\n    }\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/header.rs",
+        "blob": "205c6b1141dd576ed7953e2c64f0b2bc9bac7e31",
+        "edits": [
+          {
+            "before": "    let rx = community_buttons(app, ui, p, rect.max.x - 10.0, cy);",
+            "after": "    let rx = rect.max.x - 10.0;"
+          }
+        ]
+      },
+      {
+        "path": "crates/engine/src/menus.rs",
+        "blob": "1301940e6fb83b42ee530bd63c4797c8f52bedd0",
+        "edits": [
+          {
+            "before": "  Online Tutorials... | help.onlineTutorials\n",
+            "after": ""
+          },
+          {
+            "before": "  Join the ArtCraft Discord... | help.discord\n",
+            "after": ""
+          },
+          {
+            "before": "  Provide Feedback... | help.reportIssue\n",
+            "after": ""
+          },
+          {
+            "before": "  ArtCraft Website | help.website\n",
+            "after": ""
+          },
+          {
+            "before": "  EffectCraft Home Page | help.appPage\n",
+            "after": ""
+          },
+          {
+            "before": "  EffectCraft on GitHub | help.github\n",
+            "after": ""
+          },
+          {
+            "before": "  EffectCraft Help... | help.docs {\"page\":\"help\"} | F1\n",
+            "after": ""
+          },
+          {
+            "before": "  Scripting Help... | help.docs {\"page\":\"scripting\"}\n",
+            "after": ""
+          },
+          {
+            "before": "  Expression Reference... | help.docs {\"page\":\"expressions\"}\n",
+            "after": ""
+          },
+          {
+            "before": "  Effect Reference... | help.docs {\"page\":\"effects\"}\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/credits.rs",
+        "blob": "213a087404e255697e74a6c59da27b1c7368c38d",
+        "edits": [
+          {
+            "before": "ui.hyperlink_to(c.name(v.names), format!(\"https://github.com/{}\", c.login)).on_hover_text(c.summary());",
+            "after": "ui.label(c.name(v.names)).on_hover_text(c.summary());"
+          },
+          {
+            "before": "aligned(ui, false, |ui| ui.hyperlink_to(c.name(v.names), format!(\"https://github.com/{}\", c.login))).on_hover_text(c.summary());",
+            "after": "aligned(ui, false, |ui| ui.label(c.name(v.names))).on_hover_text(c.summary());"
+          }
+        ]
+      },
+      {
+        "path": "crates/engine/src/cmd/help.rs",
+        "blob": "996817ce39e5e3d659cd5fe448e8e5b43c36b7f7",
+        "edits": [
+          {
+            "before": "        cmd!(\"help.docs\", \"EffectCraft Help...\", [], Some(\"F1\"), \"{page?: help|scripting|expressions|effects|agents}\", always, docs),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.discord\", \"Join the ArtCraft Discord...\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::DISCORD.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.website\", \"ArtCraft Website\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::WEBSITE.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.appPage\", \"EffectCraft Home Page\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::APP_PAGE.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.github\", \"EffectCraft on GitHub\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::GITHUB.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.onlineTutorials\", \"Online Tutorials...\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::APP_PAGE.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.reportIssue\", \"Provide Feedback...\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::ISSUES.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\n            \"help.sibling\",\n            \"Other ArtCraft Apps\",\n            [],\n            None,\n            \"{app: photocraft|vectorcraft|filmcraft|lightcraft|pdfcraft|designcraft, kind?: page|github}\",\n            always,\n            sibling\n        ),\n",
+            "after": ""
+          }
+        ]
+      }
+    ],
+    "lock": "d79dc29105d68667a5a22d783dd4f8cc1214cbc9",
+    "rust": "1.95.0",
+    "build": "xtask",
+    "bindgen": "0.2.129"
+  }
+}

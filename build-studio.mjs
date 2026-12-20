@@ -6,10 +6,11 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { createGzip } from 'node:zlib';
+import { createGzip, createGunzip } from 'node:zlib';
 import { studioApps } from './src/studio-config.mjs';
 import { studioGuardScript } from './src/studio-runtime-guard.mjs';
-import { localFilmcraftDirectory, verifyFilmcraftRoot } from './scripts/filmcraft-local.mjs';
+import { verifyFilmcraftRoot } from './scripts/filmcraft-local.mjs';
+import { studioLocalDirectory, verifyStudioRoot } from './scripts/studio-source.mjs';
 
 const cache = fileURLToPath(new URL('./.studio-cache/', import.meta.url));
 const slash = path => path.split(sep).join('/');
@@ -21,7 +22,7 @@ async function hashFile(path) {
   return hash.digest('hex');
 }
 
-async function packageRoot(app) {
+async function releaseNotices(app) {
   const name = `${app.id}-web-${app.version}`;
   const zip = join(cache, name + '.zip');
   if (!await exists(zip) || await hashFile(zip) !== app.sha256) {
@@ -32,32 +33,43 @@ async function packageRoot(app) {
     if (await hashFile(tmp) !== app.sha256) throw new Error(`Studio archive hash mismatch: ${name}`);
     await rename(tmp, zip);
   }
-  const root = join(cache, name);
-  const marker = join(cache, name + '.verified');
-  if (await exists(marker) && (await readFile(marker, 'utf8')) === app.sha256 && await exists(join(root, 'index.html'))) return root;
   // GNU tar on Linux cannot read ZIP archives. Windows/macOS tar supports ZIP via libarchive.
   const linux = process.platform === 'linux';
   const entries = execFileSync(linux ? 'unzip' : 'tar', linux ? ['-Z', '-1', zip] : ['-tf', zip], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).trim().split(/\r?\n/);
   if (entries.some(entry => !entry.startsWith(name + '/') || entry.split('/').includes('..') || entry.includes('\\') || entry.includes(':'))) {
     throw new Error(`Unexpected archive path in ${name}`);
   }
-  await mkdir(root, { recursive: true });
-  execFileSync(linux ? 'unzip' : 'tar', linux ? ['-oq', zip, '-d', cache] : ['-xf', zip, '-C', cache], { stdio: 'ignore' });
-  await writeFile(marker, app.sha256);
-  return root;
+  // Only the original legal notices are required from the verified release ZIP.
+  // Read them directly to avoid re-extracting hundreds of MB and trusting stale extracted files.
+  return Object.fromEntries(['LICENSE-MIT', 'NOTICE'].map(filename => {
+    const entry = name + '/' + filename;
+    if (entries.filter(value => value === entry).length !== 1) throw Error('Missing or duplicated release notice: ' + entry);
+    const text = execFileSync(linux ? 'unzip' : 'tar', linux ? ['-p', zip, entry] : ['-xOf', zip, entry], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    return [filename, text];
+  }));
+}
+
+async function matchingGzip(gzip, original) {
+  if (!await exists(gzip)) return false;
+  try {
+    const hash = createHash('sha256');
+    for await (const chunk of createReadStream(gzip).pipe(createGunzip())) hash.update(chunk);
+    return hash.digest('hex') === await hashFile(original);
+  } catch { return false; }
 }
 
 export function editorDocument(html, assets) {
-  const hostScript = studioGuardScript(assets);
+  const hostScript = studioGuardScript(assets).replace(/\r\n?/g, '\n');
   // Adapt the verified upstream or locally rebuilt application hosting
   // document, remove installation hooks, and omit preloads for compressed wasm.
-  html = html.replaceAll('\r\n', '\n')
-    .replace(/<link\b[^>]*\brel="(?:manifest|apple-touch-icon)"[^>]*>/gi, '')
+  html = html.replace(/\r\n?/g, '\n')
+    .replace(/<link\b[^>]*\brel\s*=\s*["'](?:manifest|apple-touch-icon|icon|shortcut icon)["'][^>]*>/gi, '')
+    .replace(/<img\b[^>]*\bsrc\s*=\s*["']favicon\.(?:svg|png|ico)["'][^>]*>/gi, '')
     .replace(/<link\b[^>]*\bas="fetch"[^>]*>/gi, '');
   const inlineHashes = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(([, code]) => code).concat(hostScript)
     .map(code => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
-  const policy = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' ${inlineHashes.join(' ')}; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' blob: data:; font-src 'self' data:; media-src blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'`;
+  const policy = `default-src 'none'; script-src 'self' 'wasm-unsafe-eval' ${inlineHashes.join(' ')}; style-src 'unsafe-inline'; connect-src 'none'; img-src blob: data:; font-src blob: data:; media-src blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'`;
   const charset = /<meta charset="utf-8"\s*\/?\s*>/i;
   if (!charset.test(html)) throw new Error('Editor document has no supported charset declaration');
   return html.replace(charset, `<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${policy}"><script>${hostScript}</script>`);
@@ -67,9 +79,10 @@ export async function buildStudio(dist) {
   await mkdir(cache, { recursive: true });
   const notices = {};
   for (const app of studioApps) {
-    const upstreamRoot = await packageRoot(app);
-    const root = app.id === 'filmcraft' ? join(cache, localFilmcraftDirectory) : upstreamRoot;
-    const localBuild = app.id === 'filmcraft' ? await verifyFilmcraftRoot(root) : null;
+    const originalNotices = await releaseNotices(app);
+    const root = join(cache, studioLocalDirectory(app.id));
+    const localBuild = await verifyStudioRoot(app.id, root);
+    if (app.id === 'filmcraft') await verifyFilmcraftRoot(root);
     const dest = join(dist, 'studio-runtime', app.id, app.version);
     await mkdir(dest, { recursive: true });
     const releaseEntries = await readdir(root, { recursive: true, withFileTypes: true });
@@ -91,7 +104,7 @@ export async function buildStudio(dist) {
       const path = join(dest, file);
       if ((await stat(path)).size <= 24 * 1024 * 1024) continue;
       const bundled = join(root, file + '.gz');
-      if (await exists(bundled)) await cp(bundled, path + '.gz');
+      if (await matchingGzip(bundled, path)) await cp(bundled, path + '.gz');
       else await pipeline(createReadStream(path), createGzip({ level: 6 }), createWriteStream(path + '.gz'));
       compressed.push(file);
       await rm(path);
@@ -114,9 +127,9 @@ export async function buildStudio(dist) {
     if (localBuild) {
       // Preserve release and source-build notices, even if the release bundled extra notices.
       for (const name of ['LICENSE-MIT', 'NOTICE']) {
-        const original = await readFile(join(upstreamRoot, name), 'utf8');
+        const original = originalNotices[name];
         const rebuilt = await readFile(join(root, name), 'utf8');
-        if (original !== rebuilt) throw new Error('FilmCraft source/release notice differs: ' + name + '; review before publishing');
+        if (original !== rebuilt) throw new Error('Studio source/release notice differs: ' + name + '; review before publishing');
       }
     }
     notices[app.id] = { license: await readFile(join(root, 'LICENSE-MIT'), 'utf8'), notice: await readFile(join(root, 'NOTICE'), 'utf8') };

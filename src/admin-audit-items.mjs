@@ -8,6 +8,11 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
+  'studio-stabilization-2026-12-20': [
+    open('VectorCraft 소스 빌드 복구 및 소스 무결성', '러너 통신 종료 주석 확인. 원본 로그 404로 상세 원인은 미확정이며 컴파일·성능을 검증합니다.', '부분', [repo + '/actions/runs/50488872325']),
+    open('7종 실제 편집·오프라인 저장·독립 창과 개인정보 보호', '합성 파일과 실제 기능을 검증합니다.', '부분', [site + '/studio/']),
+    open('전체 5개 브라우저 회귀·캐시·복구 및 운영 배포', 'PR #19를 먼저 검증하고 PR #20을 순서대로 운영에 반영합니다.', '부분', [repo + '/pull/19', repo + '/pull/20']),
+  ],
   'news-upgrade-2026-12-20': [
     open('뉴스 대시보드·검색·출처·기간·정렬, 보안 분야', '운영 화면에서 모바일과 데스크톱 동작을 확인합니다.', '부분', [site + '/news/']),
     open('17개 공식 출처 수집, 상태·캐시 복구 및 15분 예약', '실제 수집 건수와 예약·수동 결과를 배포 뒤 확인합니다.', '부분', [repo + '/actions/workflows/news.yml']),

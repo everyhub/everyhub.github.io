@@ -1,5 +1,5 @@
 import { escape, layout, faqHTML } from './pages.mjs';
-import { studioApps, studioPath } from './studio-config.mjs';
+import { studioApps, studioPath, studioWebglEditors } from './studio-config.mjs';
 
 const studioDescription = '사진, PDF, 벡터, 영상, RAW, 출판과 모션 그래픽을 브라우저에서 작업하는 무료 편집 도구 모음입니다.';
 const koreanEditors = new Set(['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft']);
@@ -14,6 +14,17 @@ function card(app) {
   return `<a class="studio-card" href="./${app.id}/"><span class="studio-icon" aria-hidden="true">${app.icon}</span><span><strong>${app.name}</strong><small>${app.original}</small><span>${app.description}</span></span><span aria-hidden="true">→</span></a>`;
 }
 
+function windowActions(app) {
+  const link = (label, query, popup) => `<a class="studio-window-link" href="./window/?open=1${query}" target="_blank" rel="noopener noreferrer"${popup ? ' data-studio-window' : ''}>${label}</a>`;
+  const links = [link('별도 창으로 열기','',true), link('새 탭으로 열기','',false)];
+  if (koreanEditors.has(app.id)) links.push(link('한국어 별도 창','&amp;lang=ko',true), link('한국어 새 탭','&amp;lang=ko',false));
+  if (studioWebglEditors.has(app.id)) {
+    links.push(link('WebGL2 호환 창','&amp;renderer=webgl',true));
+    if (koreanEditors.has(app.id)) links.push(link('한국어 호환 창','&amp;renderer=webgl&amp;lang=ko',true));
+  }
+  return `<div class="studio-window-actions">${links.join('')}<small>새 작업 창에는 광고가 없으며 기존 작업은 이동하지 않습니다. 팝업 차단 시 새 탭으로 열어 주세요.</small></div>`;
+}
+
 export function studioPages(config, notices = {}) {
   const hub = layout({
     config, title: '크리에이티브 스튜디오 | 에브리허브', description: studioDescription, path: studioPath, root: '../', localOnly: true, networkless: true,
@@ -21,20 +32,22 @@ export function studioPages(config, notices = {}) {
       <section class="panel"><h2>작업할 도구 선택</h2><div class="studio-grid">${studioApps.map(card).join('')}</div><p><a href="../tools/background-removal/">AI 이미지 배경 제거(누끼)</a></p></section>
       ${faqHTML(faq)}`,
   });
-  return [{ path: studioPath, html: hub }, ...studioApps.map(app => {
-    const root = '../../';
+  return [{ path: studioPath, html: hub }, ...studioApps.flatMap(app => [false, true].map(detached => {
+    const root = detached ? '../../../' : '../../';
+    const path = app.path + (detached ? 'window/' : '');
     const release = `https://github.com/storytold/${app.id}/releases/tag/v${app.version}`;
     const legal = notices[app.id];
     const appFAQ = [['어떤 환경에서 실행되나요?', '초기 알파 버전의 웹 편집기입니다. 최신 데스크톱 브라우저를 권장하며 모바일, 대용량 파일과 일부 고급 기능은 제한될 수 있습니다.'], ['작업을 다시 열 수 있나요?', privacy]];
-    return { path: app.path, html: layout({
-      config, title: `${app.name} | 크리에이티브 스튜디오`, description: app.description, path: app.path, root, localOnly: true, networkless: false, application: app.name, faq: appFAQ, script: 'studio-browser.mjs',
-      main: `<section class="panel studio-hero"><p><a href="../">← 크리에이티브 스튜디오</a></p><h1>${app.name}</h1><p>${app.description}</p>
+    return { path, ...(detached ? { noindex: true } : {}), html: layout({
+      config, title: `${app.name} | 크리에이티브 스튜디오`, description: app.description, path, root, localOnly: true, networkless: false, application: app.name, faq: appFAQ, script: 'studio-browser.mjs', ...(detached ? { robots: 'noindex,nofollow', adFree: true } : {}),
+      main: `<section class="panel studio-hero studio-workspace"><div class="studio-launch"><p><a href="${root}studio/">← 크리에이티브 스튜디오</a></p><h1>${app.name}</h1><p>${app.description}</p>
         <p class="note">오픈소스 ${app.original} v${app.version} · 처음 실행 시 다운로드와 초기화에 시간이 걸릴 수 있습니다.</p>
-        <button type="button" data-studio-open data-editor="${root}studio-runtime/${app.id}/${app.version}/editor.html">편집기 열기</button>${koreanEditors.has(app.id) ? ` <button type="button" data-studio-open data-studio-language="ko">한국어로 열기</button><p class="note">원본의 한국어 지원을 우선 사용합니다. 글꼴과 번역 범위에 따라 영어가 표시될 수 있습니다.</p>` : `<p class="note">현재 원본 버전은 한국어 UI를 지원하지 않습니다. 아래 한국어 사용 방법을 참고하세요.</p>`}
-        <p class="note" data-studio-status role="status">${privacy}</p>
-        <div class="studio-editor-wrap" data-studio-wrap hidden><div class="studio-toolbar"><button type="button" data-studio-fullscreen>전체 화면</button><button type="button" data-studio-close>편집기 닫기</button></div><iframe title="${app.name} 편집기" sandbox="allow-scripts allow-downloads" allow="fullscreen; clipboard-read 'none'; clipboard-write 'none'; camera 'none'; microphone 'none'; geolocation 'none'" allowfullscreen data-studio-frame></iframe></div>
-      </section><section class="panel"><h2>사용 방법</h2><ol>${app.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol><p class="note">일부 기능은 브라우저 제한과 배포 버전에 따라 사용할 수 없습니다.</p>${app.id === 'filmcraft' ? `<p class="note">FilmCraft는 단일 스레드 웹 환경용으로 수정한 자체 빌드를 사용합니다. 영상 인코딩은 브라우저 내부에서 처리하며 외부 변환 서버를 사용하지 않습니다.</p>` : ''}
+        <div class="studio-launch-buttons"><button type="button" data-studio-open data-editor="${root}studio-runtime/${app.id}/${app.version}/editor.html">편집기 열기</button>${koreanEditors.has(app.id) ? `<button type="button" data-studio-open data-studio-language="ko">한국어로 열기</button>` : ''}${studioWebglEditors.has(app.id) ? `<button type="button" class="studio-compatible" data-studio-open data-studio-renderer="webgl">그래픽 호환 모드 (WebGL2)</button>` : ''}</div>
+        ${koreanEditors.has(app.id) ? `<p class="note">원본의 한국어 UI를 사용하며 글꼴과 번역 범위에 따라 영어가 표시될 수 있습니다.</p>` : `<p class="note">현재 원본은 영어 UI로 제공됩니다. 아래 한국어 사용 방법을 참고하세요.</p>`}${studioWebglEditors.has(app.id) ? `<p class="note">그래픽 연결에 문제가 생기면 저장한 뒤 WebGL2 호환 모드로 다시 열어 주세요.</p>` : ''}
+        ${detached ? `<p class="note">광고 없는 독립 작업 창입니다. <a href="../">일반 편집기 페이지로 돌아가기</a></p>` : windowActions(app)}</div><button type="button" data-studio-cancel hidden>불러오기 취소</button><p class="note" data-studio-status role="status">${privacy}</p>${app.id === 'photocraft' ? `<p class="note studio-prefs-note">환경 설정은 현재 창의 메모리에만 보관됩니다. 창을 닫으면 초기화됩니다.</p>` : ''}
+        <div class="studio-editor-wrap" data-studio-wrap data-studio-prepared-bytes="0" hidden><div class="studio-toolbar"><button type="button" data-studio-fullscreen>전체 화면</button><button type="button" data-studio-close>편집기 닫기</button></div><iframe title="${app.name} 편집기" sandbox="allow-scripts allow-downloads" allow="fullscreen; clipboard-read 'none'; clipboard-write 'none'; camera 'none'; microphone 'none'; geolocation 'none'" allowfullscreen data-studio-frame></iframe></div>
+      </section><section class="panel studio-help"><h2>사용 방법</h2><ol>${app.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol><p class="note">일부 기능은 브라우저 제한과 배포 버전에 따라 사용할 수 없습니다.</p>${app.id === 'filmcraft' ? `<p class="note">FilmCraft는 단일 스레드 웹 환경용으로 수정한 자체 빌드를 사용합니다. 영상 인코딩은 브라우저 내부에서 처리하며 외부 변환 서버를 사용하지 않습니다.</p>` : ''}
       </section>${faqHTML(appFAQ)}<details class="studio-legal"><summary>오픈소스 라이선스 및 저작권 고지</summary><p>${app.original} v${app.version} · <a href="${release}" rel="noreferrer">원본 릴리스</a>${app.id === 'filmcraft' ? ` · <a href="${root}studio-runtime/${app.id}/${app.version}/local-build.json">자체 빌드 출처 및 해시</a>` : ''}</p>${legal ? `<h3>MIT 라이선스</h3><pre>${escape(legal.license)}</pre><h3>저작권 및 제3자 고지</h3><pre>${escape(legal.notice)}</pre>` : `<p>빌드 시 원본 LICENSE-MIT 및 NOTICE 전문을 포함합니다.</p>`}</details>`,
     }) };
-  })];
+  }))];
 }
