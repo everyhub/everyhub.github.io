@@ -30,7 +30,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .site-head .wrap { display: flex; gap: .5rem 1rem; flex-wrap: wrap; align-items: center; padding-block: .65rem; }
 .brand { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink); font-weight: 750; text-decoration: none; }
 .brand img { flex: 0 0 auto; }
-.brand { margin-inline-end: auto; min-width: 0; }
+.brand { margin-inline-end: auto; min-width: 0; min-height: 2.75rem; }
 .studio-head-link { white-space: nowrap; }
 @media (max-width: 30rem) {
   .site-head .wrap { column-gap: .5rem; }
