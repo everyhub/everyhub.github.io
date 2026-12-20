@@ -270,6 +270,11 @@ jobs:
           # Hosted Chromium uses software graphics; the production baseline still exercises the ordinary renderer.
           STUDIO_AUDIT_WEBGL: '1'
           STUDIO_AUDIT_SCREENSHOTS: studio-audit-screenshots
+      - name: Studio normal launch renderer acceptance (all actual file operations)
+        if: inputs.news_only != true && steps.verified-site.outputs.cache-hit != 'true'
+        run: node audit-studio-privacy.mjs
+        env:
+          STUDIO_AUDIT_SCREENSHOTS: studio-audit-screenshots/auto
       - name: Preserve synthetic studio browser diagnostics
         if: always() && steps.verified-site.outputs.cache-hit != 'true'
         uses: actions/upload-artifact@v6

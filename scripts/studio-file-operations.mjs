@@ -227,7 +227,16 @@ async function design(page, canvas, temp) {
 
 export async function verifyStudioFileOperations({app,page,child,temp,stress=false}) {
   const canvas = child.locator('canvas').first();
-  await page.bringToFront(); await canvas.scrollIntoViewIfNeeded();
+  await page.bringToFront();
+  // egui can replace its canvas during initialization; retry only a detached-node scroll.
+  for (let attempt = 0; ; attempt++) {
+    await canvas.waitFor({ state:'visible', timeout:30000 });
+    try { await canvas.scrollIntoViewIfNeeded({ timeout:30000 }); break; }
+    catch (error) {
+      if (attempt >= 2 || !String(error.message).includes('Element is not attached to the DOM')) throw error;
+      await page.waitForTimeout(400);
+    }
+  }
   await page.waitForTimeout(1200);
   // User-like focus, required by the sandbox's native file chooser.
   if (app.id === 'photocraft' || app.id === 'pdfcraft') await canvas.click({position:{x:130,y:130}});
