@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import {parsePlan,validAction,suggestions,automaticApps} from '../src/studio-command-core.mjs';
 import {assistantBridgeScript} from '../src/studio-assistant-bridge.mjs';
 import {performance} from 'node:perf_hooks';
+import {spawnSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 test('bounded Korean natural language and all-or-nothing parsing',()=>{
   assert.deepEqual(parsePlan('vectorcraft','사각형 80×45 만들어줘; 실행 취소').steps,[{id:'rectangle',args:{width:80,height:45}},{id:'undo',args:{}}]);
   assert.deepEqual(parsePlan('vectorcraft','선택한 도형 오른쪽으로 20 이동').steps[0],{id:'move',args:{dx:20,dy:0}});
@@ -30,4 +32,30 @@ test('assistant payload budgets and bounded parser repeat workload',async()=>{
   const elapsed=performance.now()-start;
   console.log('Studio assistant parser benchmark '+JSON.stringify({bytes,bridgeBytes:Buffer.byteLength(assistantBridgeScript()),iterations:20000,elapsedMs:Math.round(elapsed),meanMs:elapsed/20000}));
   assert.ok(elapsed<5000,'Parser repeat workload exceeded lab budget');
+});
+
+test('serialized bridge rejects wrong source/origin and unlisted commands; closes and does not return selection IDs',async()=>{
+  const events={},parent={},calls=[],replies=[];
+  const w={parent,vectorcraft:{async docInspect(){return {selection:[17],objects:1,privateName:'do not transmit'};},async execute(id,args){calls.push({id,args});return {};}}};
+  const ctx={window:w,parent,self:{origin:'null'},location:{pathname:'/studio-runtime/vectorcraft/1/editor.html',href:'https://example.com/studio-runtime/vectorcraft/1/editor.html'},URL,addEventListener:(name,fn)=>events[name]=fn};
+  runInNewContext(assistantBridgeScript(),ctx);
+  const port=()=>({closed:false,onmessage:null,postMessage(x){replies.push(JSON.parse(JSON.stringify(x)));},start(){},close(){this.closed=true;}});
+  const send=(p,source=parent,origin='https://example.com')=>events.message({source,origin,data:{type:'everyhub-studio-assistant-v1'},ports:[p]});
+  const bad=port();send(bad,{});assert.equal(bad.onmessage,null);send(bad,parent,'https://attacker.invalid');assert.equal(bad.onmessage,null);
+  const p=port();send(p);
+  await p.onmessage({data:{id:1,type:'context'}});
+  assert.deepEqual(replies.pop(),{id:1,ok:true,state:{ready:true,selected:1,safe:true}});
+  await p.onmessage({data:{id:2,type:'execute',steps:[{id:'file.open',args:{path:'secret'}}]}});
+  assert.equal(replies.pop().ok,false);assert.equal(calls.length,0);
+  await p.onmessage({data:{id:3,type:'execute',steps:[{id:'move',args:{dx:20,dy:0}}]}});
+  assert.equal(replies.pop().ok,true);assert.equal(calls[0].id,'object.move');
+  await p.onmessage({data:{type:'close'}});assert.equal(p.onmessage,null);assert.equal(p.closed,true);
+  const next=port();send(next);events.pagehide();assert.equal(next.closed,true);
+});
+test('parser heap after repeated workload and forced garbage collection',()=>{
+  const url=new URL('../src/studio-command-core.mjs',import.meta.url).href;
+  const code='import {parsePlan} from '+JSON.stringify(url)+'; const run=()=>{for(let i=0;i<100000;i++) if(!parsePlan("vectorcraft","사각형 80x45; 실행 취소").ok)throw Error("parse");}; run(); global.gc(); const before=process.memoryUsage().heapUsed; run();global.gc();const after=process.memoryUsage().heapUsed;console.log(JSON.stringify({before,after,delta:after-before,iterations:100000}));if(after-before>2*1024*1024)process.exitCode=1;';
+  const result=spawnSync(process.execPath,['--expose-gc','--input-type=module','-e',code],{encoding:'utf8',timeout:15000});
+  console.log('Studio assistant parser heap '+result.stdout.trim());
+  assert.equal(result.status,0,result.stderr);
 });

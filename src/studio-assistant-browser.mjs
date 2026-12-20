@@ -22,11 +22,11 @@ export function createAssistant({app,frame,panel,toggle}){
   function disposePort(){
     if(pending){clearTimeout(pending.timer);pending.reject(Error('Closed'));pending=null;}
     if(port){port.postMessage({type:'close'});port.onmessage=null;port.close();port=null;}
-    panel.dataset.assistantPending='0';
+    panel.dataset.assistantPending='0';panel.dataset.assistantConnected='0';
   }
   function connect(){
     if(port)return;
-    const channel=new MessageChannel();port=channel.port1;
+    const channel=new MessageChannel();port=channel.port1;panel.dataset.assistantConnected='1';
     port.onmessage=({data})=>{
       if(!pending||data?.id!==pending.id||typeof data.ok!=='boolean')return;
       const p=pending;pending=null;clearTimeout(p.timer);panel.dataset.assistantPending='0';p.resolve(data);
@@ -90,6 +90,6 @@ export function createAssistant({app,frame,panel,toggle}){
     if(opened){renderExamples();input.focus();if(automatic)update();else message('이 편집기는 저부하 직접 작업 안내를 제공합니다. 자동 조작은 지원하지 않습니다.');}
     else{input.value='';clearPlan();disposePort();state={};message('');}
   });
-  renderExamples();busy(false);
+  panel.dataset.assistantConnected='0';renderExamples();busy(false);
   return {dispose(){if(disposed)return;disposed=true;events.abort();disposePort();plan=null;state={};input.value='';preview.replaceChildren();examples.replaceChildren();status.textContent='';panel.hidden=true;panel.dataset.assistantReady='false';panel.dataset.assistantSelected='0';panel.dataset.assistantBusy='false';toggle.disabled=false;toggle.setAttribute('aria-expanded','false');}};
 }

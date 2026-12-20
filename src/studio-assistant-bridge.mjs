@@ -31,7 +31,7 @@ export function installAssistantBridge(validate){
     const {id,args}=step;
     const current=await state();
     if(!current.ready)throw Error('Editor not ready');
-    if(['move','rotate','scale','speed'].includes(id)){
+    if(['move','rotate','scale','speed','flip'].includes(id)){
       if(!current.safe||!current.selected.length||!selection||JSON.stringify(selection)!==JSON.stringify(current.selected))throw Error('Selection changed');
     }
     let name,params={};
@@ -42,6 +42,7 @@ export function installAssistantBridge(validate){
     else if(id==='scale'){name='object.scale';params={sx:args.percent,sy:args.percent};}
     else if(id==='speed'){name='clip.speedDuration';params={speed:args.percent,reverse:false,ripple:false};}
     else if(id==='exposure'){name='develop.set';params={values:{'light.exposure':args.value}};}
+    else if(id==='flip'){name='layer.transform';params={op:'flipH'};}
     else if(id==='solid'){name='layer.newSolid';params={name:'EveryHub solid',width:args.width,height:args.height,color:args.color};}
     else throw Error('Unsupported command');
     if(app==='lightcraft')unwrap(JSON.parse(await api().command(name,JSON.stringify(params))));
@@ -54,7 +55,8 @@ export function installAssistantBridge(validate){
   addEventListener('message',event=>{
     if(event.source!==parent||event.origin!==hostOrigin||event.data?.type!=='everyhub-studio-assistant-v1'||Object.keys(event.data).length!==1||event.ports.length!==1)return;
     const port=event.ports[0];
-    if(active||busy){port.close();return;}
+    if(busy){port.close();return;}
+    if(active)disconnect(active);
     active=port;
     port.onmessage=async({data})=>{
       if(active!==port)return;

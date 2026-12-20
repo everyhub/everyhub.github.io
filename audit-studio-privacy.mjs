@@ -402,7 +402,9 @@ try {
         }
       }
       // The helper was loaded before offline mode. Test the actual local UI, not an injected command shortcut.
-      if (await page.locator('[data-studio-assistant-panel]').count()) await verifyStudioAssistant({app,page,child});
+      const hasAssistant = await page.locator('[data-studio-assistant-panel]').count();
+      if (!live || process.env.STUDIO_AUDIT_EXPECTED_REVISION) assert.equal(hasAssistant,1,app.id + ': missing assistant markup');
+      if (hasAssistant) await verifyStudioAssistant({app,page,child});
       if (screenDir) await page.screenshot({ path:join(screenDir, app.id+'-edited.png') });
       assert.equal(requests.length, before, app.id + ': offline operation sent a request');
       assert.deepEqual(violations, [], app.id + ': unexpected network requests');

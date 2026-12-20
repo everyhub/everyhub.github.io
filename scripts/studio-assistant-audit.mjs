@@ -23,25 +23,46 @@ export async function verifyStudioAssistant({app,page,child}){
       const count=()=>child.evaluate(async()=> (await vectorcraft.docInspect({limit:1,depth:0,childLimit:1})).objects);
       const before=await count();
       await run('사각형 80x45');assert.equal(await count(),before+1);
-      await run('실행 취소');assert.equal(await count(),before);
+      const inspect=()=>child.evaluate(()=>vectorcraft.docInspect({limit:1,depth:0,childLimit:1}));
+      assert.ok((await inspect()).selection.length>0,'New rectangle must be selected');
+      const start=(await inspect()).selectionBounds;
+      assert.ok(await panel.locator('[data-assistant-example]').filter({hasText:'선택한 도형 오른쪽'}).count());
+      await run('선택한 도형 오른쪽으로 20 이동');assert.ok(Math.abs((await inspect()).selectionBounds.x-start.x-20)<.01);
+      await run('선택한 도형 시계 방향 90도 회전');assert.ok(Math.abs((await inspect()).selectionBounds.width-start.height)<.01);
+      await run('선택한 도형 150% 크기 변경');assert.ok(Math.abs((await inspect()).selectionBounds.width-start.height*1.5)<.01);
+      await run('실행 취소; 실행 취소; 실행 취소; 실행 취소');assert.equal(await count(),before);
+      await run('다시 실행');assert.equal(await count(),before+1);await run('실행 취소');assert.equal(await count(),before);
     }else if(app.id==='lightcraft'){
       const value=()=>child.evaluate(async()=>JSON.parse(await lightcraft.command('photo.inspect','{}')).develop.light.exposure);
       const before=await value();await run('노출 0.3');assert.ok(Math.abs(await value()-.3)<.001);
       await run('실행 취소');assert.ok(Math.abs(await value()-before)<.001);
+      await run('다시 실행');assert.ok(Math.abs(await value()-.3)<.001);await run('실행 취소');
     }else if(app.id==='filmcraft'){
       await child.evaluate(()=>filmcraft.execute('edit.selectAll',{}));
       await panel.locator('[data-assistant-refresh]').click();
       await page.waitForFunction(()=>document.querySelector('[data-studio-assistant-panel]').dataset.assistantBusy==='false',null,{timeout:20000});
       assert.ok(Number(await panel.getAttribute('data-assistant-selected'))>0);
       assert.ok(await panel.locator('[data-assistant-example]').filter({hasText:'선택한 클립 속도 150%'}).count());
-      await run('선택한 클립 속도 150% 설정');await run('실행 취소');
+      const history=()=>child.evaluate(()=>filmcraft.execute('history.list',{}));
+      const previous=await history();await run('선택한 클립 속도 150% 설정');
+      assert.ok((await history()).undo.length>previous.undo.length,'Speed did not create an edit');
+      await run('실행 취소');await run('다시 실행');await run('실행 취소');
     }else if(app.id==='effectcraft'){
-      await run('단색 레이어 120x80 #3366cc');await run('실행 취소');
+      const selected=()=>child.evaluate(async()=> (await effectcraft.inspect()).selectedLayers);
+      const previous=await selected();await run('단색 레이어 120x80 #3366cc');
+      assert.notDeepEqual(await selected(),previous,'Solid did not change layer selection');
+      assert.ok((await selected()).length>0);assert.ok(await panel.locator('[data-assistant-example]').filter({hasText:'좌우 반전'}).count());
+      await run('선택한 레이어 좌우 반전');await run('실행 취소');await run('실행 취소');await run('다시 실행');await run('실행 취소');
     }
   }
   await toggle.click();assert.ok(await panel.isHidden());assert.equal(await input.inputValue(),'');
+  assert.equal(await panel.getAttribute('data-assistant-connected'),'0');
+  // Forced-GC samples are Chromium JS heap, not total process/WASM/GPU memory.
+  const cdp=await page.context().newCDPSession(page);
+  const sample=async()=>{await cdp.send('HeapProfiler.collectGarbage');return (await cdp.send('Runtime.getHeapUsage')).usedSize;};
+  const beforeHeap=await sample(),workerCount=page.workers().length;
   // Repeated opening/closing exercises release of the single port and bounded DOM.
-  for(let i=0;i<3;i++){
+  for(let i=0;i<8;i++){
     await toggle.click();
     await page.waitForFunction(()=>document.querySelector('[data-studio-assistant-panel]').dataset.assistantBusy==='false',null,{timeout:20000});
     assert.ok((await panel.locator('[data-assistant-example]').count())<=8);
@@ -49,6 +70,10 @@ export async function verifyStudioAssistant({app,page,child}){
     await toggle.click();assert.ok(await panel.isHidden());
     assert.equal(await input.inputValue(),'');
     assert.equal(await panel.locator('[data-assistant-preview] li').count(),0);
+    assert.equal(await panel.getAttribute('data-assistant-connected'),'0');
   }
-  console.log('Studio local assistant offline PASS: '+JSON.stringify({editor:app.id,mode:manual?'guided':'command',cycles:4,model:false,external:false}));
+  const afterHeap=await sample();await cdp.detach();
+  assert.equal(page.workers().length,workerCount,'Assistant introduced a persistent worker');
+  assert.ok(afterHeap-beforeHeap<=8*1024*1024,'Repeated helper open/close retained excessive Chromium JS heap');
+  console.log('Studio local assistant offline PASS: '+JSON.stringify({editor:app.id,mode:manual?'guided':'command',cycles:9,model:false,external:false,beforeHeap,afterHeap,heapDelta:afterHeap-beforeHeap,workers:workerCount}));
 }

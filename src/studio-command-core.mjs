@@ -18,6 +18,7 @@ export function validAction(app, action) {
   }
   if(app==='lightcraft'&&id==='exposure')return exact('value')&&num('value',-3,3);
   if(app==='filmcraft'&&id==='speed')return exact('percent')&&num('percent',50,200);
+  if(app==='effectcraft'&&id==='flip')return exact();
   if(app==='effectcraft'&&id==='solid')return exact('width','height','color')&&int('width',1,1920)&&int('height',1,1080)&&typeof args.color==='string'&&/^#[0-9a-f]{6}$/i.test(args.color);
   return false;
 }
@@ -27,7 +28,7 @@ const guides={
   designcraft:{create:['새 문서','Ctrl+N을 누르고 문서 크기와 방향을 설정한 뒤 만들기를 선택하세요.'],rectangle:['사각형 만들기','사각형 도구를 선택해 페이지에서 드래그하세요.'],undo:['실행 취소','Ctrl+Z로 직전 작업을 취소하세요.'],redo:['다시 실행','Ctrl+Shift+Z로 다시 실행하세요.'],save:['문서 저장','Ctrl+S로 프로젝트 파일을 내려받으세요.']}
 };
 const result=(id,args={})=>({id,args});
-function normalize(text){return text.normalize('NFKC').trim().toLowerCase().replace(/[.!?]+$/u,'').replace(/\s*(?:해\s*줘(?:요)?|해주세요|해\s*주세요|해라|하기)$/u,'').trim();}
+function normalize(text){return text.normalize('NFKC').trim().toLowerCase().replace(/[.!?]+$/u,'').replace(/만들어\s*줘(?:요)?$/u,'만들어').replace(/\s*(?:해\s*줘(?:요)?|해주세요|해\s*주세요|해라|하기)$/u,'').trim();}
 function recognize(app,text){
   const t=normalize(text);let m;
   if(Object.hasOwn(guides,app)){
@@ -44,6 +45,7 @@ function recognize(app,text){
   }
   if(app==='lightcraft'&&(m=t.match(/^노출(?:을)?\s*([+-]?\d(?:\.\d{1,2})?)(?:\s*ev)?(?:\s*(?:으로|로)?\s*(?:설정|변경))?$/u)))return result('exposure',{value:+m[1]});
   if(app==='filmcraft'&&(m=t.match(/^선택(?:한)?\s*클립(?:의)?\s*(?:속도|배속)(?:를)?\s*(\d{1,3})\s*%(?:\s*(?:로|으로)?\s*(?:설정|변경))?$/u)))return result('speed',{percent:+m[1]});
+  if(app==='effectcraft'&&/^선택(?:한)?\s*레이어(?:를)?\s*좌우\s*반전$/u.test(t))return result('flip');
   if(app==='effectcraft'&&(m=t.match(/^단색\s*레이어\s*(\d{1,4})\s*[x×*]\s*(\d{1,4})\s*(#[0-9a-f]{6})(?:\s*만들기)?$/u)))return result('solid',{width:+m[1],height:+m[2],color:m[3]});
   return null;
 }
@@ -69,7 +71,8 @@ export function describeAction(step){
     case 'rotate':return '선택 객체 '+Math.abs(a.angle)+'° '+(a.angle<0?'시계':'반시계')+' 방향 회전';
     case 'scale':return '선택 객체 크기를 '+a.percent+'%로 변경';
     case 'exposure':return '선택 사진의 노출을 '+a.value+' EV로 설정';
-    case 'speed':return '선택 클립의 속도를 '+a.percent+'%로 설정 (리플 변경 없음)';
+    case 'speed':return '선택 클립의 속도를 '+a.percent+'%로 설정 (정방향 · 리플 변경 없음)';
+    case 'flip':return '선택 레이어 좌우 반전';
     case 'solid':return '단색 레이어 '+a.width+' × '+a.height+' · '+a.color+' 생성';
     default:return step.label??'지원하지 않는 작업';
   }
@@ -78,6 +81,6 @@ export function suggestions(app,state={}){
   if(Object.hasOwn(guides,app))return Object.values(guides[app]).map(([label])=>label);
   if(!automaticApps.includes(app))return [];
   const selected=state.selected>0;
-  const specific=app==='vectorcraft'?['사각형 80x45',...(selected?['선택한 도형 오른쪽으로 20 이동','선택한 도형 시계 방향 90도 회전','선택한 도형 150% 크기 변경']:[])]:app==='lightcraft'?(state.ready?['노출 0.7','노출 -0.5']:[]):app==='filmcraft'?(selected?['선택한 클립 속도 150% 설정','선택한 클립 속도 100% 설정']:[]):state.ready?['단색 레이어 120x80 #3366cc']:[];
+  const specific=app==='vectorcraft'?['사각형 80x45',...(selected?['선택한 도형 오른쪽으로 20 이동','선택한 도형 시계 방향 90도 회전','선택한 도형 150% 크기 변경']:[])]:app==='lightcraft'?(state.ready?['노출 0.7','노출 -0.5']:[]):app==='filmcraft'?(selected?['선택한 클립 속도 150% 설정','선택한 클립 속도 100% 설정']:[]):state.ready?['단색 레이어 120x80 #3366cc',...(selected?['선택한 레이어 좌우 반전']:[])]:[];
   return [...specific,'실행 취소','다시 실행'];
 }
