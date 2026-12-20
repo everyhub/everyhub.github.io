@@ -25,6 +25,10 @@ sidebar.querySelector('a[href$="#shortcut-search"]')?.addEventListener('click', 
   if (mobile.matches) setOpen(false);
   search.focus();
 });
+document.querySelector('.skip-link')?.addEventListener('click', () => {
+  if (mobile.matches) setOpen(false);
+  document.querySelector('#main-content')?.focus({preventScroll:true});
+});
 mobile.addEventListener('change', () => setOpen(false));
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && mobile.matches && toggle.getAttribute('aria-expanded') === 'true') {

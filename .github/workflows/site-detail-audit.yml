@@ -1,0 +1,44 @@
+name: Site-wide UI and performance detail audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/site-detail-audit.mjs'
+      - '.github/workflows/site-detail-audit.yml'
+      - 'src/style.css'
+      - 'src/pages.mjs'
+      - 'src/studio-pages.mjs'
+  workflow_dispatch:
+  schedule:
+    - cron: '41 19 * * 0'
+permissions:
+  contents: read
+jobs:
+  production-detail:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320,390,768,1024,1440]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/site-detail-audit.mjs
+        env:
+          SITE_DETAIL_LIVE: '1'
+          SITE_DETAIL_WIDTH: ${{ matrix.width }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: detail-production-${{ matrix.width }}
+          path: site-detail-audit/
+          retention-days: 14
+          if-no-files-found: error
