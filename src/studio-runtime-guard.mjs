@@ -147,7 +147,10 @@ export function installEditorGuard(assets, clientSource, guardSource) {
 }
 
 export function studioGuardScript(assets) {
-  return 'const createPhotoPreferences = ' + createPhotoPreferences.toString() + ';\nconst assetClient = ' + assetClient.toString() + ';\nconst guardNetwork = ' + guardNetwork.toString() +
-    ';\n(' + installEditorGuard.toString() + ')(' + JSON.stringify(assets) + ', ' +
-    JSON.stringify(assetClient.toString()) + ', ' + JSON.stringify(guardNetwork.toString()) + ');';
+  // HTML parsing normalizes CRLF to LF before checking inline script CSP hashes.
+  // Generate the same source bytes on Windows and Linux, including worker code.
+  const source = fn => fn.toString().replace(/\r\n?/g, '\n');
+  return 'const createPhotoPreferences = ' + source(createPhotoPreferences) + ';\nconst assetClient = ' + source(assetClient) + ';\nconst guardNetwork = ' + source(guardNetwork) +
+    ';\n(' + source(installEditorGuard) + ')(' + JSON.stringify(assets) + ', ' +
+    JSON.stringify(source(assetClient)) + ', ' + JSON.stringify(source(guardNetwork)) + ');';
 }

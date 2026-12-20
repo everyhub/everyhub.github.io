@@ -44,6 +44,10 @@
           {
             "before": "    uic!(\"help.reportIssue\", \"Report an Issue…\", [\"Help\"], None),\n",
             "after": ""
+          },
+          {
+            "before": "    uic!(\"app.checkForUpdates\", \"Check for Updates…\", [\"Help\"], None),\n",
+            "after": ""
           }
         ]
       },
@@ -108,6 +112,10 @@
           {
             "before": "            \"app.help\",\n",
             "after": ""
+          },
+          {
+            "before": "            \"app.checkForUpdates\",\n",
+            "after": ""
           }
         ]
       },
@@ -118,6 +126,70 @@
           {
             "before": "            .profile(profile_url(person));",
             "after": "            ;"
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus/ui_commands.rs",
+        "blob": "905df6edf0c789fec2ac14656c308b177c53f8b9",
+        "edits": [
+          {
+            "before": "    (\"app.checkForUpdates\", \"Check for Updates…\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.help\", \"LightCraft Help\", Some(\"F1\"), \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.discord\", \"Join the ArtCraft Discord…\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.feedback\", \"Send Feedback…\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.website\", \"LightCraft Website\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.github\", \"LightCraft on GitHub\", None, \"Help\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.artcraft\", \"ArtCraft Website\", None, \"Help\"),\n",
+            "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/links.rs",
+        "blob": "151fac954abe1ccb5c2531e2d5c9526d73cef431",
+        "edits": [
+          {
+            "before": "    (\"app.help\", \"LightCraft Help\", HELP),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.discord\", \"Join the ArtCraft Discord…\", DISCORD),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.website\", \"LightCraft Website\", APP_PAGE),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.github\", \"LightCraft on GitHub\", GITHUB),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.artcraft\", \"ArtCraft Website\", WEBSITE),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"app.feedback\", \"Send Feedback…\", FEEDBACK),\n",
+            "after": ""
           }
         ]
       }
@@ -173,6 +245,40 @@
           {
             "before": "            if discord_button(ui, crate::i18n::tr(&app.ui.language, \"Join the ArtCraft Discord\"), vec2(300.0, 40.0)) {\n                open = Some(\"discord\");\n            }\n            ui.add_space(4.0);\n            ui.label(crate::rtl::widget(\n                ui,\n                egui::RichText::new(crate::i18n::tr(&app.ui.language, \"discord.gg/artcraft — help, feedback and show-and-tell\"))\n                    .size(11.0)\n                    .color(t.text_dim),\n            ));\n            ui.add_space(14.0);\n            ui.horizontal(|ui| {\n                // Centre the row of links.\n                let w = 330.0;\n                ui.add_space(((ui.available_width() - w) / 2.0).max(0.0));\n                for (text, key) in\n                    [(\"DesignCraft page\", \"appPage\"), (\"GitHub\", \"github\"), (\"getartcraft.com\", \"website\"), (\"Report an issue\", \"issues\")]\n                {\n                    if link(ui, crate::i18n::tr(&app.ui.language, text), links::get(key).unwrap_or_default(), t.accent) {\n                        open = Some(key);\n                    }\n                    ui.add_space(6.0);\n                }\n            });\n            ui.add_space(16.0);\n            ui.separator();\n            ui.add_space(6.0);\n            ui.label(crate::rtl::widget(\n                ui,\n                egui::RichText::new(crate::i18n::tr(&app.ui.language, \"More ArtCraft apps\")).font(semibold(12.0)).color(t.text_strong),\n            ));\n            ui.add_space(4.0);\n            ui.horizontal(|ui| {\n                let pad = ui.spacing().button_padding.x * 2.0 + ui.spacing().item_spacing.x;\n                let w: f32 = SIBLINGS\n                    .iter()\n                    .map(|(_, n, _)| ui.painter().layout_no_wrap(n.to_string(), egui::FontId::proportional(12.0), Color32::WHITE).size().x + pad)\n                    .sum::<f32>()\n                    - ui.spacing().item_spacing.x;\n                ui.add_space(((ui.available_width() - w) / 2.0).max(0.0));\n                for (slug, name, what) in SIBLINGS {\n                    let url = format!(\"{}/apps/{slug}\", links::WEBSITE);\n                    let b = ui\n                        .add(egui::Button::new(egui::RichText::new(*name).size(12.0)).corner_radius(10.0))\n                        .on_hover_text(format!(\"{} — {url}\", crate::i18n::tr(&app.ui.language, what)));\n                    if b.clicked() {\n                        app.ui.pending_urls.push(url);\n                    }\n                }\n            });\n            ui.add_space(12.0);\n",
             "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus/ui_commands.rs",
+        "blob": "17fc9745f90df0f10c6d04ebfad798b338fc4d11",
+        "edits": [
+          {
+            "before": "    (\"help.discord\", \"Join the ArtCraft Discord…\", None, \"{} — opens https://discord.gg/artcraft in the browser\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.appPage\", \"DesignCraft Website…\", None, \"{} — opens https://getartcraft.com/apps/designcraft\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.github\", \"DesignCraft on GitHub…\", None, \"{} — opens https://github.com/storytold/designcraft\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.issues\", \"Report an Issue…\", None, \"{} — opens the GitHub issue tracker\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.website\", \"ArtCraft Website…\", None, \"{} — opens https://getartcraft.com\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.checkForUpdates\", \"Check for Updates…\", None, \"{} — checks for newer releases and offers to update\"),\n",
+            "after": ""
+          },
+          {
+            "before": "the About window: splash with community links, contributor and model credits",
+            "after": "the About window: splash with contributor and model credits"
           }
         ]
       }
@@ -234,6 +340,22 @@
           {
             "before": "  EffectCraft on GitHub | help.github\n",
             "after": ""
+          },
+          {
+            "before": "  EffectCraft Help... | help.docs {\"page\":\"help\"} | F1\n",
+            "after": ""
+          },
+          {
+            "before": "  Scripting Help... | help.docs {\"page\":\"scripting\"}\n",
+            "after": ""
+          },
+          {
+            "before": "  Expression Reference... | help.docs {\"page\":\"expressions\"}\n",
+            "after": ""
+          },
+          {
+            "before": "  Effect Reference... | help.docs {\"page\":\"effects\"}\n",
+            "after": ""
           }
         ]
       },
@@ -248,6 +370,44 @@
           {
             "before": "aligned(ui, false, |ui| ui.hyperlink_to(c.name(v.names), format!(\"https://github.com/{}\", c.login))).on_hover_text(c.summary());",
             "after": "aligned(ui, false, |ui| ui.label(c.name(v.names))).on_hover_text(c.summary());"
+          }
+        ]
+      },
+      {
+        "path": "crates/engine/src/cmd/help.rs",
+        "blob": "996817ce39e5e3d659cd5fe448e8e5b43c36b7f7",
+        "edits": [
+          {
+            "before": "        cmd!(\"help.docs\", \"EffectCraft Help...\", [], Some(\"F1\"), \"{page?: help|scripting|expressions|effects|agents}\", always, docs),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.discord\", \"Join the ArtCraft Discord...\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::DISCORD.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.website\", \"ArtCraft Website\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::WEBSITE.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.appPage\", \"EffectCraft Home Page\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::APP_PAGE.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.github\", \"EffectCraft on GitHub\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::GITHUB.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.onlineTutorials\", \"Online Tutorials...\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::APP_PAGE.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\"help.reportIssue\", \"Provide Feedback...\", [\"Help\"], None, \"{}\", always, |s, _| open(s, links::ISSUES.into())),\n",
+            "after": ""
+          },
+          {
+            "before": "        cmd!(\n            \"help.sibling\",\n            \"Other ArtCraft Apps\",\n            [],\n            None,\n            \"{app: photocraft|vectorcraft|filmcraft|lightcraft|pdfcraft|designcraft, kind?: page|github}\",\n            always,\n            sibling\n        ),\n",
+            "after": ""
           }
         ]
       }

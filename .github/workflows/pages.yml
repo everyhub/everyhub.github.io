@@ -215,6 +215,8 @@ jobs:
         with:
           path: .studio-cache/*.zip
           key: studio-releases-${{ hashFiles('src/studio-config.mjs') }}
+          restore-keys: |
+            studio-releases-
       - run: npm test
         if: inputs.news_only != true
       - uses: actions/download-artifact@v7

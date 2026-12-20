@@ -36,6 +36,36 @@
             "after": "pub const COMMANDS: &[(&str, &str)] = &[];\n\n"
           }
         ]
+      },
+      {
+        "path": "crates/engine-core/src/shell_commands.rs",
+        "blob": "1ebc43df6447494b633d5d08aa6b99292258e0a8",
+        "edits": [
+          {
+            "before": "    (\"help.discord\", \"Join the ArtCraft Discord…\", &[\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.website\", \"PhotoCraft Website\", &[\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.artcraftWebsite\", \"ArtCraft Website\", &[\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.github\", \"PhotoCraft on GitHub\", &[\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.reportIssue\", \"Report an Issue…\", &[\"Help\"], None),\n",
+            "after": ""
+          },
+          {
+            "before": "    (\"help.checkForUpdates\", \"Check for Updates…\", &[\"Help\"], None),\n",
+            "after": ""
+          }
+        ]
       }
     ],
     "lock": "7b1c0fcf62f20402c37e3ae15d911b0f084bb362",
@@ -85,6 +115,32 @@
           {
             "before": "    info.links(pdfcraft_engine::links::LINKS.iter().enumerate().map(|(i, l)| {\n        let label = if i == 0 { tl!(\"Join our Discord\") } else { tl!(l.label) };\n        AboutLink::new(label.to_string(), l.url).icon(IconId::new(l.icon))\n    }))\n",
             "after": "    info\n"
+          }
+        ]
+      },
+      {
+        "path": "crates/engine/src/commands.rs",
+        "blob": "f41cbdcdda62f8ff752926da74312c44dfe6702f",
+        "edits": [
+          {
+            "before": "    c(\"help.discord\", \"Join the ArtCraft Discord\", HELP, None, Nothing, \"messages-square\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    c(\"help.app_page\", \"PdfCraft web page\", HELP, None, Nothing, \"globe\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    c(\"help.github\", \"PdfCraft on GitHub\", HELP, None, Nothing, \"code-xml\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    c(\"help.website\", \"ArtCraft website\", HELP, None, Nothing, \"open\"),\n",
+            "after": ""
+          },
+          {
+            "before": "    c(\"help.check_updates\", \"Check for updates…\", HELP, None, Nothing, \"cloud\"),\n",
+            "after": ""
           }
         ]
       }
@@ -161,6 +217,10 @@
           {
             "before": "        c(\"Join Our Discord\", \"help.discord\").platforms(mac),\n",
             "after": ""
+          },
+          {
+            "before": "                c(\"Check for Updates…\", \"help.checkForUpdates\"),\n",
+            "after": ""
           }
         ]
       },
@@ -187,6 +247,42 @@
           {
             "before": "    if !discord.is_empty() {\n        info = info.community(AboutLink::new(tl!(\"Join our Discord\"), discord));\n    }\n",
             "after": ""
+          }
+        ]
+      },
+      {
+        "path": "crates/engine/src/cmd/help.rs",
+        "blob": "e88f00df242ea196c43b0c2b3b45512451331681",
+        "edits": [
+          {
+            "before": "        cmd!(query \"help.discord\", \"Join Our Discord\", [\"Help\"], None, \"{} → {url} the ArtCraft community Discord\", always, |_, _| url(DISCORD_URL.into())),\n",
+            "after": "        #[cfg(not(target_arch = \"wasm32\"))]\n        cmd!(query \"help.discord\", \"Join Our Discord\", [\"Help\"], None, \"{} → {url} the ArtCraft community Discord\", always, |_, _| url(DISCORD_URL.into())),\n"
+          },
+          {
+            "before": "        cmd!(query \"help.website\", \"ArtCraft Website\", [\"Help\"], None, \"{} → {url}\", always, |_, _| url(WEBSITE_URL.into())),\n",
+            "after": "        #[cfg(not(target_arch = \"wasm32\"))]\n        cmd!(query \"help.website\", \"ArtCraft Website\", [\"Help\"], None, \"{} → {url}\", always, |_, _| url(WEBSITE_URL.into())),\n"
+          },
+          {
+            "before": "        cmd!(query \"help.appPage\", \"VectorCraft on getartcraft.com\", [\"Help\"], None, \"{} → {url} this app's page\", always, |_, _| url(app_page_url())),\n",
+            "after": "        #[cfg(not(target_arch = \"wasm32\"))]\n        cmd!(query \"help.appPage\", \"VectorCraft on getartcraft.com\", [\"Help\"], None, \"{} → {url} this app's page\", always, |_, _| url(app_page_url())),\n"
+          },
+          {
+            "before": "        cmd!(query \"help.github\", \"VectorCraft on GitHub\", [\"Help\"], None, \"{} → {url} source code, issues and releases\", always, |_, _| url(github_url())),\n",
+            "after": "        #[cfg(not(target_arch = \"wasm32\"))]\n        cmd!(query \"help.github\", \"VectorCraft on GitHub\", [\"Help\"], None, \"{} → {url} source code, issues and releases\", always, |_, _| url(github_url())),\n"
+          },
+          {
+            "before": "        cmd!(query \"help.links\", \"Links\", [], None, \"{} → {discord, website, appPage, github}\", always, |_, _| {\n",
+            "after": "        #[cfg(not(target_arch = \"wasm32\"))]\n        cmd!(query \"help.links\", \"Links\", [], None, \"{} → {discord, website, appPage, github}\", always, |_, _| {\n"
+          }
+        ]
+      },
+      {
+        "path": "crates/ui-egui/src/menus/ui_commands.rs",
+        "blob": "d4218f85fb028a54efb2fd7f5102b55888eb40c4",
+        "edits": [
+          {
+            "before": "    (\"help.checkForUpdates\", \"Check for Updates…\", \"\", \"{}\"),\n",
+            "after": "    #[cfg(not(target_arch = \"wasm32\"))]\n    (\"help.checkForUpdates\", \"Check for Updates…\", \"\", \"{}\"),\n"
           }
         ]
       }

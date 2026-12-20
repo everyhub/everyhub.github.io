@@ -40,4 +40,4 @@ jobs:
         run: node audit-studio-privacy.mjs
         env:
           STUDIO_AUDIT_LIVE: '1'
-          STUDIO_AUDIT_REQUIRE_SOURCE: ${{ inputs.require_source == true && '1' || '0' }}
+          STUDIO_AUDIT_REQUIRE_SOURCE: ${{ (inputs.require_source == true || github.event_name != 'pull_request') && '1' || '0' }}

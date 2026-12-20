@@ -469,6 +469,9 @@ button.fortune-draw, button.fortune-draw:hover { display: inline-grid; justify-i
 
 /* Detached studio windows use the same sandbox and never move an existing work session. */
 .studio-window-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.studio-launch-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0; }
+.studio-launch-buttons .studio-compatible { background: #e8f6ef; color: var(--accent); border: 1px solid var(--line); }
+.studio-window-actions small { flex-basis: 100%; color: var(--muted); }
 .studio-window-link { display: inline-flex; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .4rem; text-decoration: none; }
 body.studio-detached .site-head, body.studio-detached .sidebar { display: none; }
 body.studio-detached .page-grid { display: block; width: 100%; max-width: none; padding: .5rem; }

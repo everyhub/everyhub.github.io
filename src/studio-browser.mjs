@@ -57,7 +57,8 @@ window.addEventListener('message', event => {
 
 async function openEditor(event) {
   if (session) return;
-  const korean = event.currentTarget.dataset.studioLanguage === 'ko';
+  const korean = event.currentTarget.dataset.studioLanguage === 'ko' ||
+    (windowMode && new URLSearchParams(location.search).get('lang') === 'ko');
   const compatibility = event.currentTarget.dataset.studioRenderer === 'webgl';
   const url = new URL(open.dataset.editor, location.href);
   const root = new URL('.', url);
