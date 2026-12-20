@@ -8,11 +8,6 @@ const tool = (requirement, id, evidence) => verified(requirement, '/tools/' + id
 export const sharedWishTree = open('여러 방문자가 함께 만드는 공유 트리(B)', '사용자 결정: A 먼저, B는 나중에', '대기', [site + '/ops-7f3a9c2d/#shared-wish-tree']);
 
 export const auditItems = {
-  'studio-quality-followup-2026-12-20': [
-    open('스튜디오 7종 실제 파일·개인정보·전체 회귀 검사 및 운영 배포', '최신 #19 후보의 전 항목 성공 및 병합 확인. main 배포 후 운영 검증이 남았습니다.', '부분', [repo + '/actions/runs/50576754653', repo + '/actions/runs/50579147710']),
-    open('복구 안전장치와 대용량 합성 파일 부하 검사', '단위 검사 성공 이력과 별도로 최신 후보의 일반/부하 검사 및 순차 배포를 확인합니다. 실제 롤백은 정상 운영 중 실행하지 않습니다.', '부분', [repo + '/pull/20']),
-    open('전체 품질·SEO·모바일·광고 정책', '기존 운영에서 사이트맵 113개 및 대표 12건 검사 오류·경고 0건. 최신 main 통합 및 배포 후 재검사, 실제 모바일·검색 색인·AdSense 심사는 미확인입니다.', '부분', [repo + '/pull/22', repo + '/actions/runs/50576032916']),
-  ],
   'studio-stabilization-2026-12-20': [
     open('VectorCraft 소스 빌드 복구 및 소스 무결성', '러너 통신 종료 주석 확인. 원본 로그 404로 상세 원인은 미확정이며 컴파일·성능을 검증합니다.', '부분', [repo + '/actions/runs/50488872325']),
     open('7종 실제 편집·오프라인 저장·독립 창과 개인정보 보호', '합성 파일과 실제 기능을 검증합니다.', '부분', [site + '/studio/']),

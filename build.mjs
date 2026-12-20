@@ -13,7 +13,6 @@ import { utilityPages } from './src/utility-pages.mjs';
 import { playPages } from './src/play-pages.mjs';
 import { studioPages } from './src/studio-pages.mjs';
 import { buildStudio } from './build-studio.mjs';
-import { adminPath, adminTimelinePage, adminProposalsPath, adminProposalsPage } from './src/admin-pages.mjs';
 
 const dist = fileURLToPath(new URL('./dist/', import.meta.url));
 const source = fileURLToPath(new URL('./src/', import.meta.url));
@@ -59,8 +58,8 @@ await Promise.all(['style.css', 'browser.mjs', 'calculator.mjs', 'display.mjs', 
   'labor-browser.mjs', 'labor.mjs', 'labor-rates.mjs', 'tool-specs.mjs',
   'guide-specs.mjs', 'guides.mjs', 'guide-rates.mjs', 'housing-specs.mjs', 'housing.mjs', 'housing-rates.mjs',
   'navigation-browser.mjs', 'convenience-browser.mjs', 'shortcut-search.mjs', 'news-browser.mjs', 'information.mjs', 'information-browser.mjs', 'utility.mjs', 'utility-extra.mjs', 'utility-browser.mjs', 'utility-files.mjs', 'lunar-calendar.mjs']
-  .concat(['photo-location.mjs', 'photo-location-browser.mjs', 'admin-browser.mjs', 'csv-json.mjs', 'csv-json-browser.mjs',
-    'wish-tree.mjs', 'wish-tree-browser.mjs', 'play.mjs', 'play-browser.mjs', 'play-entry.mjs', 'prompt-fortune.mjs', 'prompt-fortune-browser.mjs', 'studio-browser.mjs', 'studio-memory.mjs'])
+  .concat(['photo-location.mjs', 'photo-location-browser.mjs', 'csv-json.mjs', 'csv-json-browser.mjs',
+    'wish-tree.mjs', 'wish-tree-browser.mjs', 'play.mjs', 'play-browser.mjs', 'play-entry.mjs', 'prompt-fortune.mjs', 'prompt-fortune-browser.mjs', 'studio-browser.mjs', 'studio-graphics.mjs', 'studio-memory.mjs'])
   .map((name) => copyFile(join(source, name), join(dist, 'assets', name))));
 await cp(join(source, 'background-removal'), join(dist, 'assets', 'background-removal'), { recursive: true });
 await cp(join(source, 'utility-vendor'), join(dist, 'assets', 'utility-vendor'), { recursive: true });
@@ -72,11 +71,6 @@ const backgroundRemovalPath = 'assets/background-removal/';
 const backgroundRemovalHTML = await readFile(join(dist, backgroundRemovalPath, 'index.html'), 'utf8');
 await writePage(backgroundRemovalPath, backgroundRemovalHTML.replace('</head>', `  ${adsenseVerificationMeta(config)}\n</head>`));
 await writePage('', homePage(config));
-for (const [path, render] of [[adminPath, adminTimelinePage], [adminProposalsPath, adminProposalsPage]]) {
-  const folder = join(dist, path);
-  await mkdir(folder, { recursive: true });
-  await writePage(path, render(config));
-}
 await Promise.all(salaries.map(async (salary, index) => {
   const folder = join(dist, salaryPath(salary));
   await mkdir(folder, { recursive: true });
