@@ -181,9 +181,22 @@ async function light(page, child, canvas, temp) {
   const output = join(temp,'light-export.jpg'); await writeFile(output,bytes);
   const image = JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-of','json',output],{encoding:'utf8'})).streams[0];
   assert.deepEqual([image.width,image.height],[80,60]);
-  await openFile(page,canvas,'한글-보정-재열기.jpg','image/jpeg',bytes,'Control+Shift+i');
+  console.log('LightCraft edited JPEG export validated; reopening through Import Photos toolbar');
+  // Pinned LightCraft topbar.rs dispatches file.addPhotos from its Import Photos (+)
+  // button. After export, use a fresh native pointer gesture instead of relying
+  // on the previous keyboard focus. The patched web bar has right margin 12,
+  // icon center offset 18 and 40px spacing; Help, Export then Import.
+  await page.bringToFront();
+  await canvas.scrollIntoViewIfNeeded();
+  const toolbar = await canvas.boundingBox();
+  assert.ok(toolbar && toolbar.width >= 400, 'LightCraft import toolbar unavailable');
+  const chooser = page.waitForEvent('filechooser', { timeout: 15000 });
+  await canvas.click({ position: { x: Math.round(toolbar.width - 110), y: 20 } });
+  await (await chooser).setFiles({ name:'한글-보정-재열기.jpg', mimeType:'image/jpeg', buffer:bytes });
+  await page.waitForTimeout(1600);
   const reopened = await child.evaluate(async () => JSON.parse(await lightcraft.command('photo.inspect','{}')));
   assert.equal(reopened.file_name,'한글-보정-재열기.jpg');
+  assert.deepEqual([reopened.width,reopened.height],[80,60]);
   return { exposure:levels.redone, undoRedo:true, bytes:bytes.length, reopened:true };
 }
 
