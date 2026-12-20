@@ -373,3 +373,12 @@ jobs:
       expected_revision: ${{ github.sha }}
     permissions:
       contents: read
+
+  live-detail:
+    needs: [deploy, live-audit, live-quality]
+    if: inputs.news_only != true
+    uses: ./.github/workflows/site-detail-audit.yml
+    with:
+      expected_revision: ${{ github.sha }}
+    permissions:
+      contents: read

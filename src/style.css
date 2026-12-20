@@ -549,3 +549,6 @@ body.studio-editor-active .studio-launch-details, body.studio-editor-active .stu
   body[data-page-path^="salary/"] :is(section[aria-labelledby="deductions"],section[aria-labelledby="compare"]) :is(th,td) { padding-inline: .15rem; white-space: normal; overflow-wrap: anywhere; word-break: normal; }
   body[data-page-path^="salary/"] :is(section[aria-labelledby="deductions"],section[aria-labelledby="compare"]) th:first-child { width: 30%; }
 }
+
+/* Reserve the initial money preview row even when its value is empty. */
+.money-display-reserved { display: block; min-height: 1.4em; color: var(--muted); font-size: .85rem; line-height: 1.4; }

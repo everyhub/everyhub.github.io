@@ -26,10 +26,13 @@ function formatMoneyInputs() {
   document.querySelectorAll('main label input[type="number"]').forEach((field) => {
     const label = field.closest('label');
     if (!label || !moneyLabel.test(label.textContent)) return;
-    const display = document.createElement('span');
-    display.className = 'money-display';
-    display.setAttribute('aria-hidden', 'true');
-    field.after(display);
+    let display = field.nextElementSibling;
+    if (!display?.classList.contains('money-display')) {
+      display = document.createElement('span');
+      display.className = 'money-display';
+      display.setAttribute('aria-hidden', 'true');
+      field.after(display);
+    }
     const update = () => {
       const value = field.valueAsNumber;
       display.textContent = Math.abs(value) >= 1000 ? moneyFormat.format(value) : '';

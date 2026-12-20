@@ -59,15 +59,15 @@ function sourceList(sources, news, metadata) {
   }).join('')}</ul>`;
 }
 
-function controls(available, trending) {
+function controls(available, trending, count) {
   const filters = available.length > 1 ? `<div class="news-filters" role="group" aria-label="출처 필터">
     <button type="button" data-news-filter="" aria-pressed="true">전체 출처</button>${available.map(({ id, name }) =>
       `<button type="button" data-news-filter="${escape(id)}" aria-pressed="false">${escape(name)}</button>`).join('')}</div>` : '';
-  return `<section class="panel news-controls" data-news-controls hidden aria-label="뉴스 검색 및 정렬">
+  return `<section class="panel news-controls" data-news-controls inert aria-label="뉴스 검색 및 정렬">
     <div class="news-control-grid"><label>뉴스 검색<input type="search" data-news-search placeholder="제목 또는 출처 검색" maxlength="100" autocomplete="off"></label>
     <label>기간<select data-news-period><option value="0">전체 기간</option><option value="1">최근 24시간</option><option value="7">최근 7일</option><option value="30">최근 30일</option></select></label>
     <label>정렬<select data-news-sort><option value="default">${trending ? '인기 순서' : '기본 순서'}</option><option value="newest">최신순</option><option value="oldest">오래된순</option></select></label></div>
-    ${filters}<div class="news-result-bar"><span role="status" data-news-count></span><button type="button" data-news-reset>필터 초기화</button></div></section>`;
+    ${filters}<div class="news-result-bar"><span role="status" data-news-count>${count} / ${count}건</span><button type="button" data-news-reset>필터 초기화</button></div><noscript><p class="note">검색 및 정렬은 자바스크립트를 켜면 사용할 수 있습니다. 뉴스 목록은 아래에서 읽을 수 있습니다.</p></noscript></section>`;
 }
 
 function topicPage(config, section, news, metadata) {
@@ -85,7 +85,7 @@ function topicPage(config, section, news, metadata) {
     main: `<p class="eyebrow"><a href="${root}news/">IT·AI 소식</a></p><h1>${section.name} 소식</h1>
     <p class="intro">${section.description}</p>${cards(root, section.path)}
     ${statusPanel(sources, metadata, items.length)}
-    ${items.length ? controls(available, section.path === 'news/trending/') : ''}
+    ${items.length ? controls(available, section.path === 'news/trending/', items.length) : ''}
     <section class="news-list" data-news-list aria-label="뉴스 목록">${list || '<p class="panel">아직 수집한 글이 없습니다. 아래 출처에서 최신 소식을 직접 확인할 수 있습니다.</p>'}</section>
     <p class="panel" data-news-empty hidden>선택한 조건에 해당하는 뉴스가 없습니다.</p>
     <section class="panel news-guide"><h2>에브리허브 뉴스 읽기 가이드</h2><p>${guides[section.path]}</p></section>

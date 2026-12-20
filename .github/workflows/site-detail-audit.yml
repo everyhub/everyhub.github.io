@@ -8,6 +8,11 @@ on:
       - 'src/style.css'
       - 'src/pages.mjs'
       - 'src/studio-pages.mjs'
+  workflow_call:
+    inputs:
+      expected_revision:
+        type: string
+        default: ''
   workflow_dispatch:
   schedule:
     - cron: '41 19 * * 0'
@@ -35,6 +40,7 @@ jobs:
         env:
           SITE_DETAIL_LIVE: '1'
           SITE_DETAIL_WIDTH: ${{ matrix.width }}
+          SITE_DETAIL_EXPECTED_REVISION: ${{ inputs.expected_revision || '' }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
