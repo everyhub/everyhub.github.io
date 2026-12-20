@@ -11,6 +11,9 @@ const initial = status.textContent;
 const cancel = document.querySelector('[data-studio-cancel]');
 const showPrepared = bytes => { wrap.dataset.studioPreparedBytes = String(bytes); };
 let session = null;
+let assistant = null;
+const assistantToggle = document.querySelector('[data-studio-assistant-toggle]');
+const assistantPanel = document.querySelector('[data-studio-assistant-panel]');
 const preventWorkLoss = event => {
   // Warn while an editor is open without inspecting or collecting work data.
   if (session && frame.hasAttribute('src')) { event.preventDefault(); event.returnValue = ''; }
@@ -25,6 +28,8 @@ const hashHex = bytes => crypto.subtle.digest('SHA-256', bytes).then(hash =>
 const get = (url, signal) => fetch(url, { method: 'GET', mode: 'same-origin', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal });
 
 function closeSession() {
+  assistant?.dispose(); assistant = null;
+  if(assistantToggle)assistantToggle.hidden=true;
   window.removeEventListener('beforeunload', preventWorkLoss);
   if (session) {
     const active = session;
@@ -113,6 +118,15 @@ async function openEditor(event) {
     if (session !== active) return;
     if (preparedBytes !== totalBytes) throw Error('Prepared asset inventory mismatch');
     active.assets = assets;
+    // Load the tiny local helper before the isolated editor is opened so it works offline.
+    if(assistantToggle&&assistantPanel){
+      try{
+        const {createAssistant}=await import('./studio-assistant-browser.mjs');
+        if(session!==active)return;
+        assistant=createAssistant({app:root.pathname.split('/')[2],frame,panel:assistantPanel,toggle:assistantToggle});
+        assistantToggle.hidden=false;
+      }catch{ if(session!==active)return; assistantToggle.hidden=true; }
+    }
     url.searchParams.set('nosw', '');
     url.searchParams.set('store', 'memory');
     url.searchParams.set('workers', '0');

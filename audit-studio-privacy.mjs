@@ -1,3 +1,4 @@
+import { verifyStudioAssistant } from './scripts/studio-assistant-audit.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile, stat, mkdtemp, rm, mkdir } from 'node:fs/promises';
@@ -400,6 +401,8 @@ try {
           } catch (error) { recordFailure(app.id, format + ' export', error); }
         }
       }
+      // The helper was loaded before offline mode. Test the actual local UI, not an injected command shortcut.
+      if (await page.locator('[data-studio-assistant-panel]').count()) await verifyStudioAssistant({app,page,child});
       if (screenDir) await page.screenshot({ path:join(screenDir, app.id+'-edited.png') });
       assert.equal(requests.length, before, app.id + ': offline operation sent a request');
       assert.deepEqual(violations, [], app.id + ': unexpected network requests');

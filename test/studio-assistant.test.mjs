@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import {parsePlan,validAction,suggestions,automaticApps} from '../src/studio-command-core.mjs';
+import {assistantBridgeScript} from '../src/studio-assistant-bridge.mjs';
+import {performance} from 'node:perf_hooks';
+test('bounded Korean natural language and all-or-nothing parsing',()=>{
+  assert.deepEqual(parsePlan('vectorcraft','사각형 80×45 만들어줘; 실행 취소').steps,[{id:'rectangle',args:{width:80,height:45}},{id:'undo',args:{}}]);
+  assert.deepEqual(parsePlan('vectorcraft','선택한 도형 오른쪽으로 20 이동').steps[0],{id:'move',args:{dx:20,dy:0}});
+  assert.equal(parsePlan('lightcraft','노출 -0.5 EV로 설정해줘').steps[0].args.value,-.5);
+  assert.equal(parsePlan('filmcraft','선택한 클립 속도 150% 설정').steps[0].args.percent,150);
+  assert.equal(parsePlan('effectcraft','단색 레이어 120x80 #3366cc').steps[0].args.color,'#3366cc');
+  for(const x of ['사각형 9999x9999','사각형 10x10; 삭제','실행 취소 하지 마','실행 취소;','a'.repeat(241),'실행 취소;실행 취소;실행 취소;실행 취소;실행 취소'])assert.equal(parsePlan('vectorcraft',x).ok,false,x);
+  assert.equal(validAction('vectorcraft',{id:'file.save',args:{}}),false);
+  assert.equal(validAction('vectorcraft',{id:'rectangle',args:{width:80,height:45,path:'https://example.com'}}),false);
+  assert.equal(validAction('vectorcraft',{id:'rectangle',args:{width:Infinity,height:45}}),false);
+  assert.equal(validAction('photocraft',{id:'undo',args:{}}),false);
+  assert.equal(validAction('lightcraft',{id:'exposure',args:{value:NaN}}),false);
+  for(const app of ['photocraft','pdfcraft','designcraft'])for(const s of suggestions(app))assert.equal(parsePlan(app,s).manual,true);
+  for(const app of automaticApps)for(const s of suggestions(app,{ready:true,selected:1}))assert.equal(parsePlan(app,s).ok,true,s);
+  assert.ok(!suggestions('vectorcraft',{ready:true,selected:0}).some(x=>x.includes('선택한')));
+  assert.ok(suggestions('vectorcraft',{ready:true,selected:1}).some(x=>x.includes('선택한')));
+});
+test('assistant payload budgets and bounded parser repeat workload',async()=>{
+  const files=await Promise.all(['studio-command-core.mjs','studio-assistant-browser.mjs','studio-assistant-bridge.mjs'].map(name=>readFile(new URL('../src/'+name,import.meta.url))));
+  const bytes=files.reduce((n,x)=>n+x.length,0);assert.ok(bytes<=32768,'Assistant source budget');
+  assert.ok(Buffer.byteLength(assistantBridgeScript())<=8192,'Editor guard addition budget');
+  const start=performance.now();
+  for(let i=0;i<20000;i++)assert.ok(parsePlan('vectorcraft','사각형 80x45; 실행 취소').ok);
+  const elapsed=performance.now()-start;
+  console.log('Studio assistant parser benchmark '+JSON.stringify({bytes,bridgeBytes:Buffer.byteLength(assistantBridgeScript()),iterations:20000,elapsedMs:Math.round(elapsed),meanMs:elapsed/20000}));
+  assert.ok(elapsed<5000,'Parser repeat workload exceeded lab budget');
+});
