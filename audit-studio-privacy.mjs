@@ -37,9 +37,20 @@ if (!live) await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = live ? 'https://everyhub.github.io' : 'http://127.0.0.1:' + server.address().port;
 async function readAsset(path) {
   if (!live) return readFile(resolve(dist, '.' + path), 'utf8');
-  const response = await fetch(origin + path, { redirect: 'error', signal: AbortSignal.timeout(60000) });
-  if (!response.ok) throw new Error('Live asset HTTP ' + response.status + ': ' + path);
-  return response.text();
+  // Retry only transport failures, never an HTTP error or mismatched bytes.
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    let response;
+    try {
+      response = await fetch(origin + path, { redirect: 'error', signal: AbortSignal.timeout(60000) });
+      if (response.ok) return await response.text();
+    } catch (error) {
+      if (attempt === 3) throw new Error('Live asset transport failure: ' + path + ': ' + (error.cause?.code ?? error.message), { cause: error });
+      console.warn('Retry live asset transport: ' + path + ' attempt ' + attempt);
+      await new Promise(resolve => setTimeout(resolve, attempt * 500));
+      continue;
+    }
+    throw new Error('Live asset HTTP ' + response.status + ': ' + path);
+  }
 }
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
 const failures = [];
@@ -50,6 +61,11 @@ const recordFailure = (app, stage, error) => {
 };
 try {
   if (live) {
+    if (process.env.STUDIO_AUDIT_EXPECTED_REVISION) {
+      const snapshot = JSON.parse(await readAsset('/news-data.json'));
+      assert.equal(snapshot.revision, process.env.STUDIO_AUDIT_EXPECTED_REVISION, 'Live deployment revision differs from expected main SHA');
+      console.log('Studio live revision PASS: ' + snapshot.revision);
+    }
     for (const path of ['/', '/studio/']) {
       const html = await readAsset(path);
       for (const app of studioApps) assert.ok(html.includes(app.path), path + ': missing studio link ' + app.id);
@@ -119,8 +135,10 @@ try {
       assert.equal(await legal.locator('pre').count(), 2, app.id + ': missing full notices');
       await legal.locator('summary').click();
       const normalize = text => text.replace(/\r\n?/g, '\n').replace(/^\n/, '');
+      let expectedLicense;
       for (const [index, filename] of ['LICENSE-MIT', 'NOTICE'].entries()) {
         const expected = await readAsset(prefix + filename);
+        if (filename === 'LICENSE-MIT') expectedLicense = expected;
         assert.ok(await legal.locator('pre').nth(index).isVisible(), app.id + ': notice not readable inline');
         assert.equal(normalize(await legal.locator('pre').nth(index).textContent()), normalize(expected), app.id + ': notice text changed');
       }
@@ -129,8 +147,8 @@ try {
       assert.equal(await legal.getAttribute('open'), null);
       const korean = ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id);
       assert.equal(await page.locator('[data-studio-language="ko"]').count(), Number(korean));
-      const initialKorean = korean && !requireSource;
-      const compatibility = !live && process.env.STUDIO_AUDIT_WEBGL === '1' && studioWebglEditors.has(app.id);
+      const compatibility = process.env.STUDIO_AUDIT_WEBGL === '1' && studioWebglEditors.has(app.id);
+      const initialKorean = korean && !requireSource && !compatibility;
       const start = performance.now();
       await (compatibility ? page.locator('[data-studio-renderer="webgl"]') :
         initialKorean ? page.locator('[data-studio-language="ko"]') : page.locator('[data-studio-open]').first()).click();
@@ -241,7 +259,10 @@ try {
       const probe = manifest.assets.find(asset => asset.name === 'LICENSE-MIT');
       assert.ok(probe, app.id + ': missing broker probe asset');
       const cached = await child.evaluate(async name => (await (await fetch('./' + name)).text()), probe.name);
-      assert.equal(cached, await readAsset(prefix + probe.file), app.id + ': offline broker changed asset');
+      // Compare against the exact public license read and checked before taking the browser offline.
+      assert.equal(probe.file, 'LICENSE-MIT', app.id + ': unexpected broker probe path');
+      assert.equal(typeof expectedLicense, 'string');
+      assert.equal(cached, expectedLicense, app.id + ': offline broker changed asset');
       const result = await child.evaluate(async () => {
         const denied = async fn => { try { await fn(); return false; } catch { return true; } };
         const canary = new File(['everyhub-private-canary'], 'private-canary.txt');
@@ -409,6 +430,7 @@ try {
     } catch (error) {
       if (screenDir) await page.screenshot({ path:join(screenDir, app.id+'-failure.png') }).catch(()=>{});
       console.error('Studio failure diagnostics: ' + JSON.stringify({ editor: app.id, violations, runtimeErrors, consoleErrors }));
+      console.error('Studio failure stack: ' + String(error?.stack ?? error));
       recordFailure(app.id, 'privacy or functional audit', error);
     }
     finally { await context.close(); }

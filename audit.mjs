@@ -5,8 +5,6 @@ import { createServer } from 'node:http';
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices, errors, firefox, webkit } from 'playwright';
-import { adminTimeline, sortAdminTimeline } from './src/admin-log.mjs';
-import activeWork from './src/admin-now.json' with { type: 'json' };
 import { newsFeeds, newsSections } from './src/news-config.mjs';
 import { examplePages, medianPages } from './src/navigation.mjs';
 import { salaries, salaryPath } from './src/pages.mjs';
@@ -64,7 +62,7 @@ const detachedRoutes = live ? (await Promise.all(studioApps.map(async app => {
   return response.ok ? path : null;
 }))).filter(Boolean) : [];
 const inventory = live ? [...new Set([...publicRoutes, ...noindexRoutes, ...detachedRoutes,
-  '/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/background-removal/'])]
+  '/assets/background-removal/'])]
   : (await readdir(dist, { recursive: true })).map((path) => path.split(sep).join('/')).filter((path) => /(^|\/)index\.html$/.test(path))
     .map((path) => '/' + path.replace(/index\.html$/, ''));
 const routes = newsOnly ? newsRoutes :
@@ -136,7 +134,20 @@ async function liveInventory(site) {
 }
 
 async function checkLinks(page, origin) {
-  const removed = /^\/(?:about|contact|report-error)(?:\/|$)/;
+  const removed = /^\/(?:about|contact|report-error|ops-7f3a9c2d)(?:\/|$)/;
+  // The user retired the public management UI. Verify both historical addresses
+  // and its browser asset are absent rather than silently skipping their tests.
+  for (const path of ['/ops-7f3a9c2d/', '/ops-7f3a9c2d/recommendations/', '/assets/admin-browser.mjs']) {
+    try {
+      if (live) {
+        const response = await fetch(new URL(path, origin), { redirect:'manual', signal:AbortSignal.timeout(15000) });
+        if (![404,410].includes(response.status)) issues.push({ route:path, width:'HTML', message:'Retired management resource still published: HTTP '+response.status });
+      } else {
+        const file = resolve(dist, '.' + path + (path.endsWith('/') ? 'index.html' : ''));
+        if (await stat(file).then(()=>true, error=>{ if(error.code==='ENOENT')return false; throw error; })) issues.push({ route:path, width:'HTML', message:'Retired management resource generated' });
+      }
+    } catch(error) { issues.push({ route:path, width:'HTML', message:'Retirement check failed: '+error.message }); }
+  }
   const pages = new Map();
   const sitemap = new Set(live ? publicRoutes : [...(await readFile(join(dist, 'sitemap.xml'), 'utf8'))
     .matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname));
@@ -672,82 +683,6 @@ async function auditViewport(origin) {
             issue('Incorrect active calendar year');
           }
           cases++;
-        }
-        if (route === '/ops-7f3a9c2d/') {
-          const evidence = page.locator('#official-value-evidence');
-          const group = evidence.locator('details').first();
-          await group.locator('summary').click();
-          if (!await group.getByRole('link', { name: '기관 원문' }).first().isVisible() ||
-              !/2026-01-01/.test(await group.textContent()) || await overflow() > 1) {
-            issue('Official value evidence is missing or overflows');
-          }
-          cases++;
-          const activePanel = page.locator('section[aria-labelledby="admin-now-title"]');
-          const titles = await activePanel.getByRole('heading', { level: 3 }).allTextContents();
-          const activeTitles = [...activeWork].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(({ title }) => title);
-          if (!await activePanel.locator('#admin-now-title').isVisible() || JSON.stringify(titles) !== JSON.stringify(activeTitles) ||
-              (!activeWork.length && !await activePanel.getByText('현재 진행 중인 작업 없음', { exact: true }).isVisible())) {
-            issue('Incorrect admin active work');
-          }
-          const expected = sortAdminTimeline(adminTimeline);
-          const rows = page.locator('.admin-timeline tbody > tr[id]');
-          const actual = await rows.evaluateAll((nodes) => nodes.map((row) => ({
-            id: row.id,
-            text: Array.from(row.cells).slice(0, 5).map((cell) => {
-              const node = cell.cloneNode(true);
-              node.querySelector('.admin-cell-label')?.remove();
-              return node.textContent.trim();
-            }),
-            links: Array.from(row.cells[5].querySelectorAll('a'), (link) => link.href),
-            items: Array.from(row.nextElementSibling.querySelectorAll('.admin-audit-items > li'), (item) => ({
-              status: item.dataset.auditStatus,
-              requirement: item.firstChild.nextSibling.textContent.trim().replace(/^—\s*/, ''),
-              note: item.querySelector('p').textContent.trim(),
-              links: Array.from(item.querySelectorAll('a'), (link) => link.href),
-            })),
-          })));
-          const reference = expected.map(({ id, time, request, reflection, status, reason, links, items }) => ({
-            id, text: [time, request, reflection, status, reason ?? '—'], links: links.map((link) => new URL(link).href),
-            items: items.map(({ status, requirement, evidence, reason, links }) => ({
-              status, requirement, note: evidence ?? reason, links: links.map((link) => new URL(link).href),
-            })),
-          }));
-          if (JSON.stringify(actual) !== JSON.stringify(reference)) issue('Live audit timeline differs from exported audit data');
-          const details = page.locator('[data-request-id="writing-tools"]');
-          await details.locator('summary').click();
-          const list = details.locator('.admin-audit-items');
-          if (!await list.isVisible() || await overflow() > 1 || (width === 1440 && (await list.boundingBox()).width < 360)) {
-            issue('Admin audit details are hidden, cramped or overflow');
-          }
-          const brokenLinks = await page.locator('.admin-evidence-links a:visible').evaluateAll((links) => links.some((link) => {
-            const range = document.createRange();
-            range.selectNodeContents(link);
-            return range.getClientRects().length !== 1 || link.textContent.includes('/');
-          }));
-          if (brokenLinks) issue('Admin evidence is not displayed as short, single-line labels');
-          const filters = page.getByRole('group', { name: '타임라인 상태 필터' });
-          for (const status of ['진행중', '대기', '부분', '미확인', '실패', '완료', '제외', '전체']) {
-            const button = filters.getByRole('button', { name: status, exact: true });
-            await button.click();
-            const visible = await rows.evaluateAll((nodes) => nodes.filter((row) => !row.hidden).map((row) => row.id));
-            const referenceIds = expected.filter((row) => status === '전체' || row.status === status).map(({ id }) => id);
-            if (JSON.stringify(visible) !== JSON.stringify(referenceIds) ||
-                await rows.evaluateAll((nodes) => nodes.some((row) => row.hidden !== row.nextElementSibling.hidden ||
-                  row.hidden !== (getComputedStyle(row).display === 'none') ||
-                  row.hidden !== (getComputedStyle(row.nextElementSibling).display === 'none'))) ||
-                await button.getAttribute('aria-pressed') !== 'true' ||
-                await filters.getByRole('button', { pressed: true }).count() !== 1 ||
-                await overflow() > 1) issue('Admin timeline filter mismatch: ' + status);
-            cases++;
-          }
-          cases += 3;
-        }
-        if (route === '/ops-7f3a9c2d/recommendations/') {
-          if (!await page.getByText(/한 번에 최대 1건/).isVisible() ||
-              !await page.getByRole('heading', { name: /^최근 점검:/ }).isVisible()) issue('Automatic feature selection criteria or review outcome missing');
-          const cards = page.locator('.proposal-card');
-          if (await cards.count() < 3 || !await cards.first().getByText('왜 필요하나요?', { exact: true }).isVisible()) issue('Missing proposal detail');
-          cases += 2;
         }
         if (newsSections.some(({ path }) => '/' + path === route)) {
           const articles = page.locator('[data-news-source]');
