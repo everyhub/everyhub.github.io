@@ -1,8 +1,8 @@
 # EveryHub 작업 인수인계
 
-최종 기록: 2026-12-20 13:28 KST 이후 확인 (UTC+9). 작업 교대 시 GitHub 실제 상태 재확인 필수.
+최종 기록: 2026-12-21 KST (UTC+9). 최신 상태는 문서 하단의 2026-12-21 기록 참조. 작업 교대 시 GitHub 실제 상태 재확인 필수.
 
-## 현재 운영 및 순서
+## 최초 기록 당시 운영 및 순서 (과거 이력)
 | 항목 | 상태 | 근거 / 남은 작업 |
 | --- | --- | --- |
 | PR #19 | 병합 및 Pages 배포 성공, 운영 감사 실패 | main merge `6c01ac026df1c38bc2286e030276c1946e60eab7`, [배포/감사 #50579147710](https://github.com/everyhub/everyhub.github.io/actions/runs/50579147710). PhotoCraft 파일선택 timeout, VectorCraft canvas detach, DesignCraft fetch failed. 실패 job 재실행 요청 성공. 운영 기본 렌더러 전체 검사는 유지. |
@@ -83,3 +83,10 @@
 - 후보 0e2cce23705a2c7c0a7b99d6bb53c20ed4087bfb #50625968646 SUCCESS(22:09 KST). 16,780 기능/1,988 레이아웃/56 full-page/1,335 전수 캡처, 오류 0. 기존 320px 20건 해결. 기존 운영 baseline #50625968652는 이전 배포본 c2e76ce의 20건으로 실패(재검사해도 수정 반영 전에는 동일). 운영 개인정보·SEO·단위 검사 성공.
 - artifact 17367332266 보고서의 768px 6건 CLS 0.1058~0.1362: 뉴스 AI/국내/보안/세계 목록의 아래 이동(267.6~319.6px), 예금/대출 금액 입력 행·안내 이동(22.4px). 초기 뉴스 검색 영역을 inert 상태로 렌더링한 후 이벤트 준비 완료 시 활성화하고 초기 결과 수를 미리 표시. 금액 미리보기는 num() 생성 시부터 렌더링·공간 확보 후 기존 JS로 갱신, 계산식 변경 없음. 실제 수정 효과는 새 CI 보고서에서 확인 필요.
 - main 배포 후 정확한 github.sha로 5폭 운영 전수 검사 live-detail을 추가. PR baseline과 달리 신규 배포에서 실제 적용된 코드의 검사 결과를 요구. 기존 실패를 숨기지 않음. 모든 결과와 남은 성능 findings 검토 후 배포 완료로 기록.
+
+
+## 2026-12-21 운영 재검증 및 뉴스 배포 누락 수정 후보
+- main `5d839ab20e22945dd473c71b79f148bdc9ce209f` (#26) [배포 50636106283](https://github.com/everyhub/everyhub.github.io/actions/runs/50636106283) 성공. 7종 스튜디오 소스, 기능 16,780건, 레이아웃 1,988건, 대표 화면 56개 및 전수 캡처 1,335개 통과. 이전 320px 오류 20건은 최신 운영에서 267/267, 오류 및 findings 0으로 해결.
+- [운영 상세 50690619958](https://github.com/everyhub/everyhub.github.io/actions/runs/50690619958) 5폭 1,335개 오류/findings 0. [품질 50696200208](https://github.com/everyhub/everyhub.github.io/actions/runs/50696200208) 배포 SHA 일치, 12화면 lab 검사 및 5개 프로필 성공, npm 취약점 0. [개인정보/성능 50795608416](https://github.com/everyhub/everyhub.github.io/actions/runs/50795608416) 성공. CSP 차단 canary는 의도된 검사이며 전송 0; LightCraft focus 권한 경고는 기능 실패로 확인되지 않음. 실제 GPU/물리 기기 및 필드 CWV는 미검증.
+- 뉴스 갱신 50660597449, 50682466225, 50702738316, [50743463278](https://github.com/everyhub/everyhub.github.io/actions/runs/50743463278): 준비/빌드 성공, 캐시 재사용으로 studio-source 생략, deploy 역시 생략. 최신 build 로그는 뉴스 재생성, 브라우저 82건 성공 및 Pages artifact 업로드를 확인. build.mjs 재사용 분기는 publish=true를 기록. deploy의 암묵적 success() 의존성 전파가 원인 후보.
+- 수정 브랜치 `fix/news-deploy-skip-20261221` 커밋 `359b6a220dbd83546d5714ee1e8bda20f8a06d3f`: deploy 조건에 !cancelled() 및 build.result == success 명시, PR 제외와 publish 조건 유지. 뉴스 게시 요청 시 deploy 성공을 강제 확인하는 job 추가. 기존 검사/권한 정책 유지. 신규 CI 통과 및 병합 후 일반 배포와 캐시 재사용 뉴스 배포의 실제 성공 확인 전 해결 완료 처리 금지. 기존 운영 유지.
