@@ -123,6 +123,7 @@ try {
       const editorNavigation = pathname === prefix + 'editor.html' && r.isNavigationRequest();
       const allowedEditorQuery = [...url.searchParams].every(([key,value]) =>
         (key === 'nosw' && value === '') || (key === 'store' && value === 'memory') || (key === 'workers' && value === '0') || (key === 'lang' && value === 'ko') ||
+        (app.id === 'effectcraft' && ((key === 'storage' && value === 'memory') || (['noworkers','nogpuworkers'].includes(key) && value === ''))) ||
         (studioWebglEditors.has(app.id) && key === 'webgl' && value === ''));
       // Some original shells append their fixed build ID to dynamic module imports.
       // Accept only the version literal published in this editor document.
@@ -170,7 +171,10 @@ try {
       assert.equal(await legal.getAttribute('open'), null);
       const korean = ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id);
       assert.equal(await page.locator('[data-studio-language="ko"]').count(), Number(korean));
-      const explicitCompatibility = process.env.STUDIO_AUDIT_WEBGL === '1' && studioWebglEditors.has(app.id);
+      // PR baselines can still be on the old live EffectCraft wrapper.
+      const compatibilityAvailable = !!await page.locator('[data-studio-renderer="webgl"]').count();
+      if(requireSource || process.env.STUDIO_AUDIT_EXPECTED_REVISION)assert.equal(compatibilityAvailable,studioWebglEditors.has(app.id),app.id+': compatibility control missing');
+      const explicitCompatibility = process.env.STUDIO_AUDIT_WEBGL === '1' && compatibilityAvailable;
       const initialKorean = korean && !requireSource && !explicitCompatibility;
       const start = performance.now();
       await (explicitCompatibility ? page.locator('[data-studio-renderer="webgl"]') :
@@ -198,7 +202,7 @@ try {
         assert.ok(visibleFrame, 'Active editor must enter the viewport before renderer startup');
       }
       if (wrapMode) {
-        assert.ok(studioWebglEditors.has(app.id) ? ['webgl2','webgpu'].includes(wrapMode) : wrapMode === 'default');
+        assert.ok(compatibilityAvailable ? ['webgl2','webgpu'].includes(wrapMode) : wrapMode === 'default');
         if (explicitCompatibility) assert.equal(wrapReason,'explicit');
         else if (wrapMode === 'webgl2') assert.ok(['unavailable','software','unconfirmed'].includes(wrapReason));
         else assert.equal(wrapReason, wrapMode === 'webgpu' ? 'hardware' : 'native');
@@ -217,6 +221,18 @@ try {
       }, null, { timeout: 180000 });
       if (app.id === 'filmcraft' || app.id === 'effectcraft') {
         await child.waitForFunction(id => !!window[id + 'Load']?.readyMs, app.id, { timeout: 180000 });
+      }
+      if(app.id==='effectcraft'){
+        const info=await child.evaluate(()=>{const x=effectcraft.info();return {backend:x.backend,storage:x.storage?.backend,frameWorkers:x.frameWorkers?.workers,workers:x.workers?.running,workerIdle:x.workers?.idle};});
+        console.log('EffectCraft runtime configuration: '+JSON.stringify(info));
+        if(requireSource||process.env.STUDIO_AUDIT_EXPECTED_REVISION||compatibilityAvailable){
+          const query=new URL(child.url()).searchParams;
+          assert.equal(query.get('storage'),'memory');assert.ok(query.has('noworkers')&&query.has('nogpuworkers'));
+          assert.ok(!query.has('store')&&!query.has('workers'),'EffectCraft legacy flags used');
+          assert.equal(info.storage,'memory','EffectCraft persistence backend mismatch');
+          assert.equal(info.frameWorkers,0,'EffectCraft frame workers unexpectedly active');
+          assert.match(String(info.backend),compatibility?/^Gl$/i:/^BrowserWebGpu$/i,'EffectCraft actual backend differs from renderer selection');
+        }
       }
       if (requireSource && ['vectorcraft', 'filmcraft', 'effectcraft'].includes(app.id)) {
         const commands = await child.evaluate(async id => (await window[id].commands()).map(command => command.id), app.id);

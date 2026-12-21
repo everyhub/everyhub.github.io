@@ -1,4 +1,4 @@
-import { chooseStudioRenderer } from './studio-graphics.mjs';
+import { chooseStudioRenderer, studioLaunchParams } from './studio-graphics.mjs';
 import { preparedSize, readExactAsset } from './studio-memory.mjs';
 const buttons = [...document.querySelectorAll('[data-studio-open]')];
 const open = buttons[0];
@@ -127,11 +127,7 @@ async function openEditor(event) {
         assistantToggle.hidden=false;
       }catch{ if(session!==active)return; assistantToggle.hidden=true; }
     }
-    url.searchParams.set('nosw', '');
-    url.searchParams.set('store', 'memory');
-    url.searchParams.set('workers', '0');
-    if (korean) url.searchParams.set('lang', 'ko');
-    if (compatibility) url.searchParams.set('webgl', '');
+    url.search=studioLaunchParams(root.pathname.split('/')[2],{korean,compatibility}).toString();
     cancel.hidden = true;
     wrap.hidden = false;
     document.body.classList.add('studio-editor-active');
