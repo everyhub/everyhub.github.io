@@ -186,6 +186,8 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       publish: ${{ steps.build.outputs.publish }}
+      publication_manifest: ${{ steps.publication-manifest.outputs.manifest }}
+      publication_url: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
     permissions:
       contents: read
       pages: read
@@ -247,6 +249,13 @@ jobs:
           NEWS_ONLY: ${{ inputs.news_only == true && '1' || '0' }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
+      - name: Record expected public file checksums
+        id: publication-manifest
+        if: steps.build.outputs.publish == 'true'
+        shell: bash
+        run: |
+          sha256sum dist/news-data.json dist/index.html dist/sitemap.xml dist/robots.txt dist/news/index.html dist/news/*/index.html > publication.sha256
+          echo "manifest=$(base64 -w0 publication.sha256)" >> "$GITHUB_OUTPUT"
       - name: Install browser audit dependencies
         if: inputs.news_only != true
         run: |
@@ -357,20 +366,58 @@ jobs:
       - uses: actions/deploy-pages@v5
         id: deployment
 
-  verify-news-publish:
+  verify-publication:
     needs: [build, deploy]
-    if: ${{ !cancelled() && inputs.news_only == true && github.event_name != 'pull_request' && needs.build.result == 'success' && needs.build.outputs.publish == 'true' }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.build.result == 'success' && needs.build.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     permissions: {}
     steps:
-      - name: Require successful requested news deployment
+      - name: Require successful requested deployment
         env:
           DEPLOY_RESULT: ${{ needs.deploy.result }}
         run: |
           if [[ "$DEPLOY_RESULT" != success ]]; then
-            echo "::error::News publication requested but deployment concluded $DEPLOY_RESULT"
+            echo "::error::Publication requested but deployment concluded $DEPLOY_RESULT"
             exit 1
           fi
+      - name: Verify exact public snapshot and pages after deployment
+        shell: bash
+        env:
+          MANIFEST: ${{ needs.build.outputs.publication_manifest }}
+          SITE_URL: ${{ needs.build.outputs.publication_url }}
+        run: |
+          set -euo pipefail
+          [[ -n "$MANIFEST" && "$SITE_URL" == https://* ]]
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          printf '%s' "$MANIFEST" | base64 --decode > expected.sha256
+          [[ -s expected.sha256 ]]
+          # Allow Pages/CDN propagation, but never accept mismatched bytes.
+          for attempt in 1 2 3 4 5 6; do
+            fetched=true
+            while read -r hash file; do
+              [[ "$hash" =~ ^[a-f0-9]{64}$ && "$file" == dist/* && "$file" != *..* ]]
+              mkdir -p "$(dirname "$file")"
+              route=${file#dist/}
+              if [[ "$route" == index.html || "$route" == */index.html ]]; then
+                route=${route%index.html}
+              fi
+              if ! curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 10 \
+                -H 'Cache-Control: no-cache' \
+                "${SITE_URL%/}/$route?publication=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o "$file"; then
+                fetched=false
+              fi
+            done < expected.sha256
+            if [[ "$fetched" == true ]] && sha256sum --check expected.sha256; then
+              echo "Exact deployed snapshot and public pages verified."
+              exit 0
+            fi
+            if [[ "$attempt" != 6 ]]; then sleep 10; fi
+          done
+          echo "::error::Public Pages contents did not match the requested build"
+          exit 1
 
   live-audit:
     needs: deploy
