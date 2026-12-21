@@ -344,7 +344,8 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && needs.build.outputs.publish == 'true'
+    # A cache hit intentionally skips studio-source; do not inherit its skipped status.
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' && needs.build.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -355,6 +356,21 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: deployment
+
+  verify-news-publish:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && inputs.news_only == true && github.event_name != 'pull_request' && needs.build.result == 'success' && needs.build.outputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require successful requested news deployment
+        env:
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          if [[ "$DEPLOY_RESULT" != success ]]; then
+            echo "::error::News publication requested but deployment concluded $DEPLOY_RESULT"
+            exit 1
+          fi
 
   live-audit:
     needs: deploy
