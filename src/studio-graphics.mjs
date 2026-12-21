@@ -22,3 +22,17 @@ export async function chooseStudioRenderer({supportsWebgl, explicitWebgl, gpu, t
     return {mode:'webgl2',reason:'unavailable'};
   } finally { clearTimeout(timer); }
 }
+
+// These are the exact flags accepted by each pinned upstream web shell.
+// EffectCraft's names differ from the common legacy wrapper parameters.
+export function studioLaunchParams(app,{korean=false,compatibility=false}={}){
+  const params=new URLSearchParams({nosw:''});
+  if(app==='effectcraft'){
+    params.set('storage','memory');params.set('noworkers','');params.set('nogpuworkers','');
+  }else{
+    params.set('store','memory');params.set('workers','0');
+  }
+  if(korean)params.set('lang','ko');
+  if(compatibility)params.set('webgl','');
+  return params;
+}

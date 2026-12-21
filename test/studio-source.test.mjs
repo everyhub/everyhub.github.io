@@ -22,3 +22,9 @@ test('VectorCraft release uses bounded Rust resources and avoids the expensive o
   assert.equal(html.edits.length, 2);
   assert.ok(html.edits.every(edit => edit.before.includes('data-wasm-opt="z"') && edit.after.includes('data-wasm-opt="0"')));
 });
+
+test('EffectCraft compatibility uses the pinned native eframe GL backend, not an unused URL flag',()=>{
+  const app=recipe('effectcraft').files.find(file=>file.path==='apps/effectcraft-web/src/app.rs');
+  assert.equal(app.blob,'444b8c0cdced243780ef1d80f46267d40cd507fc');
+  assert.ok(app.edits.some(edit=>edit.before.includes('eframe::WebOptions::default()')&&edit.after.includes('query_flag("webgl")')&&edit.after.includes('Backends::GL')));
+});

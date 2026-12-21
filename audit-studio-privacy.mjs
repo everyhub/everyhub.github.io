@@ -1,3 +1,4 @@
+import { verifyStudioAssistant } from './scripts/studio-assistant-audit.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile, stat, mkdtemp, rm, mkdir } from 'node:fs/promises';
@@ -54,7 +55,8 @@ async function readAsset(path) {
     throw new Error('Live asset HTTP ' + response.status + ': ' + path);
   }
 }
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
+const launchBrowser = () => chromium.launch({ args: ['--enable-unsafe-swiftshader', '--enable-unsafe-webgpu'] });
+let browser = await launchBrowser();
 const failures = [];
 const recordFailure = (app, stage, error) => {
   const message = `${app} ${stage}: ${String(error?.message ?? error)}`;
@@ -74,8 +76,27 @@ try {
     }
   }
   for (const app of studioApps.filter(app => !diagnosticEditor || app.id === diagnosticEditor)) {
+    // A context does not isolate Chromium's GPU process. Keep the motion-graphics
+    // device-loss diagnostic independent of the six preceding GPU workloads.
+    if (app.id === 'effectcraft' && !diagnosticEditor) {
+      await browser.close();
+      browser = await launchBrowser();
+      console.log('Studio EffectCraft: fresh Chromium/GPU process (same renderer and acceptance requirements)');
+    }
     const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
+    // Diagnostic only: record explicit WebGPU destroy calls, if any, without blocking them.
+    if(app.id==='effectcraft'){
+      await page.addInitScript(()=>{
+        if(!globalThis.GPUDevice?.prototype?.destroy)return;
+        const original=GPUDevice.prototype.destroy;
+        GPUDevice.prototype.destroy=function(...args){
+          console.warn('EffectCraft GPUDevice.destroy trace: '+String(new Error().stack).slice(0,1800));
+          return Reflect.apply(original,this,args);
+        };
+      });
+      page.on('console',message=>{if(message.text().startsWith('EffectCraft GPUDevice.destroy trace: '))console.log(message.text());});
+    }
     const requests = [], violations = [], runtimeErrors = [], consoleErrors = [], failedRequests = [], finishedRequests = [];
     const prefix = '/studio-runtime/' + app.id + '/' + app.version + '/';
     const manifest = JSON.parse(await readAsset(prefix + 'asset-manifest.json'));
@@ -102,6 +123,7 @@ try {
       const editorNavigation = pathname === prefix + 'editor.html' && r.isNavigationRequest();
       const allowedEditorQuery = [...url.searchParams].every(([key,value]) =>
         (key === 'nosw' && value === '') || (key === 'store' && value === 'memory') || (key === 'workers' && value === '0') || (key === 'lang' && value === 'ko') ||
+        (app.id === 'effectcraft' && ((key === 'storage' && value === 'memory') || (['noworkers','nogpuworkers'].includes(key) && value === ''))) ||
         (studioWebglEditors.has(app.id) && key === 'webgl' && value === ''));
       // Some original shells append their fixed build ID to dynamic module imports.
       // Accept only the version literal published in this editor document.
@@ -149,7 +171,10 @@ try {
       assert.equal(await legal.getAttribute('open'), null);
       const korean = ['photocraft', 'pdfcraft', 'vectorcraft', 'filmcraft'].includes(app.id);
       assert.equal(await page.locator('[data-studio-language="ko"]').count(), Number(korean));
-      const explicitCompatibility = process.env.STUDIO_AUDIT_WEBGL === '1' && studioWebglEditors.has(app.id);
+      // PR baselines can still be on the old live EffectCraft wrapper.
+      const compatibilityAvailable = !!await page.locator('[data-studio-renderer="webgl"]').count();
+      if(requireSource || process.env.STUDIO_AUDIT_EXPECTED_REVISION)assert.equal(compatibilityAvailable,studioWebglEditors.has(app.id),app.id+': compatibility control missing');
+      const explicitCompatibility = process.env.STUDIO_AUDIT_WEBGL === '1' && compatibilityAvailable;
       const initialKorean = korean && !requireSource && !explicitCompatibility;
       const start = performance.now();
       await (explicitCompatibility ? page.locator('[data-studio-renderer="webgl"]') :
@@ -177,7 +202,7 @@ try {
         assert.ok(visibleFrame, 'Active editor must enter the viewport before renderer startup');
       }
       if (wrapMode) {
-        assert.ok(studioWebglEditors.has(app.id) ? ['webgl2','webgpu'].includes(wrapMode) : wrapMode === 'default');
+        assert.ok(compatibilityAvailable ? ['webgl2','webgpu'].includes(wrapMode) : wrapMode === 'default');
         if (explicitCompatibility) assert.equal(wrapReason,'explicit');
         else if (wrapMode === 'webgl2') assert.ok(['unavailable','software','unconfirmed'].includes(wrapReason));
         else assert.equal(wrapReason, wrapMode === 'webgpu' ? 'hardware' : 'native');
@@ -196,6 +221,18 @@ try {
       }, null, { timeout: 180000 });
       if (app.id === 'filmcraft' || app.id === 'effectcraft') {
         await child.waitForFunction(id => !!window[id + 'Load']?.readyMs, app.id, { timeout: 180000 });
+      }
+      if(app.id==='effectcraft'){
+        const info=await child.evaluate(()=>{const x=effectcraft.info();return {backend:x.backend,storage:x.storage?.backend,frameWorkers:x.frameWorkers?.workers,workers:x.workers?.running,workerIdle:x.workers?.idle};});
+        console.log('EffectCraft runtime configuration: '+JSON.stringify(info));
+        if(requireSource||process.env.STUDIO_AUDIT_EXPECTED_REVISION||compatibilityAvailable){
+          const query=new URL(child.url()).searchParams;
+          assert.equal(query.get('storage'),'memory');assert.ok(query.has('noworkers')&&query.has('nogpuworkers'));
+          assert.ok(!query.has('store')&&!query.has('workers'),'EffectCraft legacy flags used');
+          assert.equal(info.storage,'memory','EffectCraft persistence backend mismatch');
+          assert.equal(info.frameWorkers,0,'EffectCraft frame workers unexpectedly active');
+          assert.match(String(info.backend),compatibility?/^Gl$/i:/^BrowserWebGpu$/i,'EffectCraft actual backend differs from renderer selection');
+        }
       }
       if (requireSource && ['vectorcraft', 'filmcraft', 'effectcraft'].includes(app.id)) {
         const commands = await child.evaluate(async id => (await window[id].commands()).map(command => command.id), app.id);
@@ -356,6 +393,25 @@ try {
         assert.match(file.suggestedFilename(), /\.ecproj$/i);
         assert.ok((await stat(await file.path())).size > 0);
         console.log('EffectCraft actual offline import/edit/project save PASS');
+        // Saving is not sufficient: both the pre-feature live baseline and the
+        // candidate must remain usable after subsequent rendered frames.
+        const probe=async(fn,label)=>{
+          let timer;
+          try{return await Promise.race([child.evaluate(fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('EffectCraft '+label+' exceeded 20000ms')),20000);})]);}
+          finally{clearTimeout(timer);}
+        };
+        const lost=async()=>assert.equal(await child.locator('#device-lost').count(),0,'EffectCraft GPU device lost after save');
+        console.log('EffectCraft sustained editing: post-save frames and inspect');
+        await probe(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),'post-save frames');
+        await lost();
+        const afterSave=await probe(()=>effectcraft.inspect(),'post-save inspect');
+        assert.ok(Array.isArray(afterSave.selectedLayers)&&afterSave.activeComp!=null,'EffectCraft no active composition after save');
+        await probe(()=>effectcraft.execute('edit.undo',{}),'post-save undo');
+        await probe(()=>effectcraft.execute('edit.redo',{}),'post-save redo');
+        await lost();
+        const afterRedo=await probe(()=>effectcraft.inspect(),'post-redo inspect');
+        assert.ok(Array.isArray(afterRedo.selectedLayers)&&afterRedo.activeComp!=null,'EffectCraft no active composition after redo');
+        console.log('EffectCraft sustained editing after save PASS');
       }
       if (app.id === 'filmcraft') {
         const fixture = join(temp, 'privacy.mp4');
@@ -400,6 +456,10 @@ try {
           } catch (error) { recordFailure(app.id, format + ' export', error); }
         }
       }
+      // The helper was loaded before offline mode. Test the actual local UI, not an injected command shortcut.
+      const hasAssistant = await page.locator('[data-studio-assistant-panel]').count();
+      if (!live || process.env.STUDIO_AUDIT_EXPECTED_REVISION) assert.equal(hasAssistant,1,app.id + ': missing assistant markup');
+      if (hasAssistant) await verifyStudioAssistant({app,page,child});
       if (screenDir) await page.screenshot({ path:join(screenDir, app.id+'-edited.png') });
       assert.equal(requests.length, before, app.id + ': offline operation sent a request');
       assert.deepEqual(violations, [], app.id + ': unexpected network requests');

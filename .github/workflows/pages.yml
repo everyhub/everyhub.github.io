@@ -248,6 +248,7 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
       - name: Install browser audit dependencies
+        id: browser-audit-dependencies
         if: inputs.news_only != true
         run: |
           npm ci
@@ -258,12 +259,14 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
       - name: Install FFmpeg for synthetic studio test fixtures
+        id: studio-audit-fixtures
         if: steps.verified-site.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version
       - name: Studio privacy browser audit
+        timeout-minutes: 20
         if: steps.verified-site.outputs.cache-hit != 'true'
         run: node audit-studio-privacy.mjs
         env:
@@ -271,12 +274,14 @@ jobs:
           STUDIO_AUDIT_WEBGL: '1'
           STUDIO_AUDIT_SCREENSHOTS: studio-audit-screenshots
       - name: Studio normal launch renderer acceptance (all actual file operations)
-        if: inputs.news_only != true && steps.verified-site.outputs.cache-hit != 'true'
+        timeout-minutes: 20
+        if: ${{ !cancelled() && inputs.news_only != true && steps.build.outcome == 'success' && steps.studio-audit-fixtures.outcome == 'success' && steps.verified-site.outputs.cache-hit != 'true' }}
         run: node audit-studio-privacy.mjs
         env:
           STUDIO_AUDIT_SCREENSHOTS: studio-audit-screenshots/auto
       - name: Studio synthetic stress acceptance (before deployment)
-        if: inputs.news_only != true && steps.verified-site.outputs.cache-hit != 'true'
+        timeout-minutes: 20
+        if: ${{ !cancelled() && inputs.news_only != true && steps.build.outcome == 'success' && steps.studio-audit-fixtures.outcome == 'success' && steps.verified-site.outputs.cache-hit != 'true' }}
         run: node audit-studio-privacy.mjs
         env:
           STUDIO_AUDIT_WEBGL: '1'
@@ -291,7 +296,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Browser audit (5 required profiles)
-        if: inputs.news_only != true
+        if: ${{ !cancelled() && inputs.news_only != true && steps.build.outcome == 'success' && steps.browser-audit-dependencies.outcome == 'success' }}
         run: npm run audit
         env:
           CI: 'true'

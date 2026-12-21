@@ -410,6 +410,16 @@
             "after": ""
           }
         ]
+      },
+      {
+        "path": "apps/effectcraft-web/src/app.rs",
+        "blob": "444b8c0cdced243780ef1d80f46267d40cd507fc",
+        "edits": [
+          {
+            "before": "    let runner = eframe::WebRunner::new();\n    runner\n        .start(\n            canvas,\n            eframe::WebOptions::default(),",
+            "after": "    let runner = eframe::WebRunner::new();\n    // EveryHub: use the explicit WebGL2 compatibility path on software/unsupported WebGPU adapters.\n    // Keep native WebGPU for the ordinary hardware renderer. No retry or silent renderer substitution.\n    let mut options = eframe::WebOptions::default();\n    if query_flag(\"webgl\") {\n        if let eframe::egui_wgpu::WgpuSetup::CreateNew(ref mut setup) = options.wgpu_options.wgpu_setup {\n            setup.instance_descriptor.backends = eframe::egui_wgpu::wgpu::Backends::GL;\n        }\n    }\n    runner\n        .start(\n            canvas,\n            options,"
+          }
+        ]
       }
     ],
     "lock": "d79dc29105d68667a5a22d783dd4f8cc1214cbc9",

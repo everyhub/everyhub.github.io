@@ -1,3 +1,4 @@
+import { assistantBridgeScript } from './studio-assistant-bridge.mjs';
 // Serialized into the editor and dedicated blob workers before upstream code runs.
 export function assetClient(port) {
   let next = 0;
@@ -152,5 +153,5 @@ export function studioGuardScript(assets) {
   const source = fn => fn.toString().replace(/\r\n?/g, '\n');
   return 'const createPhotoPreferences = ' + source(createPhotoPreferences) + ';\nconst assetClient = ' + source(assetClient) + ';\nconst guardNetwork = ' + source(guardNetwork) +
     ';\n(' + source(installEditorGuard) + ')(' + JSON.stringify(assets) + ', ' +
-    JSON.stringify(source(assetClient)) + ', ' + JSON.stringify(source(guardNetwork)) + ');';
+    JSON.stringify(source(assetClient)) + ', ' + JSON.stringify(source(guardNetwork)) + ');' + assistantBridgeScript();
 }
