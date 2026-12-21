@@ -34,7 +34,20 @@ async function verifyAssistant({app,page,child}){
     assert.ok(!await child.getByText('The graphics device was lost',{exact:true}).isVisible(),'EffectCraft device lost after focus transfer without bridge request');
     const focused=await probe(()=>effectcraft.inspect(),'inspect with helper open before bridge request');
     assert.ok(Array.isArray(focused.selectedLayers));
-    phase('explicit context via message channel');
+    phase('transport-only handshake and rejected no-op (no editor API)');
+    const transport=await page.evaluate(()=>new Promise((resolve,reject)=>{
+      const channel=new MessageChannel();const port=channel.port1;
+      const cleanup=()=>{clearTimeout(timer);port.postMessage({type:'close'});port.close();};
+      const timer=setTimeout(()=>{cleanup();reject(Error('EffectCraft transport-only timeout'));},3000);
+      port.onmessage=({data})=>{cleanup();resolve(data);};
+      document.querySelector('[data-studio-frame]').contentWindow.postMessage({type:'everyhub-studio-assistant-v1'},'*',[channel.port2]);
+      port.postMessage({id:1,type:'diagnostic-noop'});
+    }));
+    assert.deepEqual(transport,{id:1,ok:false,done:0});
+    assert.ok(!await child.getByText('The graphics device was lost',{exact:true}).isVisible(),'EffectCraft device lost on transport-only no-op');
+    const afterTransport=await probe(()=>effectcraft.inspect(),'inspect after transport-only no-op');
+    assert.ok(Array.isArray(afterTransport.selectedLayers));
+    phase('explicit context via message channel, next editor frame');
     await panel.locator('[data-assistant-refresh]').click();
   }
   await page.waitForFunction(()=>document.querySelector('[data-studio-assistant-panel]').dataset.assistantBusy==='false',null,{timeout:20000});

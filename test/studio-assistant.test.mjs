@@ -59,3 +59,20 @@ test('parser heap after repeated workload and forced garbage collection',()=>{
   console.log('Studio assistant parser heap '+result.stdout.trim());
   assert.equal(result.status,0,result.stderr);
 });
+
+// Real browser acceptance still must pass; this tests scheduling and cancellation, not GPU behavior.
+test('EffectCraft bridge defers editor API to one frame and cancels pending work on close',async()=>{
+  const events={},parent={},replies=[],frames=new Map();let next=0,inspections=0;
+  const w={parent,effectcraft:{async inspect(){inspections++;return {activeComp:1,selectedLayers:[4]};}}};
+  const ctx={window:w,parent,self:{origin:'null'},location:{pathname:'/studio-runtime/effectcraft/1/editor.html',href:'https://example.com/studio-runtime/effectcraft/1/editor.html'},URL,document:{getElementById:()=>null},addEventListener:(name,fn)=>events[name]=fn,requestAnimationFrame(fn){frames.set(++next,fn);return next;},cancelAnimationFrame(id){frames.delete(id);}};
+  runInNewContext(assistantBridgeScript(),ctx);
+  const port=()=>({closed:false,onmessage:null,postMessage(x){replies.push(JSON.parse(JSON.stringify(x)));},start(){},close(){this.closed=true;}});
+  const connect=p=>events.message({source:parent,origin:'https://example.com',data:{type:'everyhub-studio-assistant-v1'},ports:[p]});
+  const p=port();connect(p);
+  await p.onmessage({data:{id:1,type:'diagnostic-noop'}});assert.deepEqual(replies.pop(),{id:1,ok:false,done:0});assert.equal(frames.size,0);assert.equal(inspections,0);
+  const pending=p.onmessage({data:{id:2,type:'context'}});assert.equal(frames.size,1);assert.equal(inspections,0);
+  const [id,fn]=frames.entries().next().value;frames.delete(id);fn();await pending;
+  assert.deepEqual(replies.pop(),{id:2,ok:true,state:{ready:true,selected:1,safe:true}});assert.equal(inspections,1);
+  const cancelled=p.onmessage({data:{id:3,type:'context'}});assert.equal(frames.size,1);
+  await p.onmessage({data:{type:'close'}});await cancelled;assert.equal(frames.size,0);assert.equal(inspections,1);assert.equal(p.closed,true);assert.equal(replies.length,0);
+});
