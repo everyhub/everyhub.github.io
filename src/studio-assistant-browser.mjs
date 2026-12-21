@@ -89,13 +89,15 @@ export function createAssistant({app,frame,panel,toggle}){
     if(disposed||pending)return;
     opened=!opened;panel.hidden=!opened;toggle.setAttribute('aria-expanded',String(opened));
     if(opened){
-      renderExamples();input.focus({preventScroll:true});
+      renderExamples();
+      // Keep keyboard focus on the opener; users can tab to or select the input.
+      // Do not force a second focus transfer while a graphics editor is active.
       if(app==='effectcraft'){setState({});message(uncertain?'편집기 상태를 확인하고 작업물을 저장하세요. 자동 재시도하지 않습니다.':'선택 상태 확인을 눌러 현재 레이어의 상태를 확인하세요.');}
       else if(automatic)update();
       else message('이 편집기는 저부하 직접 작업 안내를 제공합니다. 자동 조작은 지원하지 않습니다.');
     }
-    else{input.value='';clearPlan();disposePort();state={};message('');}
+    else{input.value='';clearPlan();disposePort();setState({});message('');}
   });
-  panel.dataset.assistantConnected='0';renderExamples();busy(false);
+  panel.dataset.assistantConnected='0';setState({});busy(false);
   return {dispose(){if(disposed)return;disposed=true;events.abort();disposePort();plan=null;state={};input.value='';preview.replaceChildren();examples.replaceChildren();status.textContent='';panel.hidden=true;panel.dataset.assistantReady='false';panel.dataset.assistantSelected='0';panel.dataset.assistantBusy='false';toggle.disabled=false;toggle.setAttribute('aria-expanded','false');}};
 }

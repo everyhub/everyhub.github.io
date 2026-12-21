@@ -26,3 +26,8 @@
 ## 2026-12-21 — EffectCraft 메시지 작업 분리
 - 후보 adf98ce #50695159170 실패: 파일 저장, 도우미 열기 전·후 직접 inspect 및 위치/크기 검증 정상, 명시 context 메시지 직후 GPU device lost 재현. 전수 1,335 캡처 오류·findings 0. 12/21 운영 뉴스 갱신/품질 정상. 근본 원인 미확정.
 - EffectCraft에 한해 검증된 context/execute 요청은 MessagePort 콜백 안에서 곧바로 native API 호출하지 않고 다음 requestAnimationFrame 한 번을 기다린 뒤 실행. 포트 해제 시 대기 프레임 취소, 활성 포트 재확인, 명령 검증/응답 최소화/15초 제한/자동 재실행 금지 유지. 잘못된 명령은 프레임을 예약하지 않음. 다른 편집기 경로 유지. 테스트에서 transport-only 잘못된 명령 응답 및 직접 inspect를 실제 context 앞에 추가해 handshake와 API 실행 분리; mock 단위 테스트는 프레임 예약/취소와 무작업 요청 검증. GPU 소실 원인 및 수정 효과는 새 실제 브라우저 CI에서 확인해야 하며 기존 자동 명령 및 파일 검사 축소하지 않음. 운영 병합 보류.
+
+## 2026-12-21 21:12 KST 이후 — 실패 범위 재검토 및 검사 누락 보완
+- 후보 86c5571 #50771478678: 188/188 단위, 6종 도우미, 1,335 전수 캡처 오류·findings 0. EffectCraft 파일 저장 및 열기 전 inspect 성공, 패널 위치/크기 정상, 메시지 연결 이전 직접 inspect 20초 초과. 메시지 자체로 원인 확정 불가. 운영 #50795608416은 기존 7종 실제 작업 및 privacy 성공이나 기존 EffectCraft 검사는 저장 직후 종료해 지속 편집 여부를 증명하지 않았음. 운영 정상 범위는 해당 검사 기준.
+- 확인된 연결 종료 경쟁 조건 수정: native preflight await 뒤 활성 포트 재확인, 이미 종료된 포트의 mutation 시작 방지. EffectCraft 요청 중 upstream device-lost DOM 발생 시 MutationObserver 한 개로 즉시 최소 오류 응답 및 port 해제, observer/예약 프레임 정리; 진행 중인 native 작업 취소 또는 GPU 자체 복구를 보장하지 않음. 강제 textarea focus 제거(키보드 탭/직접 선택 유지), 초기/종료 상태 데이터 초기화. 종료 경합 및 장치 소실 mock 테스트 추가. 자동 명령 지원 범위 유지.
+- 실제 EffectCraft 기존/후보 공통 검사 강화: 프로젝트 저장 이후 2개 화면 프레임, active composition/selection 조회, undo/redo 및 추가 상태 조회까지 통과해야 성공. 각 직접 API 20초 제한. 기본 렌더러/부하/5프로필 검사는 첫 privacy 실패에도 의존 설치 및 빌드 성공 시 별도로 실행; 실패를 무시하거나 병합 게이트 완화하지 않음. 새 CI와 실제 운영 검증 전 근본 원인 해결 주장 금지. PR #27 병합 보류.

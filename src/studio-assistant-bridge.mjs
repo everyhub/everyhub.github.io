@@ -5,7 +5,7 @@ export function installAssistantBridge(validate){
   const app=location.pathname.split('/')[2];
   if(!['vectorcraft','filmcraft','lightcraft','effectcraft'].includes(app)||window.parent===window||self.origin!=='null')return;
   const hostOrigin=new URL(location.href).origin;
-  let active=null, busy=false, selection=null, scheduled=null;
+  let active=null, busy=false, selection=null, scheduled=null, observer=null;
   // The native EffectCraft API queues control work for its frame loop. Keep
   // the invocation out of the MessagePort task; one frame, no polling/retry.
   function frameTurn(){return new Promise(resolve=>{
@@ -36,9 +36,10 @@ export function installAssistantBridge(validate){
     return {ready:!!data?.develop&&Number.isFinite(data?.width),selected:[],safe:true};
   }
   const summarize=s=>({ready:s.ready===true,selected:s.selected.length,safe:s.safe===true});
-  async function execute(step){
+  async function execute(step,port){
     const {id,args}=step;
     const current=await state();
+    if(active!==port)throw Error('Connection closed');
     if(!current.ready)throw Error('Editor not ready');
     if(['move','rotate','scale','speed','flip'].includes(id)){
       if(!current.safe||!current.selected.length||!selection||JSON.stringify(selection)!==JSON.stringify(current.selected))throw Error('Selection changed');
@@ -60,6 +61,7 @@ export function installAssistantBridge(validate){
   function disconnect(port){
     if(active!==port)return;
     active=null;selection=null;port.onmessage=null;port.close();
+    observer?.disconnect();observer=null;
     if(scheduled){const task=scheduled;scheduled=null;cancelAnimationFrame(task.frame);task.resolve();}
   }
   addEventListener('message',event=>{
@@ -78,7 +80,16 @@ export function installAssistantBridge(validate){
       try{
         const context=data.type==='context'&&Object.keys(data).length===2;
         const mutation=data.type==='execute'&&Object.keys(data).length===3&&Array.isArray(data.steps)&&data.steps.length>0&&data.steps.length<=4&&data.steps.every(step=>validate(app,step));
-        if(app==='effectcraft'&&(context||mutation)){await frameTurn();if(active!==port)return;}
+        if(app==='effectcraft'&&(context||mutation)){
+          if(deviceLost())throw Error('Graphics device lost');
+          observer=new MutationObserver(()=>{
+            if(active===port&&deviceLost()){
+              port.postMessage({id,ok:false,done,deviceLost:true});disconnect(port);
+            }
+          });
+          observer.observe(document.body,{childList:true});
+          await frameTurn();if(active!==port)return;
+        }
         if(context){
           const s=await state();
           if(active!==port)return;
@@ -87,14 +98,14 @@ export function installAssistantBridge(validate){
         }else if(mutation){
           for(const step of data.steps){
             if(active!==port)break;
-            await execute(step);done++;
+            await execute(step,port);done++;
             if(active!==port)break;
             const s=await state();selection=s.safe?s.selected:null;
           }
           if(active===port){const s=await state();selection=s.safe?s.selected:null;port.postMessage({id,ok:true,done,state:summarize(s)});}
         }else if(active===port)port.postMessage({id,ok:false,done:0});
       }catch{if(active===port)port.postMessage({id,ok:false,done,...(deviceLost()?{deviceLost:true}:{})});}
-      finally{busy=false;}
+      finally{observer?.disconnect();observer=null;busy=false;}
     };
     port.start();
   });

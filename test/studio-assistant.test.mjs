@@ -64,7 +64,7 @@ test('parser heap after repeated workload and forced garbage collection',()=>{
 test('EffectCraft bridge defers editor API to one frame and cancels pending work on close',async()=>{
   const events={},parent={},replies=[],frames=new Map();let next=0,inspections=0;
   const w={parent,effectcraft:{async inspect(){inspections++;return {activeComp:1,selectedLayers:[4]};}}};
-  const ctx={window:w,parent,self:{origin:'null'},location:{pathname:'/studio-runtime/effectcraft/1/editor.html',href:'https://example.com/studio-runtime/effectcraft/1/editor.html'},URL,document:{getElementById:()=>null},addEventListener:(name,fn)=>events[name]=fn,requestAnimationFrame(fn){frames.set(++next,fn);return next;},cancelAnimationFrame(id){frames.delete(id);}};
+  const ctx={window:w,parent,self:{origin:'null'},location:{pathname:'/studio-runtime/effectcraft/1/editor.html',href:'https://example.com/studio-runtime/effectcraft/1/editor.html'},URL,document:{getElementById:()=>null,body:{}},MutationObserver:class{observe(){}disconnect(){}},addEventListener:(name,fn)=>events[name]=fn,requestAnimationFrame(fn){frames.set(++next,fn);return next;},cancelAnimationFrame(id){frames.delete(id);}};
   runInNewContext(assistantBridgeScript(),ctx);
   const port=()=>({closed:false,onmessage:null,postMessage(x){replies.push(JSON.parse(JSON.stringify(x)));},start(){},close(){this.closed=true;}});
   const connect=p=>events.message({source:parent,origin:'https://example.com',data:{type:'everyhub-studio-assistant-v1'},ports:[p]});
@@ -75,4 +75,27 @@ test('EffectCraft bridge defers editor API to one frame and cancels pending work
   assert.deepEqual(replies.pop(),{id:2,ok:true,state:{ready:true,selected:1,safe:true}});assert.equal(inspections,1);
   const cancelled=p.onmessage({data:{id:3,type:'context'}});assert.equal(frames.size,1);
   await p.onmessage({data:{type:'close'}});await cancelled;assert.equal(frames.size,0);assert.equal(inspections,1);assert.equal(p.closed,true);assert.equal(replies.length,0);
+});
+
+test('closed bridge cannot start a mutation after asynchronous preflight resolves',async()=>{
+  const events={},parent={},replies=[];let release,mutations=0;
+  const w={parent,vectorcraft:{docInspect:()=>new Promise(resolve=>{release=resolve;}),async execute(){mutations++;}}};
+  const ctx={window:w,parent,self:{origin:'null'},location:{pathname:'/studio-runtime/vectorcraft/1/editor.html',href:'https://example.com/studio-runtime/vectorcraft/1/editor.html'},URL,addEventListener:(name,fn)=>events[name]=fn};
+  runInNewContext(assistantBridgeScript(),ctx);
+  const p={onmessage:null,postMessage(x){replies.push(x);},start(){},close(){}};
+  events.message({source:parent,origin:'https://example.com',data:{type:'everyhub-studio-assistant-v1'},ports:[p]});
+  const pending=p.onmessage({data:{id:1,type:'execute',steps:[{id:'rectangle',args:{width:80,height:45}}]}});
+  await p.onmessage({data:{type:'close'}});release({selection:[]});await pending;
+  assert.equal(mutations,0);assert.equal(replies.length,0);
+});
+test('EffectCraft device loss while native request is pending is reported immediately and observer released',async()=>{
+  const events={},parent={},replies=[];let lost=false,notify,frame,release,disconnected=0,closed=false;
+  const w={parent,effectcraft:{inspect:()=>new Promise(resolve=>{release=resolve;})}};
+  const ctx={window:w,parent,self:{origin:'null'},location:{pathname:'/studio-runtime/effectcraft/1/editor.html',href:'https://example.com/studio-runtime/effectcraft/1/editor.html'},URL,document:{getElementById:()=>lost?{}:null,body:{}},MutationObserver:class{constructor(fn){notify=fn;}observe(){}disconnect(){disconnected++;}},addEventListener:(name,fn)=>events[name]=fn,requestAnimationFrame(fn){frame=fn;return 1;},cancelAnimationFrame(){}};
+  runInNewContext(assistantBridgeScript(),ctx);
+  const p={onmessage:null,postMessage(x){replies.push(JSON.parse(JSON.stringify(x)));},start(){},close(){closed=true;}};
+  events.message({source:parent,origin:'https://example.com',data:{type:'everyhub-studio-assistant-v1'},ports:[p]});
+  const pending=p.onmessage({data:{id:1,type:'context'}});frame();await Promise.resolve();
+  lost=true;notify();assert.deepEqual(replies,[{id:1,ok:false,done:0,deviceLost:true}]);assert.ok(closed);assert.equal(disconnected,1);
+  release({activeComp:1,selectedLayers:[]});await pending;assert.equal(replies.length,1);
 });

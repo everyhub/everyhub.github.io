@@ -377,6 +377,25 @@ try {
         assert.match(file.suggestedFilename(), /\.ecproj$/i);
         assert.ok((await stat(await file.path())).size > 0);
         console.log('EffectCraft actual offline import/edit/project save PASS');
+        // Saving is not sufficient: both the pre-feature live baseline and the
+        // candidate must remain usable after subsequent rendered frames.
+        const probe=async(fn,label)=>{
+          let timer;
+          try{return await Promise.race([child.evaluate(fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('EffectCraft '+label+' exceeded 20000ms')),20000);})]);}
+          finally{clearTimeout(timer);}
+        };
+        const lost=async()=>assert.equal(await child.locator('#device-lost').count(),0,'EffectCraft GPU device lost after save');
+        console.log('EffectCraft sustained editing: post-save frames and inspect');
+        await probe(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),'post-save frames');
+        await lost();
+        const afterSave=await probe(()=>effectcraft.inspect(),'post-save inspect');
+        assert.ok(Array.isArray(afterSave.selectedLayers)&&afterSave.activeComp!=null,'EffectCraft no active composition after save');
+        await probe(()=>effectcraft.execute('edit.undo',{}),'post-save undo');
+        await probe(()=>effectcraft.execute('edit.redo',{}),'post-save redo');
+        await lost();
+        const afterRedo=await probe(()=>effectcraft.inspect(),'post-redo inspect');
+        assert.ok(Array.isArray(afterRedo.selectedLayers)&&afterRedo.activeComp!=null,'EffectCraft no active composition after redo');
+        console.log('EffectCraft sustained editing after save PASS');
       }
       if (app.id === 'filmcraft') {
         const fixture = join(temp, 'privacy.mp4');
