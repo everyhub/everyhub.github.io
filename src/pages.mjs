@@ -263,11 +263,9 @@ export function privacyPage(config) {
         <p>계산기와 놀이에 입력한 내용, 사진과 PDF 파일은 브라우저에서 처리되며 서버로 전송하지 않습니다. 크리에이티브 스튜디오의 편집기는 브라우저의 저장소와 분리된 영역에서 실행됩니다. 편집 내용은 사용자가 직접 내려받아 보관할 수 있습니다. 소원 트리, 최근 사용한 도구의 주소와 일부 비민감 설정은 이 브라우저에만 저장되며, 사이트의 브라우저 데이터를 지우면 삭제됩니다. 저장한 파일은 기기에서 직접 관리할 수 있습니다.</p>
         <p>에브리허브는 GitHub Pages에 게시됩니다. GitHub는 보안을 위해 접속 IP 주소를 기록할 수 있습니다. 자세한 내용은 <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages의 데이터 수집 안내</a> 및 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a>에서 확인하세요.</p>
       </section>
-      <section><h2>선택적 방문 통계</h2>
-        <p>홈·분류·뉴스 등 일부 일반 페이지에서 방문 통계 수집을 허용한 경우 Google Analytics 4를 사용합니다. 방문 페이지, 방문·기기 환경, 유입 경로와 도구 선택 이벤트가 통계에 사용되며 Google의 분석용 쿠키가 저장될 수 있습니다. 광고 개인화 및 Google 신호 데이터는 사용하지 않도록 태그를 구성합니다. 파일·편집기·계산 도구 페이지에는 분석 태그를 삽입하지 않으며, 계산 입력값과 파일명·내용은 맞춤 이벤트로 전송하지 않습니다. 페이지 하단에서 언제든 수집을 끌 수 있습니다. 수집을 끄면 이후 방문부터 태그를 불러오지 않습니다. 이미 수집된 기록이 삭제되는 것은 아닙니다.</p>
-        <p><a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 데이터 사용 안내</a></p>
-      </section>
       <section><h2>광고와 쿠키</h2>
+        <p><strong>선택적 방문 통계:</strong> 홈·분류·뉴스 등 일부 일반 페이지에서 방문 통계 수집을 허용한 경우 Google Analytics 4를 사용합니다. 방문 페이지, 방문·기기 환경, 유입 경로와 도구 선택 이벤트가 통계에 사용되며 Google의 분석용 쿠키가 저장될 수 있습니다. 광고 개인화 및 Google 신호 데이터는 사용하지 않도록 태그를 구성합니다. 파일·편집기·계산 도구 페이지에는 분석 태그를 삽입하지 않으며, 계산 입력값과 파일명·내용은 맞춤 이벤트로 전송하지 않습니다. 페이지 하단에서 언제든 수집을 끌 수 있습니다. 수집을 끄면 이후 방문부터 태그를 불러오지 않습니다. 이미 수집된 기록이 삭제되는 것은 아닙니다.</p>
+
         <p>현재 광고는 게재하지 않습니다. 광고를 게재하는 경우 Google과 광고 파트너는 브라우저에서 쿠키를 읽거나 설정하고 웹 비콘, IP 주소 등의 정보를 이용할 수 있으며, 이 사이트나 다른 사이트의 이전 방문 기록을 바탕으로 광고를 표시할 수 있습니다.</p>
         <p>맞춤 광고는 <a href="https://adssettings.google.com/">Google 광고 설정</a>에서 끌 수 있습니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 데이터 사용 안내</a></p>
       </section>
