@@ -12,6 +12,9 @@ test('analytics is limited to production public landing pages, including regener
     assert.equal(eligibleAnalyticsPage({ path, baseURL }), true);
     assert.match(page(path), /assets\/analytics-browser\.mjs/);
     assert.match(page(path), /data-analytics-consent/);
+    assert.match(page(path), /data-analytics-banner[^>]*hidden/);
+    assert.match(page(path), /data-analytics-deny>거부/);
+    assert.match(page(path), /data-analytics-allow>허용/);
     assert.match(page(path), /script-src 'self' https:\/\/www\.googletagmanager\.com/);
   }
   assert.equal(eligibleAnalyticsPage({ path: '', baseURL: 'http://localhost/' }), false);
@@ -65,34 +68,60 @@ test('loader makes no Google request before consent, on preview origins, or in a
     const scripts = [];
     const callbacks = {};
     const data = new Map(choice === null ? [] : [['everyhub-analytics-consent-v1', choice]]);
-    const button = { setAttribute() {}, addEventListener(type, callback) { callbacks[type] = callback; } };
+    const makeButton = key => ({ setAttribute() {}, focus() {}, addEventListener(type, callback) { callbacks[key] = callback; } });
+    const button = makeButton('change');
+    const allow = makeButton('allow');
+    const deny = makeButton('deny');
+    const banner = { hidden: true };
     const status = {};
-    const win = { addEventListener() {} };
+    const win = { addEventListener(type, callback) { callbacks[type] = callback; } };
+    let reloads = 0;
+    const nodes = { '[data-analytics-consent]': button, '[data-analytics-status]': status, '[data-analytics-banner]': banner, '[data-analytics-allow]': allow, '[data-analytics-deny]': deny };
     const globals = {
       window: win,
-      document: { querySelector: selector => selector.includes('consent') ? button : status, referrer: 'https://example.org/?secret=123',
+      document: { querySelector: selector => nodes[selector], referrer: 'https://example.org/?secret=123',
+        body: { classList: { toggle() {} } },
         createElement: () => ({}), head: { append: script => scripts.push(script) }, addEventListener() {} },
-      location: { href, reload() {} },
+      location: { href, reload() { reloads++; } },
       navigator: { webdriver },
       localStorage: { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) },
     };
     for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
     await import('./src/analytics-browser.mjs?test=' + (++serial));
-    return { scripts, callbacks, win };
+    return { scripts, callbacks, win, banner, data, status, reloads: () => reloads };
   }
   try {
     const fresh = await simulate();
     assert.equal(fresh.scripts.length, 0);
     assert.equal(fresh.win['ga-disable-' + measurementId], true);
-    fresh.callbacks.click();
+    assert.equal(fresh.banner.hidden, false);
+    fresh.callbacks.allow();
+    assert.equal(fresh.banner.hidden, true);
+    assert.equal(fresh.data.get('everyhub-analytics-consent-v1'), 'yes');
     assert.equal(fresh.scripts.length, 1);
     assert.equal(fresh.scripts[0].src, 'https://www.googletagmanager.com/gtag/js?id=' + measurementId);
     assert.doesNotMatch(JSON.stringify(fresh.win.dataLayer), /secret=123/);
-    fresh.callbacks.click();
+    fresh.callbacks.change();
+    assert.equal(fresh.banner.hidden, false);
+    fresh.callbacks.deny();
     assert.equal(fresh.win['ga-disable-' + measurementId], true);
+    assert.equal(fresh.data.get('everyhub-analytics-consent-v1'), 'no');
+    assert.equal(fresh.reloads(), 1);
+    const denied = await simulate();
+    denied.callbacks.deny();
+    assert.equal(denied.banner.hidden, true);
+    assert.equal(denied.scripts.length, 0);
+    assert.equal(denied.data.get('everyhub-analytics-consent-v1'), 'no');
+    const returning = await simulate({ choice: 'no' });
+    assert.equal(returning.banner.hidden, true);
+    assert.equal(returning.scripts.length, 0);
+    const allowed = await simulate({ choice: 'yes' });
+    assert.equal(allowed.banner.hidden, true);
+    assert.equal(allowed.scripts.length, 1);
     for (const options of [{ webdriver: true, choice: 'yes' }, { href: 'https://example.com/', choice: 'yes' }, { href: baseURL + '?q=secret', choice: 'yes' }]) {
       const result = await simulate(options);
       assert.equal(result.scripts.length, 0);
+      assert.equal(result.banner.hidden, true);
       assert.equal(result.win['ga-disable-' + measurementId], true);
     }
   } finally {
