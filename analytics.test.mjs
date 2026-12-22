@@ -56,3 +56,49 @@ test('selection events count navigation intent and contain only the safe slug', 
   }
   assert.equal(selectionEvent('https://example.com/tools/pdf/'), null);
 });
+
+test('loader makes no Google request before consent, on preview origins, or in automated browsers', async () => {
+  const keys = ['document','window','location','navigator','localStorage'];
+  const originals = new Map(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  let serial = 0;
+  async function simulate({ href = baseURL, webdriver = false, choice = null } = {}) {
+    const scripts = [];
+    const callbacks = {};
+    const data = new Map(choice === null ? [] : [['everyhub-analytics-consent-v1', choice]]);
+    const button = { setAttribute() {}, addEventListener(type, callback) { callbacks[type] = callback; } };
+    const status = {};
+    const win = { addEventListener() {} };
+    const globals = {
+      window: win,
+      document: { querySelector: selector => selector.includes('consent') ? button : status, referrer: 'https://example.org/?secret=123',
+        createElement: () => ({}), head: { append: script => scripts.push(script) }, addEventListener() {} },
+      location: { href, reload() {} },
+      navigator: { webdriver },
+      localStorage: { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) },
+    };
+    for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+    await import('./src/analytics-browser.mjs?test=' + (++serial));
+    return { scripts, callbacks, win };
+  }
+  try {
+    const fresh = await simulate();
+    assert.equal(fresh.scripts.length, 0);
+    assert.equal(fresh.win['ga-disable-' + measurementId], true);
+    fresh.callbacks.click();
+    assert.equal(fresh.scripts.length, 1);
+    assert.equal(fresh.scripts[0].src, 'https://www.googletagmanager.com/gtag/js?id=' + measurementId);
+    assert.doesNotMatch(JSON.stringify(fresh.win.dataLayer), /secret=123/);
+    fresh.callbacks.click();
+    assert.equal(fresh.win['ga-disable-' + measurementId], true);
+    for (const options of [{ webdriver: true, choice: 'yes' }, { href: 'https://example.com/', choice: 'yes' }, { href: baseURL + '?q=secret', choice: 'yes' }]) {
+      const result = await simulate(options);
+      assert.equal(result.scripts.length, 0);
+      assert.equal(result.win['ga-disable-' + measurementId], true);
+    }
+  } finally {
+    for (const [key, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
+});
