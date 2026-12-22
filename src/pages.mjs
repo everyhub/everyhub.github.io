@@ -93,7 +93,7 @@ function footer(payroll, root, home, analytics = false) {
       <p>월평균은 연간 예상 금액을 12로 나눠 원 단위로 반올림한 값입니다. 적용 시기별 제도 변경과 반올림 때문에 실제 월별 금액과 일치하지 않을 수 있습니다.</p>
       ${sourcesHTML(sources.map(([name, url, effective]) => ({ name, url, effective })))}
     </details>` : ''}
-    ${analytics ? `<div class="footer-analytics"><span data-analytics-status role="status">방문 통계 수집: 수집 안 함</span> <button type="button" data-analytics-consent aria-expanded="false" aria-controls="analytics-banner" disabled>변경</button></div><aside id="analytics-banner" class="analytics-banner" data-analytics-banner aria-label="선택적 방문 통계 수집" hidden><p>서비스 개선을 위해 방문·도구 선택 통계를 수집합니다. <small>(입력값·파일 제외 · Google Analytics)</small></p><div class="analytics-actions"><button type="button" data-analytics-deny>거부</button><button type="button" data-analytics-allow>허용</button></div></aside>` : ''}
+    ${analytics ? `<div class="footer-analytics"><span data-analytics-status role="status">방문 통계 수집: 수집 안 함</span> <button type="button" data-analytics-consent aria-expanded="false" aria-controls="analytics-banner" disabled>변경</button></div><aside id="analytics-banner" class="analytics-banner" data-analytics-banner aria-label="선택적 방문 통계 수집" hidden><p>허용 시 방문·도구 선택 통계를 수집합니다. <small>(입력값·파일 제외 · Google Analytics 쿠키 사용)</small></p><div class="analytics-actions"><button type="button" data-analytics-deny>거부</button><button type="button" data-analytics-allow>허용</button></div></aside>` : ''}
     ${home ? `<p class="footer-privacy"><a href="${root}privacy/">개인정보처리방침</a></p>` : ''}
   </div></footer>`;
 }
