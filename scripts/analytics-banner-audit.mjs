@@ -9,8 +9,8 @@ const root = resolve('dist');
 const types = { '.html':'text/html', '.mjs':'text/javascript', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.ico':'image/x-icon', '.webmanifest':'application/manifest+json' };
 const browser = await chromium.launch();
 try {
-  for (const width of [320, 390, 768, 1024, 1440]) {
-    const context = await browser.newContext({ viewport: { width, height: 800 } });
+  for (const [width, height] of [[320,568],[390,844],[768,800],[1024,800],[1440,800],[667,320]]) {
+    const context = await browser.newContext({ viewport: { width, height } });
     // Exercise the visitor consent path, but intercept every request.
     await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
     let tagLoads = 0;
@@ -36,8 +36,13 @@ try {
     await banner.waitFor({ state:'visible' });
     assert.equal(tagLoads, 0);
     assert.equal(await page.locator('main').isVisible(), true);
+    const position = await banner.evaluate(el => getComputedStyle(el).position);
+    assert.equal(position, height <= 360 ? 'static' : 'fixed');
+    if (position === 'static') await banner.scrollIntoViewIfNeeded();
     const rect = await banner.boundingBox();
-    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width + 1 && rect.y >= 0 && rect.y + rect.height <= 801);
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width + 1 && rect.y >= -1 && rect.y + rect.height <= height + 1);
+    assert.ok(rect.height <= Math.min(180, height * .45), 'Consent notice must remain compact');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal overflow');
     for (const selector of ['[data-analytics-deny]', '[data-analytics-allow]']) {
       const button = page.locator(selector);
       const box = await button.boundingBox();
@@ -65,7 +70,7 @@ try {
     assert.equal(tagLoads, 2);
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('Consent banner passed at ' + width + 'px (mocked GA, deny/allow/reload/withdraw).');
+    console.log('Consent banner passed at ' + width + 'x' + height + ' (height ' + Math.round(rect.height) + 'px; mocked GA, deny/allow/reload/withdraw).');
   }
 } finally {
   await browser.close();
