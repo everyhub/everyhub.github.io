@@ -54,7 +54,7 @@ if (process.env.REUSE_VERIFIED_DIST === '1') {
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(join(dist, 'assets'), { recursive: true });
-await Promise.all(['style.css', 'browser.mjs', 'calculator.mjs', 'display.mjs', 'rates.mjs', 'withholding-table.mjs',
+await Promise.all(['style.css', 'analytics-policy.mjs', 'analytics-browser.mjs', 'browser.mjs', 'calculator.mjs', 'display.mjs', 'rates.mjs', 'withholding-table.mjs',
   'labor-browser.mjs', 'labor.mjs', 'labor-rates.mjs', 'tool-specs.mjs',
   'guide-specs.mjs', 'guides.mjs', 'guide-rates.mjs', 'housing-specs.mjs', 'housing.mjs', 'housing-rates.mjs',
   'navigation-browser.mjs', 'convenience-browser.mjs', 'shortcut-search.mjs', 'news-browser.mjs', 'information.mjs', 'information-browser.mjs', 'utility.mjs', 'utility-extra.mjs', 'utility-browser.mjs', 'utility-files.mjs', 'lunar-calendar.mjs']
