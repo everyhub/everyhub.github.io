@@ -266,6 +266,9 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+      - name: Analytics consent banner responsive browser audit
+        if: inputs.news_only != true
+        run: node scripts/analytics-banner-audit.mjs
       - name: Install FFmpeg for synthetic studio test fixtures
         if: steps.verified-site.outputs.cache-hit != 'true'
         run: |
