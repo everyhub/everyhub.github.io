@@ -565,6 +565,11 @@ body.studio-editor-active .studio-launch-details, body.studio-editor-active .stu
 .analytics-actions button:hover, .footer-analytics button:hover { background: #e8f6ef; color: #064d3d; }
 body.analytics-banner-open { padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
 body.analytics-banner-open .back-to-top { bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 480px) {
+  .analytics-banner { inset-inline-start: max(.5rem, env(safe-area-inset-left, 0px)); inset-inline-end: max(.5rem, env(safe-area-inset-right, 0px)); bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); padding: .6rem .75rem; }
+  .analytics-banner p { margin-bottom: .4rem; }
+  .analytics-actions { gap: .4rem; }
+}
 @media (max-height: 360px) {
   .analytics-banner { position: static; margin: .75rem auto; max-width: 100%; box-shadow: none; }
   body.analytics-banner-open { padding-bottom: 0; }
