@@ -2,21 +2,30 @@ import { measurementId, consentKey, safeAnalyticsLocation, selectionEvent } from
 
 const button = document.querySelector('[data-analytics-consent]');
 const status = document.querySelector('[data-analytics-status]');
+const banner = document.querySelector('[data-analytics-banner]');
+const allow = document.querySelector('[data-analytics-allow]');
+const deny = document.querySelector('[data-analytics-deny]');
 const disabledKey = 'ga-disable-' + measurementId;
 const pageLocation = safeAnalyticsLocation(location.href);
 let started = false;
 let enabled = false;
 let available = Boolean(pageLocation) && !navigator.webdriver;
+let choice = null;
+function setBanner(open) {
+  banner.hidden = !open;
+  button.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('analytics-banner-open', open);
+}
 function readChoice() {
-  try { return localStorage.getItem(consentKey) === 'yes'; }
-  catch { available = false; return false; }
+  try {
+    const value = localStorage.getItem(consentKey);
+    return value === 'yes' || value === 'no' ? value : null;
+  } catch { available = false; return null; }
 }
 function show() {
   if (!button || !status) return;
   button.disabled = !available;
-  button.setAttribute('aria-pressed', String(enabled));
-  button.textContent = enabled ? '방문 통계 수집 끄기' : '방문 통계 수집 허용';
-  status.textContent = !available ? '이 환경에서는 통계를 수집하지 않습니다.' : enabled ? '허용됨' : '수집하지 않음';
+  status.textContent = !available ? '방문 통계 수집: 사용 불가' : enabled ? '방문 통계 수집: 허용' : '방문 통계 수집: 수집 안 함';
 }
 function gtag() { window.dataLayer.push(arguments); }
 function start() {
@@ -40,36 +49,62 @@ function start() {
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
   document.head.append(script);
 }
-if (button && status) {
-  enabled = available && readChoice();
+if (button && status && banner && allow && deny) {
+  choice = available ? readChoice() : null;
+  enabled = available && choice === 'yes';
   window[disabledKey] = !enabled;
   show();
+  setBanner(available && choice === null);
   if (enabled) start();
-  button.addEventListener('click', () => {
+  function saveChoice(next) {
     if (!available) return;
-    const next = !enabled;
-    try { localStorage.setItem(consentKey, next ? 'yes' : 'no'); }
-    catch { available = false; enabled = false; window[disabledKey] = true; show(); return; }
-    enabled = next;
+    const wasEnabled = enabled;
+    try { localStorage.setItem(consentKey, next); }
+    catch {
+      available = false; enabled = false; window[disabledKey] = true;
+      setBanner(false); show();
+      if (started) location.reload();
+      return;
+    }
+    choice = next;
+    enabled = next === 'yes';
     window[disabledKey] = !enabled;
-    if (!enabled && started) {
-      // Reload into a clean document with no Google script; the disabled flag is set first.
+    setBanner(false);
+    show();
+    if (wasEnabled && !enabled && started) {
+      // Revoke before reloading into a document without the third-party tag.
       location.reload();
       return;
     }
-    show();
     if (enabled) start();
+  }
+  button.addEventListener('click', () => {
+    if (!available) return;
+    const open = banner.hidden;
+    setBanner(open);
+    if (open) deny.focus();
   });
+  allow.addEventListener('click', () => saveChoice('yes'));
+  deny.addEventListener('click', () => saveChoice('no'));
   window.addEventListener('storage', event => {
     if (event.key !== consentKey && event.key !== null) return;
-    if (enabled && !readChoice()) {
+    if (!available) return;
+    choice = readChoice();
+    const next = available && choice === 'yes';
+    if (enabled && !next) {
       window[disabledKey] = true;
       enabled = false;
       location.reload();
+      return;
     }
+    enabled = next;
+    window[disabledKey] = !enabled;
+    show();
+    setBanner(available && choice === null);
+    if (enabled) start();
   });
   document.addEventListener('click', event => {
-    if (!event.isTrusted || !enabled || !started || !readChoice()) return;
+    if (!event.isTrusted || !enabled || !started || readChoice() !== 'yes') return;
     const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
     if (!link) return;
     const selected = selectionEvent(link.href);

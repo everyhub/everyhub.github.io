@@ -552,3 +552,26 @@ body.studio-editor-active .studio-launch-details, body.studio-editor-active .stu
 
 /* Reserve the initial money preview row even when its value is empty. */
 .money-display-reserved { display: block; min-height: 1.4em; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+
+/* Optional, nonmodal analytics notice; both choices have identical emphasis. */
+.footer-analytics { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .65rem; font-size: .8rem; }
+.footer-analytics button { min-height: 2.75rem; padding: .3rem .65rem; color: var(--accent); background: transparent; border: 1px solid var(--line); font-size: .8rem; }
+.analytics-banner[hidden] { display: none; }
+.analytics-banner { position: fixed; z-index: 20; inset-inline: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); max-width: 34rem; margin-inline: auto; padding: .8rem 1rem; box-sizing: border-box; background: var(--paper); border: 1px solid var(--line); border-radius: .8rem; box-shadow: 0 4px 24px #15293b26; color: inherit; font-size: .875rem; }
+.analytics-banner p { margin: 0 0 .55rem; overflow-wrap: anywhere; line-height: 1.5; }
+.analytics-banner small { display: block; color: var(--muted); font-size: .8rem; }
+.analytics-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+.analytics-actions button { min-height: 2.75rem; background: var(--paper); color: var(--accent); border: 1px solid var(--accent); font-size: .875rem; padding: .35rem .65rem; }
+.analytics-actions button:hover, .footer-analytics button:hover { background: #e8f6ef; color: #064d3d; }
+body.analytics-banner-open { padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
+body.analytics-banner-open .back-to-top { bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 480px) {
+  .analytics-banner { inset-inline-start: max(.5rem, env(safe-area-inset-left, 0px)); inset-inline-end: max(.5rem, env(safe-area-inset-right, 0px)); bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); padding: .6rem .75rem; }
+  .analytics-banner p { margin-bottom: .4rem; }
+  .analytics-actions { gap: .4rem; }
+}
+@media (max-height: 360px) {
+  .analytics-banner { position: static; margin: .75rem auto; max-width: 100%; box-shadow: none; }
+  body.analytics-banner-open { padding-bottom: 0; }
+  body.analytics-banner-open .back-to-top { bottom: 1rem; }
+}
