@@ -13,6 +13,8 @@ test('analytics is limited to production public landing pages, including regener
     assert.match(page(path), /assets\/analytics-browser\.mjs/);
     assert.match(page(path), /data-analytics-consent/);
     assert.match(page(path), /data-analytics-banner[^>]*hidden/);
+    assert.match(page(path), /더 나은 서비스를 위해 방문 통계 수집을 허용해 주세요\./);
+    assert.match(page(path), /\(도구 선택 통계 포함, 입력값과 파일은 수집하지 않습니다\. Google Analytics 쿠키 사용\)/);
     assert.match(page(path), /data-analytics-deny>거부/);
     assert.match(page(path), /data-analytics-allow>허용/);
     assert.match(page(path), /script-src 'self' https:\/\/www\.googletagmanager\.com/);
