@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { eligibleAnalyticsPage, safeAnalyticsLocation, selectionEvent, analyticsCSP, measurementId, analyticsPreference } from './src/analytics-policy.mjs';
+import { eligibleAnalyticsPage, safeAnalyticsLocation, analyticsCSP, measurementId, analyticsPreference } from './src/analytics-policy.mjs';
 import { layout, privacyPage } from './src/pages.mjs';
 
 const baseURL = 'https://everyhub.github.io/';
@@ -36,7 +36,8 @@ test('private, calculator, studio and utility pages retain their original CSP an
   }
   assert.doesNotMatch(analyticsCSP, /unsafe-inline|unsafe-eval|\*;/);
   const privacy = privacyPage(config);
-  assert.match(privacy, /Google Analytics 4로 기본 수집합니다/);
+  assert.match(privacy, /Google Analytics 4로 집계합니다/);
+  assert.match(privacy, /분석용 쿠키를 사용하지 않으며/);
   assert.match(privacy, /analytics-preferences\.mjs/);
   assert.match(privacy, /data-analytics-toggle role="switch"/);
   assert.doesNotMatch(privacy, /data-analytics-(?:deny|allow)/);
@@ -52,15 +53,6 @@ test('query strings, fragments, arbitrary origins and sensitive routes are never
   }
   assert.equal(safeAnalyticsLocation('https://example.com/'), null);
   assert.equal(measurementId, 'G-GDECQT9LMJ');
-});
-
-test('selection events count navigation intent and contain only the safe slug', () => {
-  assert.deepEqual(selectionEvent(baseURL + 'tools/salary-calculator/'), { name: 'tool_select', id: 'salary-calculator' });
-  assert.deepEqual(selectionEvent(baseURL + 'studio/pdfcraft/'), { name: 'studio_select', id: 'pdfcraft' });
-  for (const value of ['tools/salary-calculator/?amount=123', 'tools/qr-generator/#secret', 'studio/pdfcraft/window/', 'studio/unknown/', 'news/', 'tools/', 'tools/a%20b/']) {
-    assert.equal(selectionEvent(baseURL + value), null);
-  }
-  assert.equal(selectionEvent('https://example.com/tools/pdf/'), null);
 });
 
 test('default-on candidate never overrides an existing refusal or privacy signal', () => {
@@ -103,6 +95,15 @@ test('privacy switch, default collection, existing refusal and excluded environm
     assert.equal(fresh.scripts.length, 1);
     assert.equal(fresh.data.has('everyhub-analytics-consent-v1'), false);
     assert.equal(fresh.win['ga-disable-' + measurementId], false);
+    const commands = fresh.win.dataLayer.map(command => Array.from(command));
+    assert.deepEqual(commands[0], ['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }]);
+    assert.deepEqual(commands.filter(command => command[0] === 'event').map(command => command[1]), ['page_view']);
+    assert.equal(commands.find(command => command[0] === 'config')[2].page_referrer, '');
+    assert.equal(commands.find(command => command[0] === 'config')[2].allow_google_signals, false);
+    assert.equal(commands.find(command => command[0] === 'config')[2].allow_ad_personalization_signals, false);
+    assert.equal(commands.find(command => command[0] === 'config')[2].send_page_view, false);
+    assert.equal(commands.find(command => command[0] === 'set' && command[1] === 'url_passthrough')[2], false);
+    assert.equal(commands.find(command => command[0] === 'set' && command[1] === 'ads_data_redaction')[2], true);
     const settings = await simulate({ href: baseURL + 'privacy/', settings: true });
     assert.equal(settings.toggle.disabled, false);
     assert.equal(settings.toggle.checked, true);
