@@ -1,4 +1,4 @@
-import { measurementId, consentKey, safeAnalyticsLocation, selectionEvent } from './analytics-policy.mjs';
+import { measurementId, consentKey, analyticsPreference, safeAnalyticsLocation } from './analytics-policy.mjs';
 
 const disabledKey = 'ga-disable-' + measurementId;
 const pageLocation = safeAnalyticsLocation(location.href);
@@ -6,7 +6,7 @@ let started = false;
 let enabled = false;
 const available = Boolean(pageLocation) && !navigator.webdriver;
 function readChoice() {
-  try { return localStorage.getItem(consentKey) === 'yes'; }
+  try { return analyticsPreference(localStorage, navigator); }
   catch { return false; }
 }
 function gtag() { window.dataLayer.push(arguments); }
@@ -15,16 +15,16 @@ function start() {
   started = true;
   window[disabledKey] = false;
   window.dataLayer = window.dataLayer || [];
-  const consent = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' };
+  const consent = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' };
   gtag('consent', 'default', consent);
+  gtag('set', 'ads_data_redaction', true);
+  gtag('set', 'url_passthrough', false);
   gtag('js', new Date());
-  let referrer = '';
-  try { if (document.referrer) referrer = new URL(document.referrer).origin + '/'; } catch {}
   gtag('config', measurementId, {
     send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-    page_location: pageLocation, page_referrer: referrer
+    page_location: pageLocation, page_referrer: ''
   });
-  gtag('event', 'page_view', { send_to: measurementId, page_location: pageLocation, page_referrer: referrer });
+  gtag('event', 'page_view', { send_to: measurementId, page_location: pageLocation, page_referrer: '' });
   const script = document.createElement('script');
   script.async = true;
   script.referrerPolicy = 'no-referrer';
@@ -36,8 +36,7 @@ if (available) {
   enabled = readChoice();
   window[disabledKey] = !enabled;
   if (enabled) start();
-  window.addEventListener('storage', event => {
-    if (event.key !== consentKey && event.key !== null) return;
+  function syncPreference() {
     const next = readChoice();
     if (enabled && !next) {
       enabled = false;
@@ -48,12 +47,9 @@ if (available) {
     enabled = next;
     window[disabledKey] = !enabled;
     if (enabled) start();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === consentKey || event.key === null) syncPreference();
   });
-  document.addEventListener('click', event => {
-    if (!event.isTrusted || !enabled || !started || !readChoice()) return;
-    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    if (!link) return;
-    const selected = selectionEvent(link.href);
-    if (selected) gtag('event', selected.name, { send_to: measurementId, tool_id: selected.id, page_location: pageLocation });
-  });
+  window.addEventListener('pageshow', syncPreference);
 }
