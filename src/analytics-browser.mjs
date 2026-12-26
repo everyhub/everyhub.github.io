@@ -1,4 +1,4 @@
-import { measurementId, consentKey, safeAnalyticsLocation, selectionEvent } from './analytics-policy.mjs';
+import { measurementId, consentKey, analyticsPreference, safeAnalyticsLocation, selectionEvent } from './analytics-policy.mjs';
 
 const disabledKey = 'ga-disable-' + measurementId;
 const pageLocation = safeAnalyticsLocation(location.href);
@@ -6,7 +6,7 @@ let started = false;
 let enabled = false;
 const available = Boolean(pageLocation) && !navigator.webdriver;
 function readChoice() {
-  try { return localStorage.getItem(consentKey) === 'yes'; }
+  try { return analyticsPreference(localStorage, navigator); }
   catch { return false; }
 }
 function gtag() { window.dataLayer.push(arguments); }
@@ -36,8 +36,7 @@ if (available) {
   enabled = readChoice();
   window[disabledKey] = !enabled;
   if (enabled) start();
-  window.addEventListener('storage', event => {
-    if (event.key !== consentKey && event.key !== null) return;
+  function syncPreference() {
     const next = readChoice();
     if (enabled && !next) {
       enabled = false;
@@ -48,7 +47,11 @@ if (available) {
     enabled = next;
     window[disabledKey] = !enabled;
     if (enabled) start();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === consentKey || event.key === null) syncPreference();
   });
+  window.addEventListener('pageshow', syncPreference);
   document.addEventListener('click', event => {
     if (!event.isTrusted || !enabled || !started || !readChoice()) return;
     const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
