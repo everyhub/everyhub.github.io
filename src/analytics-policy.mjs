@@ -1,7 +1,16 @@
-// Only consented public landing pages are measured. Never add editing or input routes.
+// Only public landing pages are eligible. Never add editing or input routes.
+// Candidate opt-out mode: deploy only where the required legal basis has been established.
 export const measurementId = 'G-GDECQT9LMJ';
 export const consentKey = 'everyhub-analytics-consent-v1';
 export const analyticsOrigin = 'https://everyhub.github.io';
+export function analyticsPreference(storage, browser) {
+  try {
+    if (browser.globalPrivacyControl === true || ['1', 'yes'].includes(browser.doNotTrack)) return false;
+    const choice = storage.getItem(consentKey);
+    // Missing preference is an operational default, not evidence of affirmative consent.
+    return choice === null || choice === 'yes';
+  } catch { return false; }
+}
 const publicPaths = new Set(['', 'pay/', 'hours/', 'separation/', 'leave/', 'housing/', 'tax/', 'living/', 'info/', 'news/', 'news/ai/', 'news/korea/', 'news/security/', 'news/trending/', 'news/world/']);
 export function eligibleAnalyticsPage({ path, baseURL, privatePage, calculator, application, adFree, networkless }) {
   return baseURL === analyticsOrigin + '/' && publicPaths.has(path)

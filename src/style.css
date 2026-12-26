@@ -553,9 +553,12 @@ body.studio-editor-active .studio-launch-details, body.studio-editor-active .stu
 /* Reserve the initial money preview row even when its value is empty. */
 .money-display-reserved { display: block; min-height: 1.4em; color: var(--muted); font-size: .85rem; line-height: 1.4; }
 
-/* Compact controls are visible only inside the privacy policy. */
+/* Compact visitor statistics preference, privacy policy only. */
 .privacy-analytics-settings { max-width: 26rem; margin-block: .75rem 1rem; font-size: .875rem; }
-.privacy-analytics-settings p { margin: 0 0 .4rem; color: var(--muted); }
-.analytics-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
-.analytics-actions button { min-height: 2.75rem; background: var(--paper); color: var(--accent); border: 1px solid var(--accent); font-size: .875rem; padding: .35rem .65rem; }
-.analytics-actions button:hover { background: #e8f6ef; color: #064d3d; }
+.privacy-analytics-settings p { margin: .25rem 0 0; color: var(--muted); }
+.privacy-analytics-toggle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: .35rem .65rem; background: var(--paper); color: var(--accent); border: 1px solid var(--accent); border-radius: .5rem; font-size: .875rem; }
+.privacy-analytics-toggle:hover { background: #e8f6ef; color: #064d3d; }
+.analytics-toggle-track { display: inline-flex; align-items: center; width: 2.5rem; height: 1.4rem; padding: .15rem; flex: 0 0 auto; border-radius: 1rem; background: #6b7280; }
+.analytics-toggle-track::before { content: ''; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: white; }
+.privacy-analytics-toggle[aria-checked="true"] .analytics-toggle-track { justify-content: flex-end; background: #07674f; }
+.privacy-analytics-toggle:disabled { opacity: .6; cursor: not-allowed; }
