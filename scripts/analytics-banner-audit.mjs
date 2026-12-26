@@ -31,46 +31,48 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const banner = page.locator('[data-analytics-banner]');
+    const controls = page.locator('[data-analytics-status]');
     await page.goto(origin + '/');
-    await banner.waitFor({ state:'visible' });
+    assert.equal(await page.locator('[data-analytics-banner], [data-analytics-consent], [data-analytics-status]').count(), 0);
     assert.equal(tagLoads, 0);
     assert.equal(await page.locator('main').isVisible(), true);
-    const position = await banner.evaluate(el => getComputedStyle(el).position);
-    assert.equal(position, height <= 360 ? 'static' : 'fixed');
-    if (position === 'static') await banner.scrollIntoViewIfNeeded();
-    const rect = await banner.boundingBox();
-    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width + 1 && rect.y >= -1 && rect.y + rect.height <= height + 1);
-    assert.ok(rect.height <= Math.min(180, height * .45), 'Consent notice must remain compact');
+    await page.locator('.footer-privacy a').click();
+    await controls.waitFor({ state: 'visible' });
+    assert.equal(tagLoads, 0);
+    assert.equal(await page.locator('[data-analytics-banner]').count(), 0);
+    const settings = page.locator('.privacy-analytics-settings');
+    await settings.scrollIntoViewIfNeeded();
+    const rect = await settings.boundingBox();
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width + 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal overflow');
     for (const selector of ['[data-analytics-deny]', '[data-analytics-allow]']) {
-      const button = page.locator(selector);
-      const box = await button.boundingBox();
+      const box = await page.locator(selector).boundingBox();
       assert.ok(box && box.height >= 44 && box.width >= 44);
     }
     await page.locator('[data-analytics-deny]').click();
-    await banner.waitFor({ state:'hidden' });
-    await page.reload();
-    assert.equal(await banner.isVisible(), false);
+    await page.goto(origin + '/');
     assert.equal(tagLoads, 0);
-    await page.locator('[data-analytics-consent]').click();
-    await banner.waitFor({ state:'visible' });
+    await page.goto(origin + '/privacy/');
+    await page.locator('[data-analytics-allow]').click();
+    assert.equal(tagLoads, 0);
     await Promise.all([
       page.waitForResponse(r => r.url().startsWith('https://www.googletagmanager.com/gtag/js')),
-      page.locator('[data-analytics-allow]').click(),
+      page.goto(origin + '/'),
     ]);
     assert.equal(tagLoads, 1);
-    await banner.waitFor({ state:'hidden' });
+    assert.equal(await controls.count(), 0);
     await page.reload();
     assert.equal(tagLoads, 2);
-    assert.equal(await banner.isVisible(), false);
-    await page.locator('[data-analytics-consent]').click();
-    await Promise.all([page.waitForEvent('load'), page.locator('[data-analytics-deny]').click()]);
-    assert.equal(await banner.isVisible(), false);
+    const policy = await context.newPage();
+    await policy.goto(origin + '/privacy/');
     assert.equal(tagLoads, 2);
+    await Promise.all([page.waitForEvent('load'), policy.locator('[data-analytics-deny]').click()]);
+    assert.equal(tagLoads, 2);
+    await policy.close();
+    assert.equal(await controls.count(), 0);
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('Consent banner passed at ' + width + 'x' + height + ' (height ' + Math.round(rect.height) + 'px; mocked GA, deny/allow/reload/withdraw).');
+    console.log('Privacy-only consent controls passed at ' + width + 'x' + height + ' (mocked GA, no public banner, deny/allow/reload/withdraw).');
   }
 } finally {
   await browser.close();

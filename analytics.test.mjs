@@ -11,12 +11,7 @@ test('analytics is limited to production public landing pages, including regener
   for (const path of ['', 'news/', 'news/ai/', 'pay/', 'housing/']) {
     assert.equal(eligibleAnalyticsPage({ path, baseURL }), true);
     assert.match(page(path), /assets\/analytics-browser\.mjs/);
-    assert.match(page(path), /data-analytics-consent/);
-    assert.match(page(path), /data-analytics-banner[^>]*hidden/);
-    assert.match(page(path), /더 나은 서비스를 위해 방문 통계 수집을 허용해 주세요\./);
-    assert.match(page(path), /\(도구 선택 통계 포함, 입력값과 파일은 수집하지 않습니다\. Google Analytics 쿠키 사용\)/);
-    assert.match(page(path), /data-analytics-deny>거부/);
-    assert.match(page(path), /data-analytics-allow>허용/);
+    assert.doesNotMatch(page(path), /data-analytics-(?:consent|banner|status|deny|allow)|analytics-preferences/);
     assert.match(page(path), /script-src 'self' https:\/\/www\.googletagmanager\.com/);
   }
   assert.equal(eligibleAnalyticsPage({ path: '', baseURL: 'http://localhost/' }), false);
@@ -40,7 +35,13 @@ test('private, calculator, studio and utility pages retain their original CSP an
     assert.match(html, /connect-src '(?:self|none)'/);
   }
   assert.doesNotMatch(analyticsCSP, /unsafe-inline|unsafe-eval|\*;/);
-  assert.match(privacyPage(config), /선택적 방문 통계/);
+  const privacy = privacyPage(config);
+  assert.match(privacy, /서비스 개선을 위해 허용한 방문자/);
+  assert.match(privacy, /analytics-preferences\.mjs/);
+  assert.match(privacy, /data-analytics-deny disabled/);
+  assert.match(privacy, /data-analytics-allow disabled/);
+  assert.doesNotMatch(privacy, /analytics-browser|googletagmanager|google-analytics\.com/);
+  assert.match(privacy, /connect-src 'self'/);
 });
 
 test('query strings, fragments, arbitrary origins and sensitive routes are never measurement locations', () => {
@@ -62,70 +63,58 @@ test('selection events count navigation intent and contain only the safe slug', 
   assert.equal(selectionEvent('https://example.com/tools/pdf/'), null);
 });
 
-test('loader makes no Google request before consent, on preview origins, or in automated browsers', async () => {
+test('local preferences and measured pages respect consent, withdrawal, and excluded environments', async () => {
   const keys = ['document','window','location','navigator','localStorage'];
   const originals = new Map(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   let serial = 0;
-  async function simulate({ href = baseURL, webdriver = false, choice = null } = {}) {
-    const scripts = [];
-    const callbacks = {};
+  async function simulate({ href = baseURL, webdriver = false, choice = null, settings = false, storageFails = false } = {}) {
+    const scripts = [], callbacks = {};
     const data = new Map(choice === null ? [] : [['everyhub-analytics-consent-v1', choice]]);
-    const makeButton = key => ({ setAttribute() {}, focus() {}, addEventListener(type, callback) { callbacks[key] = callback; } });
-    const button = makeButton('change');
-    const allow = makeButton('allow');
-    const deny = makeButton('deny');
-    const banner = { hidden: true };
-    const status = {};
+    const makeButton = key => ({ addEventListener(type, callback) { callbacks[key] = callback; } });
+    const allow = makeButton('allow'), deny = makeButton('deny'), status = {};
     const win = { addEventListener(type, callback) { callbacks[type] = callback; } };
     let reloads = 0;
-    const nodes = { '[data-analytics-consent]': button, '[data-analytics-status]': status, '[data-analytics-banner]': banner, '[data-analytics-allow]': allow, '[data-analytics-deny]': deny };
+    const nodes = { '[data-analytics-status]': status, '[data-analytics-allow]': allow, '[data-analytics-deny]': deny };
     const globals = {
       window: win,
-      document: { querySelector: selector => nodes[selector], referrer: 'https://example.org/?secret=123',
-        body: { classList: { toggle() {} } },
+      document: { querySelector: selector => settings ? nodes[selector] : null, referrer: 'https://example.org/?secret=123',
         createElement: () => ({}), head: { append: script => scripts.push(script) }, addEventListener() {} },
-      location: { href, reload() { reloads++; } },
-      navigator: { webdriver },
-      localStorage: { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) },
+      location: { href, reload() { reloads++; } }, navigator: { webdriver },
+      localStorage: { getItem: key => { if (storageFails) throw Error('unavailable'); return data.get(key) ?? null; }, setItem: (key, value) => data.set(key, value) },
     };
     for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
-    await import('./src/analytics-browser.mjs?test=' + (++serial));
-    return { scripts, callbacks, win, banner, data, status, reloads: () => reloads };
+    if (settings) await import('./src/analytics-preferences.mjs?test=' + (++serial));
+    else await import('./src/analytics-browser.mjs?test=' + (++serial));
+    return { scripts, callbacks, win, data, status, allow, deny, reloads: () => reloads };
   }
   try {
     const fresh = await simulate();
     assert.equal(fresh.scripts.length, 0);
     assert.equal(fresh.win['ga-disable-' + measurementId], true);
-    assert.equal(fresh.banner.hidden, false);
-    fresh.callbacks.allow();
-    assert.equal(fresh.banner.hidden, true);
-    assert.equal(fresh.data.get('everyhub-analytics-consent-v1'), 'yes');
-    assert.equal(fresh.scripts.length, 1);
-    assert.equal(fresh.scripts[0].src, 'https://www.googletagmanager.com/gtag/js?id=' + measurementId);
-    assert.doesNotMatch(JSON.stringify(fresh.win.dataLayer), /secret=123/);
-    fresh.callbacks.change();
-    assert.equal(fresh.banner.hidden, false);
-    fresh.callbacks.deny();
-    assert.equal(fresh.win['ga-disable-' + measurementId], true);
-    assert.equal(fresh.data.get('everyhub-analytics-consent-v1'), 'no');
-    assert.equal(fresh.reloads(), 1);
-    const denied = await simulate();
-    denied.callbacks.deny();
-    assert.equal(denied.banner.hidden, true);
-    assert.equal(denied.scripts.length, 0);
-    assert.equal(denied.data.get('everyhub-analytics-consent-v1'), 'no');
-    const returning = await simulate({ choice: 'no' });
-    assert.equal(returning.banner.hidden, true);
-    assert.equal(returning.scripts.length, 0);
+    const settings = await simulate({ href: baseURL + 'privacy/', settings: true });
+    assert.equal(settings.allow.disabled, false);
+    settings.callbacks.allow();
+    assert.equal(settings.data.get('everyhub-analytics-consent-v1'), 'yes');
+    assert.equal(settings.scripts.length, 0);
+    settings.callbacks.deny();
+    assert.equal(settings.data.get('everyhub-analytics-consent-v1'), 'no');
+    assert.equal(settings.scripts.length, 0);
     const allowed = await simulate({ choice: 'yes' });
-    assert.equal(allowed.banner.hidden, true);
     assert.equal(allowed.scripts.length, 1);
-    for (const options of [{ webdriver: true, choice: 'yes' }, { href: 'https://example.com/', choice: 'yes' }, { href: baseURL + '?q=secret', choice: 'yes' }]) {
+    assert.equal(allowed.scripts[0].src, 'https://www.googletagmanager.com/gtag/js?id=' + measurementId);
+    assert.doesNotMatch(JSON.stringify(allowed.win.dataLayer), /secret=123/);
+    allowed.data.set('everyhub-analytics-consent-v1', 'no');
+    allowed.callbacks.storage({ key: 'everyhub-analytics-consent-v1' });
+    assert.equal(allowed.win['ga-disable-' + measurementId], true);
+    assert.equal(allowed.reloads(), 1);
+    for (const options of [{ choice: 'no' }, { webdriver: true, choice: 'yes' }, { href: 'https://example.com/', choice: 'yes' }, { href: baseURL + '?q=secret', choice: 'yes' }, { href: baseURL + 'privacy/', choice: 'yes' }, { storageFails: true, choice: 'yes' }]) {
       const result = await simulate(options);
       assert.equal(result.scripts.length, 0);
-      assert.equal(result.banner.hidden, true);
       assert.equal(result.win['ga-disable-' + measurementId], true);
     }
+    const invalid = await simulate({ href: baseURL + 'privacy/?q=secret', settings: true });
+    assert.equal(invalid.allow.disabled, true);
+    assert.equal(invalid.scripts.length, 0);
   } finally {
     for (const [key, descriptor] of originals) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
