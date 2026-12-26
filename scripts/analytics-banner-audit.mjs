@@ -11,7 +11,7 @@ const browser = await chromium.launch();
 try {
   for (const [width, height] of [[320,568],[390,844],[768,800],[1024,800],[1440,800],[667,320]]) {
     const context = await browser.newContext({ viewport: { width, height } });
-    // Exercise the visitor consent path, but intercept every request.
+    // Exercise the proposed opt-out path, but intercept every request.
     await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
     let tagLoads = 0;
     await context.route('**/*', async route => {
@@ -32,47 +32,52 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const controls = page.locator('[data-analytics-status]');
-    await page.goto(origin + '/');
-    assert.equal(await page.locator('[data-analytics-banner], [data-analytics-consent], [data-analytics-status]').count(), 0);
-    assert.equal(tagLoads, 0);
-    assert.equal(await page.locator('main').isVisible(), true);
-    await page.locator('.footer-privacy a').click();
-    await controls.waitFor({ state: 'visible' });
-    assert.equal(tagLoads, 0);
-    assert.equal(await page.locator('[data-analytics-banner]').count(), 0);
-    const settings = page.locator('.privacy-analytics-settings');
-    await settings.scrollIntoViewIfNeeded();
-    const rect = await settings.boundingBox();
-    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width + 1);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal overflow');
-    for (const selector of ['[data-analytics-deny]', '[data-analytics-allow]']) {
-      const box = await page.locator(selector).boundingBox();
-      assert.ok(box && box.height >= 44 && box.width >= 44);
-    }
-    await page.locator('[data-analytics-deny]').click();
-    await page.goto(origin + '/');
-    assert.equal(tagLoads, 0);
-    await page.goto(origin + '/privacy/');
-    await page.locator('[data-analytics-allow]').click();
-    assert.equal(tagLoads, 0);
+    const toggle = page.locator('[data-analytics-toggle]');
     await Promise.all([
       page.waitForResponse(r => r.url().startsWith('https://www.googletagmanager.com/gtag/js')),
       page.goto(origin + '/'),
     ]);
+    assert.equal(await page.locator('[data-analytics-banner], [data-analytics-consent], [data-analytics-status], [data-analytics-toggle]').count(), 0);
     assert.equal(tagLoads, 1);
-    assert.equal(await controls.count(), 0);
-    await page.reload();
+    assert.equal(await page.evaluate(() => localStorage.getItem('everyhub-analytics-consent-v1')), null);
+    assert.equal(await page.locator('main').isVisible(), true);
+    await page.locator('.footer-privacy a').click();
+    await controls.waitFor({ state: 'visible' });
+    assert.equal(tagLoads, 1);
+    assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+    assert.equal(await page.locator('[data-analytics-banner], [data-analytics-deny], [data-analytics-allow]').count(), 0);
+    const settings = page.locator('.privacy-analytics-settings');
+    await settings.scrollIntoViewIfNeeded();
+    const rect = await settings.boundingBox(), box = await toggle.boundingBox();
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= width + 1);
+    assert.ok(box && box.height >= 44 && box.width >= 44);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal overflow');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+    await page.goto(origin + '/');
+    assert.equal(tagLoads, 1);
+    await page.goto(origin + '/privacy/');
+    assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+    assert.equal(tagLoads, 1);
+    await Promise.all([
+      page.waitForResponse(r => r.url().startsWith('https://www.googletagmanager.com/gtag/js')),
+      page.goto(origin + '/'),
+    ]);
     assert.equal(tagLoads, 2);
+    await page.reload();
+    assert.equal(tagLoads, 3);
     const policy = await context.newPage();
     await policy.goto(origin + '/privacy/');
-    assert.equal(tagLoads, 2);
-    await Promise.all([page.waitForEvent('load'), policy.locator('[data-analytics-deny]').click()]);
-    assert.equal(tagLoads, 2);
+    assert.equal(tagLoads, 3);
+    await Promise.all([page.waitForEvent('load'), policy.locator('[data-analytics-toggle]').click()]);
+    assert.equal(tagLoads, 3);
     await policy.close();
     assert.equal(await controls.count(), 0);
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('Privacy-only consent controls passed at ' + width + 'x' + height + ' (mocked GA, no public banner, deny/allow/reload/withdraw).');
+    console.log('Privacy-only opt-out switch passed at ' + width + 'x' + height + ' (mocked GA, default-on, no public banner, persistent stop/restart).');
   }
 } finally {
   await browser.close();
