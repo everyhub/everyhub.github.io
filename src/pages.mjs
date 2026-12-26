@@ -77,7 +77,7 @@ export function calculationGuideHTML(id, anchor = 'calculation-guide') {
   </section>`;
 }
 
-function footer(payroll, root, home, analytics = false) {
+function footer(payroll, root, home) {
   const percent = ({ numerator, denominator }) => (100 * numerator / denominator).toLocaleString('ko-KR');
   const contributionLimits = rates.pension.periods.map(({ from, min, max }, i) => {
     const until = (rates.pension.periods[i + 1]?.from ?? 13) - 1;
@@ -93,7 +93,6 @@ function footer(payroll, root, home, analytics = false) {
       <p>월평균은 연간 예상 금액을 12로 나눠 원 단위로 반올림한 값입니다. 적용 시기별 제도 변경과 반올림 때문에 실제 월별 금액과 일치하지 않을 수 있습니다.</p>
       ${sourcesHTML(sources.map(([name, url, effective]) => ({ name, url, effective })))}
     </details>` : ''}
-    ${analytics ? `<div class="footer-analytics"><span data-analytics-status role="status">방문 통계 수집: 수집 안 함</span> <button type="button" data-analytics-consent aria-expanded="false" aria-controls="analytics-banner" disabled>변경</button></div><aside id="analytics-banner" class="analytics-banner" data-analytics-banner aria-label="선택적 방문 통계 수집" hidden><p>더 나은 서비스를 위해 방문 통계 수집을 허용해 주세요. <small>(도구 선택 통계 포함, 입력값과 파일은 수집하지 않습니다. Google Analytics 쿠키 사용)</small></p><div class="analytics-actions"><button type="button" data-analytics-deny>거부</button><button type="button" data-analytics-allow>허용</button></div></aside>` : ''}
     ${home ? `<p class="footer-privacy"><a href="${root}privacy/">개인정보처리방침</a></p>` : ''}
   </div></footer>`;
 }
@@ -159,6 +158,7 @@ export function layout({ config, title, description, path, root, main, faq, calc
   <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>
   <script type="module" src="${root}assets/navigation-browser.mjs"></script>
   ${analytics ? `<script type="module" src="${root}assets/analytics-browser.mjs"></script>` : ''}
+  ${path === "privacy/" && config.baseURL === "https://everyhub.github.io/" ? `<script type="module" src="${root}assets/analytics-preferences.mjs"></script>` : ''}
   ${script || calculator ? `<script type="module" src="${root}assets/${script ?? 'browser.mjs'}"></script>` : ''}
   ${robots !== 'noindex,nofollow' ? `<script type="module" src="${root}assets/convenience-browser.mjs"></script>` : ''}
 </head>
@@ -174,7 +174,7 @@ export function layout({ config, title, description, path, root, main, faq, calc
     <nav class="sidebar" id="site-navigation" aria-label="사이트 탐색"><p class="sidebar-title">분야별 찾아보기</p>${siteTree(root, path)}</nav>
     <main id="main-content" tabindex="-1">${main}</main>
   </div>
-  ${footer(payroll, root, path === '', analytics)}
+  ${footer(payroll, root, path === '')}
 </body>
 </html>`;
 }
@@ -264,13 +264,14 @@ export function privacyPage(config) {
         <p>에브리허브는 GitHub Pages에 게시됩니다. GitHub는 보안을 위해 접속 IP 주소를 기록할 수 있습니다. 자세한 내용은 <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages의 데이터 수집 안내</a> 및 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a>에서 확인하세요.</p>
       </section>
       <section><h2>광고와 쿠키</h2>
-        <p><strong>선택적 방문 통계:</strong> 홈·분류·뉴스 등 일부 일반 페이지에서 방문 통계 수집을 허용한 경우 Google Analytics 4를 사용합니다. 방문 페이지, 방문·기기 환경, 유입 경로와 도구 선택 이벤트가 통계에 사용되며 Google의 분석용 쿠키가 저장될 수 있습니다. 광고 개인화 및 Google 신호 데이터는 사용하지 않도록 태그를 구성합니다. 파일·편집기·계산 도구 페이지에는 분석 태그를 삽입하지 않으며, 계산 입력값과 파일명·내용은 맞춤 이벤트로 전송하지 않습니다. 페이지 하단에서 언제든 수집을 끌 수 있습니다. 수집을 끄면 이후 방문부터 태그를 불러오지 않습니다. 이미 수집된 기록이 삭제되는 것은 아닙니다.</p>
+        <p><strong>방문 통계:</strong> 서비스 개선을 위해 허용한 방문자의 방문 페이지, 기기 환경, 유입 경로 및 도구 선택 통계를 Google Analytics 4로 분석합니다. 분석용 쿠키가 저장될 수 있으며 광고 개인화와 Google 신호는 사용하지 않도록 구성합니다. 계산 입력값과 파일은 분석 대상이 아닙니다. 편집기 및 계산 도구 페이지에는 분석 태그를 삽입하지 않습니다. 아래에서 언제든 수집 여부를 변경할 수 있으며, 거부 시 이후 분석 태그를 불러오지 않습니다. 이미 수집된 기록은 자동 삭제되지 않습니다.</p>
+        ${config.baseURL === 'https://everyhub.github.io/' ? `<div class="privacy-analytics-settings"><p data-analytics-status role="status">방문 통계 수집: 수집 안 함</p><div class="analytics-actions"><button type="button" data-analytics-deny disabled>거부</button><button type="button" data-analytics-allow disabled>허용</button></div></div>` : ''}
 
         <p>현재 광고는 게재하지 않습니다. 광고를 게재하는 경우 Google과 광고 파트너는 브라우저에서 쿠키를 읽거나 설정하고 웹 비콘, IP 주소 등의 정보를 이용할 수 있으며, 이 사이트나 다른 사이트의 이전 방문 기록을 바탕으로 광고를 표시할 수 있습니다.</p>
         <p>맞춤 광고는 <a href="https://adssettings.google.com/">Google 광고 설정</a>에서 끌 수 있습니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 데이터 사용 안내</a></p>
       </section>
       <section><h2>시행일</h2>
-        <p><time datetime="2026-12-06">2026년 12월 6일</time>부터 적용하며, 게시된 안내의 마지막 개정일은 <time datetime="2026-12-22">2026년 12월 22일</time>입니다. 내용이 바뀌면 이 페이지에 알립니다.</p>
+        <p><time datetime="2026-12-06">2026년 12월 6일</time>부터 적용하며, 게시된 안내의 마지막 개정일은 <time datetime="2026-12-26">2026년 12월 26일</time>입니다. 내용이 바뀌면 이 페이지에 알립니다.</p>
       </section>
     </article>`,
   });
