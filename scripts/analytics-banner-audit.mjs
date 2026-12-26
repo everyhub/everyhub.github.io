@@ -40,6 +40,10 @@ try {
     assert.equal(await page.locator('[data-analytics-banner], [data-analytics-consent], [data-analytics-status], [data-analytics-toggle]').count(), 0);
     assert.equal(tagLoads, 1);
     assert.equal(await page.evaluate(() => localStorage.getItem('everyhub-analytics-consent-v1')), null);
+    const commands = await page.evaluate(() => window.dataLayer.map(command => Array.from(command)));
+    assert.equal(commands[0][0], 'consent');
+    assert.ok(Object.values(commands[0][2]).every(value => value === 'denied'));
+    assert.deepEqual(commands.filter(command => command[0] === 'event').map(command => command[1]), ['page_view']);
     assert.equal(await page.locator('main').isVisible(), true);
     await page.locator('.footer-privacy a').click();
     await controls.waitFor({ state: 'visible' });
@@ -77,7 +81,7 @@ try {
     assert.equal(await controls.count(), 0);
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('Privacy-only opt-out switch passed at ' + width + 'x' + height + ' (mocked GA, default-on, no public banner, persistent stop/restart).');
+    console.log('Cookieless visitor measurement and privacy switch passed at ' + width + 'x' + height + ' (mocked GA, default-on, no public banner, persistent stop/restart).');
   }
 } finally {
   await browser.close();
