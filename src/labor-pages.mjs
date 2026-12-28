@@ -1,3 +1,4 @@
+import { workflowHTML } from './editorial-workflows.mjs';
 import { rates, sources as payrollSources } from './rates.mjs';
 import { laborRates, verifiedOn } from './labor-rates.mjs';
 import { brand, categories, defaultsFor, toolPath, tools } from './tool-specs.mjs';
@@ -35,6 +36,7 @@ function categoryPage(config, category) {
     ${members.map(([id, tool]) => `<h3>${toolLink(root, id)}</h3><p>${escape(tool.description)}</p>`).join('')}
     ${category.id === 'housing' ? `<h3><a href="${root}${moveInGuide.path}">${moveInGuide.name}</a></h3><p>이사 전에 신청 순서와 준비물, 공식 접수처를 확인하세요.</p>` : ''}
     ${category.id === 'pay' ? `<h3><a href="${root}tax/">프리랜서·세금 계산기</a></h3><p>원천징수, 종합소득세, 부가가치세와 증여재산공제를 확인하세요.</p>` : ''}</section>
+    ${workflowHTML(category.id, root)}
     ${faqHTML(faq)}`,
   });
 }
@@ -187,7 +189,14 @@ function sitemapPage(config) {
     config, path: 'sitemap/', root: '../', title: `사이트맵 | ${brand}`,
     description: `${brand}의 분야별 계산기, 사진·생활 도구, IT·AI 소식을 한눈에 찾아보세요.`,
     main: `<h1>사이트맵</h1><p class="intro">계산기와 도구를 분야별로 모았습니다. 금액·가구원 수별 예시는 해당 계산기에서 볼 수 있습니다.</p>
-      <nav aria-label="분야별 사이트맵">${sitemapDirectory('../')}</nav>`,
+      <nav aria-label="분야별 사이트맵">${sitemapDirectory('../')}</nav>
+      <section class="panel" data-editorial-standards><h2>콘텐츠와 도구 관리 기준</h2>
+        <p>에브리허브는 급여와 생활비 계산, 문서 작업 등 일상에서 반복하는 작업을 브라우저에서 해결할 수 있도록 구성합니다. 계산 도구에서는 적용 연도와 가정, 계산 결과의 한계를 확인할 수 있으며 공식 자료가 필요한 항목은 해당 도구에 출처를 표시합니다.</p>
+        <h3>계산 결과 확인</h3><p>예시와 실제 입력 조건이 같은지 비교하고, 법령·요율이 달라지는 경우 적용 시점을 확인합니다. 공공기관의 자격 판정이나 금융기관의 실제 승인 결과를 계산기로 확정하지 않습니다.</p>
+        <h3>파일 도구와 편집기 검증</h3><p>지원 형식과 저장 방법, 작업 손실 가능성을 안내합니다. 브라우저별 실행 검사와 합성 파일의 열기·편집·저장 검사 결과는 배포 기록에서 확인할 수 있습니다. 자동 검사에서 확인한 범위를 넘는 호환성을 보장하지 않습니다.</p>
+        <h3>뉴스 수집 범위</h3><p>기사 제목과 원문 주소를 공식 피드 등에서 확인할 수 있도록 제공하며, 기사 전체를 복제하거나 자동 생성한 기사 요약을 게시하지 않습니다.</p>
+        <h3>변경 기록</h3><p><a href="https://github.com/everyhub/everyhub.github.io/commits/main/">변경 이력</a>과 <a href="https://github.com/everyhub/everyhub.github.io/actions">배포 및 검사 기록</a>에서 실제 코드 변경과 검사 결과를 확인할 수 있습니다.</p>
+      </section>`,
   });
 }
 
