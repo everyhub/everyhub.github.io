@@ -266,6 +266,17 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+      - name: Public content inventory and editorial link verification
+        if: inputs.news_only != true
+        run: node scripts/content-quality-review.mjs
+      - name: Preserve content inventory
+        if: ${{ !cancelled() && inputs.news_only != true && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: content-quality-review
+          path: content-quality-review/
+          if-no-files-found: error
+          retention-days: 14
       - name: Analytics consent banner responsive browser audit
         if: inputs.news_only != true
         run: node scripts/analytics-banner-audit.mjs

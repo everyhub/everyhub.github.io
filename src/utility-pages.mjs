@@ -1,3 +1,4 @@
+import { workflowHTML } from './editorial-workflows.mjs';
 import { calculationGuideHTML, escape, faqHTML, layout, sourcesHTML } from './pages.mjs';
 import { brand } from './tool-specs.mjs';
 import { utilityGroups, utilitySections } from './utility-config.mjs';
@@ -85,7 +86,8 @@ export function utilityPages(config) {
   const groups = utilityGroups.map(({ name, path, description }) => ({ path, html: layout({
     config, root, path, title: `${name.endsWith('도구') ? name : `${name} 도구`} 모음 | ${brand}`, description, localOnly: true,
     main: `<p class="eyebrow"><a href="${root}tools/">도구</a></p><h1>${name}</h1><p class="intro">${description}</p>
-    ${cards(utilitySections.filter(({ group }) => group === name), root)}`,
+    ${cards(utilitySections.filter(({ group }) => group === name), root)}
+    ${workflowHTML(path.split('/')[1], root)}`,
   }) }));
   return [{ path: 'tools/', html: hub }, ...groups, ...utilitySections.map(({ name, path, description, group }) => {
     const id = path.split('/')[1];
