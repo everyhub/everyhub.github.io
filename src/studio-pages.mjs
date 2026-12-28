@@ -1,3 +1,4 @@
+import { workflowHTML } from './editorial-workflows.mjs';
 import { escape, layout, faqHTML } from './pages.mjs';
 import { studioApps, studioPath, studioWebglEditors } from './studio-config.mjs';
 import { studioGuides } from './studio-guides.mjs';
@@ -45,6 +46,7 @@ export function studioPages(config, notices = {}) {
     config, title: '크리에이티브 스튜디오 | 에브리허브', description: studioDescription, path: studioPath, root: '../', localOnly: true, networkless: true,
     faq, main: `<section class="panel studio-hero"><h1>크리에이티브 스튜디오</h1><p>${studioDescription}</p><p class="note">개별 편집기를 열 때만 프로그램을 불러옵니다. ${shortPrivacy}</p></section>
       <section class="panel"><h2>작업할 도구 선택</h2><div class="studio-grid">${studioApps.map(card).join('')}</div><p><a href="../tools/background-removal/">AI 이미지 배경 제거(누끼)</a></p></section>
+      ${workflowHTML('studio', '../')}
       ${faqHTML(faq)}`,
   });
   return [{ path: studioPath, html: hub }, ...studioApps.flatMap(app => [false, true].map(detached => {
