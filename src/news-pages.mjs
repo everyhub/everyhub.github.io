@@ -14,6 +14,19 @@ const guides = {
   'news/trending/': '커뮤니티 인기 순위는 당시 토론의 관심도를 보여 줍니다. 기술적 주장은 연결된 원문과 공식 자료를 비교해 확인하세요. 토론에서는 반대 의견, 재현 조건과 정정 댓글도 함께 살펴보세요.',
 };
 
+// Independent reading exercises, not summaries of unreviewed news articles.
+const editorialCases = {
+  'news/korea/': ['기술 도입 사례를 우리 환경에 적용할 수 있는지 판단하기', '가령 기술 블로그에서 응답 시간이 개선됐다는 사례를 읽었다면 평균인지 상위 백분위인지, 부하 조건과 변경 전후 환경이 같은지 기록합니다. 자체 서비스의 동일 지표를 먼저 측정한 뒤 작은 검증 환경에서 재현하세요. 사례의 수치를 그대로 개선 목표로 사용하지 않습니다.'],
+  'news/world/': ['제품 업데이트의 적용 범위 확인하기', '가상의 제품 발표에 미리보기 기능과 일반 공개 기능이 함께 있다면 현재 사용하는 버전, 운영체제, 배포 지역, 적용 조건을 각각 대조합니다. 실제 변경 작업에는 공식 릴리스 노트와 이전 버전으로 복원할 방법을 함께 준비하세요.'],
+  'news/ai/': ['업무용 AI 모델을 비교하는 작은 검증 계획', '같은 가상의 문서와 질문을 두 모델에 입력하여 사실 정확성, 요구 형식 준수, 처리 시간, 비용을 각각 기록합니다. 정답이 있는 질문과 정답을 모르는 질문을 분리하고 개인정보나 고객 문서는 시험 데이터에 넣지 않습니다. 발표된 평가 점수만으로 업무 성능을 확정하지 않습니다.'],
+  'news/security/': ['보안 권고를 자산 목록과 대조하기', '가상의 권고에 제품 A의 특정 버전이 영향을 받는다고 가정합니다. 설치 버전, 노출 여부, 적용 가능한 패치와 임시 완화책을 기록하고 원문에서 해당 조건을 확인합니다. 영향이 없다면 근거를 남기고, 영향이 있다면 변경 승인과 복구 절차를 마련한 뒤 조치하세요.'],
+  'news/trending/': ['인기 기술 글의 주장을 검증하기', '벤치마크 결과를 인용한 글은 시험 버전, 하드웨어, 데이터 규모와 비교 대상이 같은지 먼저 살펴봅니다. 인기 순위와 기술적 신뢰도는 구분하고, 동일 조건으로 재현하지 못했다면 결론을 유보합니다.'],
+};
+function editorialCase(path) {
+  const [title, body] = editorialCases[path];
+  return `<section class="panel news-guide" data-editorial-news="${path}"><h2>${escape(title)}</h2><p>${escape(body)}</p></section>`;
+}
+
 const dateText = item => (item.format === 'msit' ? dayStamp : stamp).format(new Date(item.date));
 
 function cards(root, active) {
@@ -89,6 +102,7 @@ function topicPage(config, section, news, metadata) {
     <section class="news-list" data-news-list aria-label="뉴스 목록">${list || '<p class="panel">아직 수집한 글이 없습니다. 아래 출처에서 최신 소식을 직접 확인할 수 있습니다.</p>'}</section>
     <p class="panel" data-news-empty hidden>선택한 조건에 해당하는 뉴스가 없습니다.</p>
     <section class="panel news-guide"><h2>에브리허브 뉴스 읽기 가이드</h2><p>${guides[section.path]}</p></section>
+    ${editorialCase(section.path)}
     <section class="panel"><h2>출처 및 수집 상태</h2>${sourceList(sources, news, metadata)}
     ${section.path === 'news/korea/' ? '<p>과학기술정보통신부 보도자료는 <a href="https://www.msit.go.kr/contents/cont.do?sCode=user&amp;mPid=147&amp;mId=161">공공누리 제1유형</a>이 원문에 표시된 글의 제목과 링크만 제공합니다.</p><p><a href="https://techblog.woowahan.com/">우아한형제들 기술블로그 원문</a> · 공식 피드가 수집 서버의 요청을 받지 않아 블로그에서 최신 글을 직접 확인할 수 있습니다.</p>' : ''}</section>`,
   });
